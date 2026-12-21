@@ -362,3 +362,5 @@ Dates are set relative to the day the data is loaded, and nothing that has alrea
 ## Not in the MVP
 
 As `docs/intent.md` lists. This spec also leaves out a search across all sections, a separate page for follow-ups, bulk changes, and undo, apart from unticking a follow-up.
+
+**First after the MVP: undo a stage change**, from the board or the deal page. Dragging a card back isn't enough, because the deal's old close date and any probability the user set are lost, and its timeline gains two entries. Undo puts back the stage, probability, close date, furthest stage and place in the column, and removes the timeline entry.
