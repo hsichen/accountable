@@ -70,7 +70,9 @@ These are small, and still there:
 - **Search also matches text that isn't on screen.** "https" finds every organization with a website, and "2026-12" finds deals by the date as it's stored.
 - **Broken text sent straight to the API,** such as half an emoji (`"\ud83d"`), gives a 500 error instead of a message. Nothing is saved.
 
-## After the MVP
+## After the MVP (ideas for later)
+
+- **Undo a stage change, from the board or the deal page.** `docs/spec.md` names this as the first thing after the MVP. Dragging a card back isn't enough, because the deal's old close date and any probability the user set are lost, and its timeline gains two entries. Undo puts back the stage, probability, close date, furthest stage and place in the column, and removes the timeline entry. Today the only undo is unticking a follow-up.
 
 - **Should a deal's main contact have to belong to its organization?** Today they're independent: a deal can be with one company and have a main contact from another. The spec lists the organization's own contacts first but doesn't rule out the others, so this isn't a bug. Matching them wouldn't need a change to the tables, but it would need these decided first:
   - What happens to a contact's deals when the contact moves to another organization. Today the deals keep the old one.
