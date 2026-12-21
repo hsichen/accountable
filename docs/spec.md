@@ -1,0 +1,364 @@
+# Spec: the Accountable MVP
+
+This says what the MVP does and how it's designed. `docs/intent.md` says why we're building it and what success looks like, and `docs/TECH_STACK.md` sets the technology. Neither changes because of this spec.
+
+## Decisions
+
+Every concern raised while writing this spec has been answered, and none is open.
+
+1. **The look is Flow**, `docs/mockups/1-flow.html`. "The chosen mockup" gives the reasons.
+
+2. **A follow-up can say what to do next.** The intent gives an activity a description of what happened and a follow-up date, which leaves nowhere to say what the task is. So there's one more optional field, **next step**, beside the follow-up date. If it's empty, the dashboard shows the description. This adds to the intent.
+
+3. **A contact's timeline includes their deals.** It also shows the activities and stage changes of the deals where they're the main contact, each labeled with the deal. Those still belong to the deal, so deleting the contact doesn't delete them.
+
+4. **Stage changes in a timeline can't be edited or deleted.** They're a record of what the app did. They go only when the deal is deleted, and the delete message doesn't count them as activities.
+
+5. **A deal counts as won only while it is won.** Otherwise a deal dropped on Won by mistake would stay in the funnel as won. After it's reopened, it counts up to the furthest open stage it reached. An open deal that moved back a stage still counts at the further one, as the intent says.
+
+6. **Small text stays readable.** "Late" is dark Raspberry on pale Raspberry, a contrast of 4.8 to 1, because white on Raspberry is only 3.6. The brand's white on Cerulean is 4.0, under the usual 4.5 for small text, so it's kept but always semibold and at least 14 px.
+
+7. **Raspberry means late, and nothing else.** The brand also offers it as the fifth color in a set. Won is Midnight and Lost is Sea Mist instead.
+
+8. **An organization or contact can be added by name while adding a deal.** The pickers add a new record from the name you type, and the other details can be filled in later. Otherwise a deal for a new company would take three separate forms. This adds to the intent.
+
+Smaller decisions:
+
+- The usual probabilities are New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100% and Lost 0%.
+- Values are whole dollars, with no cents.
+- Monthly charts show the last 12 months, including this one.
+- A closed deal's close date can't be in the future, and an activity can't have happened in the future. Something still to be done is a follow-up.
+- A deal that's added, or moved by editing it, goes to the top of its column.
+- A deal can be added straight into Won or Lost, for recording past business.
+- Tables remember their search, sort and filter until the browser tab is closed.
+
+## Records and rules
+
+"Required" fields must be filled in before saving. Spaces at either end of a text field are removed. Two records can have the same name.
+
+### Organization
+
+| Field | Required | Notes |
+|---|---|---|
+| Name | Yes | |
+| Website | No | Typed with or without `https://`. Only web addresses are accepted, and it opens in a new tab |
+| Industry | No | Free text, suggesting industries already used |
+| Notes | No | |
+
+### Contact
+
+| Field | Required | Notes |
+|---|---|---|
+| Name | Yes | |
+| Status | Yes | Lead, Qualified or Customer. Starts as Lead |
+| Organization | No | Picked by typing part of its name, or added there and then |
+| Job title, email, phone | No | Email must look like an email address. Phone is free text |
+
+### Deal
+
+| Field | Required | Notes |
+|---|---|---|
+| Name | Yes | |
+| Stage | Yes | New, Qualified, Proposal, Negotiation, Won or Lost. Starts as New, or as the column it's added in |
+| Value | Yes | Whole US dollars, zero or more |
+| Close date | Yes | Expected while the deal is open, actual once it's closed |
+| Probability | Filled in | 0 to 100%. Can be changed while the deal is open |
+| Organization | No | Same picker as for a contact |
+| Main contact | No | The organization's own contacts are listed first. Picking a contact fills in the organization if it's empty |
+
+The app also records when a deal was created, the furthest open stage it has reached, and its place in its column.
+
+### Activity
+
+| Field | Required | Notes |
+|---|---|---|
+| Type | Yes | Note, call or email |
+| About | Yes | One contact or one deal, set by the page it's logged from |
+| Description | Yes | |
+| When it happened | Yes | Date and time. Starts as now, and can't be in the future |
+| Follow-up date | No | Any date |
+| Next step | No | Shown only with a follow-up date |
+| Done | No | Applies only to a follow-up |
+
+Removing the follow-up date also removes the next step and the done mark.
+
+### When a deal changes stage
+
+The same rules apply whether the deal is dragged on the board or edited in a form.
+
+| Change | Probability | Close date |
+|---|---|---|
+| Between open stages | Becomes the new stage's usual one | Doesn't change |
+| To Won or Lost, including from one to the other | 100% or 0%, and can't be changed | Becomes today. Can be edited later |
+| From Won or Lost back to an open stage | Becomes the new stage's usual one | The app asks for a new one, today or later |
+
+- In a form, picking a stage fills in the new probability and close date straight away, so both can be changed before saving.
+- On the board, dropping a closed deal on an open stage opens a small dialog asking for the date. Canceling it puts the card back.
+- Each change adds an entry to the deal's timeline, such as "Moved from Proposal to Negotiation". Moving a card within its column doesn't, and neither does adding a deal.
+
+### Figures
+
+These definitions apply everywhere a figure appears. "Today" is the date on the computer.
+
+| Figure | Definition |
+|---|---|
+| Open deal | Its stage is New, Qualified, Proposal or Negotiation |
+| Open pipeline | Total value of the open deals |
+| Expected revenue | Each open deal's value times its probability, added up. Late deals count too |
+| Late deal | An open deal whose close date is before today. Due today isn't late |
+| Revenue won in a month | Total value of the Won deals whose close date is in that month |
+| Deals won in a month | How many deals that is |
+| Overdue follow-up | Not done, and its date is before today |
+| Upcoming follow-up | Not done, and its date is today or later |
+| Recently closed | Won or Lost, with a close date in the last 90 days |
+
+**The funnel** covers deals created in the last 12 months. It has five steps: New, Qualified, Proposal, Negotiation and Won. Each step shows the total value and the number of deals that got that far:
+
+- A Won deal counts in all five.
+- An open deal counts up to the furthest stage it has reached, even if it has since moved back.
+- A Lost deal counts up to the stage it was lost from.
+- Skipped stages count as reached.
+- A deal added straight into Lost counts in New only.
+
+To do this, each deal keeps its furthest open stage. It starts as the stage the deal is added in, or New if that's Won or Lost. It moves up when the deal reaches a further open stage. When a deal is lost, it becomes the stage the deal was lost from, or stays as it is if the deal was Won.
+
+## Screens
+
+| Screen | Address |
+|---|---|
+| Dashboard, the landing page | `/` |
+| Organizations, and one organization | `/organizations`, `/organizations/12` |
+| Contacts, and one contact | `/contacts`, `/contacts/12` |
+| Deals, and one deal | `/deals`, `/deals/12` |
+| Pipeline | `/pipeline` |
+
+Every screen has a menu with the five sections in that order, the current one marked, and an **Add deal** button. The browser's Back button works everywhere.
+
+### Dashboard
+
+- **Open pipeline and expected revenue**, as exact amounts.
+- **Revenue won each month**, as a line chart, and **deals won each month**, as a bar chart, for the last 12 months.
+- **The sales funnel, as a stream.** This is also the picture of the pipeline, as it shows what's still open at each stage.
+- **Follow-ups:** overdue first, oldest at the top, then upcoming, soonest first. Each shows its next step, who or what it's about, and its date: "4 days late", "Today" or "Jan 5". The first seven show, and "Show all 12" opens the rest in place.
+- **Recent activity:** the seven latest activities and stage changes, newest first, each with what it's about and when.
+
+Ticking a follow-up marks it done at once. It stays, crossed out, until you leave the page, so a mistake can be unticked. Follow-ups, activities and deals on the dashboard all open the record they're about. Charts show exact figures when you point at them.
+
+### Tables
+
+Organizations, Contacts and Deals work the same way:
+
+- **Search** filters as you type and matches any text in the table's columns, ignoring capitals.
+- **Sorting:** click a heading to sort and click again to reverse. An arrow shows the direction. Empty values come last either way.
+- **Add** opens a form over the table. **Edit** and **Delete** are on each row, and the name opens the record.
+- **Coming back** to a table, by the menu or the Back button, finds its search, sort and filter as they were.
+- All rows are on one scrolling page, with the headings always in view.
+
+| Table | Columns | First sorted by |
+|---|---|---|
+| Organizations | Name, industry, website, contacts, open deals, open value | Name |
+| Contacts | Name, status, job title, organization, email, phone | Name |
+| Deals | Name, organization, main contact, stage, value, probability, close date | Stage in pipeline order, then close date |
+
+Contacts also has a filter: All, Leads, Qualified and Customers, each with its number. Late deals show how late they are beside their close date.
+
+### Record pages
+
+- **Organization:** its details, contacts and deals, with buttons to add a contact or a deal that's already linked to it. It has no timeline of its own.
+- **Contact:** their details, organization, deals and timeline.
+- **Deal:** its details, organization, main contact, when it was created, and its timeline. The stage can be changed right on the page.
+
+**The timeline** is newest first and mixes activities and stage changes. The form for logging an activity is always open at the top, so logging a call means typing a description and saving. Activities can be edited, deleted and ticked done where they are.
+
+### Pipeline
+
+- Six columns, one per stage. Won and Lost hold only the recently closed deals and say "Last 90 days".
+- The top of the board shows the open pipeline and expected revenue. Each open column shows its number of deals, total value and expected revenue. Won and Lost show their number and total.
+- A card shows the deal's name, organization, value and close date, and its probability while it's open. A late deal says how many days late it is. Clicking a card opens the deal.
+- A card can be dragged to any place in any column, by mouse or keyboard, and stays where it's dropped. A marker shows where it will land.
+- Each column has a button to add a deal at that stage.
+- Figures change as soon as a card lands. If the change can't be saved, the card goes back and a message says so.
+
+### Forms
+
+- Forms open in a dialog over the current screen, with the first field ready to type in. Enter saves, except in notes and descriptions, and Escape closes.
+- A problem is explained beside its field, in plain words: "Enter a name", "The value can't be negative".
+- Closing a form that has unsaved changes asks first.
+- After saving, the new or changed record shows at once.
+
+### Deleting
+
+Deleting always asks first and says what will happen. The button names the record, such as "Delete organization", and Cancel is selected to begin with.
+
+| Record | Message |
+|---|---|
+| Organization | "Delete Vantry Logistics? Its 3 contacts and 2 deals will be kept, with no organization." |
+| Contact | "Delete Joel Friedman? Their 4 activities will be deleted. Their 2 deals will be kept, with no main contact." |
+| Deal | "Delete Lighting controls? Its 6 activities will be deleted." |
+| Activity | "Delete this call?" |
+
+Parts that don't apply are left out, and "1 deal" isn't "1 deals". A contact's message counts only the activities logged on the contact.
+
+### When something is missing or goes wrong
+
+- **Nothing there yet:** the screen says what goes here and has the button to add it.
+- **No matches:** "No contacts match 'smith'", with a button to clear the search and filter.
+- **The app has stopped:** "Accountable isn't responding. Check that it's still running, then try again", with a button to try again. Nothing typed in a form is lost.
+- **A record that no longer exists:** the page says so and links back to its table.
+
+## Look
+
+The brand skill comes first, then this section.
+
+### Color
+
+| Use | Color |
+|---|---|
+| New | Sea Green `#06D6A0`, Midnight text |
+| Qualified | Marigold `#FFC145`, Midnight text |
+| Proposal | Coral `#F78C6B`, Midnight text |
+| Negotiation | Cerulean `#118AB2`, white text |
+| Won, and all figures about won deals | Midnight `#073B4C`, white text |
+| Lost | Sea Mist `#CDD8DB`, Midnight text |
+| Late and overdue | Dark Raspberry `#C22950` on pale Raspberry `#FDE7EC` |
+| Page, panels and cards | `#F0F4F5`, white |
+| Main and secondary text | Midnight `#073B4C`, `#4C6B77` |
+| Chart lines | `#E1E9EB` |
+| Main button | Sea Green, Midnight text |
+
+- **Bright color means a stage.** The one exception is the main button. A stage has the same color on every screen.
+- **A stage is always named in words too.** Marigold and Coral look close side by side, and Sea Green and Marigold are faint on white, so color is never the only clue. Touching blocks of color have a gap of at least 2 px.
+- Fills are flat, with no gradients. Panels have no outline.
+
+### Type and numbers
+
+- Instrument Sans for headings and text. JetBrains Mono for amounts, counts and percentages. The brand's accent font, Instrument Serif, isn't used in the MVP.
+- Amounts are written in full (`$1,270,200`), except in charts, which can shorten them (`$71K`, `$1.27M`).
+- Dates are written "Dec 18". The year is added, as in "Dec 18, 2025", only when the date is more than six months before or after today.
+- Labels are in sentence case, short and in plain business English.
+
+### Screen size and access
+
+- Designed for windows from 1280 to 1920 px wide.
+- Everything works by keyboard, with a clear focus outline. Animation is limited to showing what just changed, and is off for people who ask their computer for less motion.
+
+### The chosen mockup
+
+Flow was chosen on December 20, 2026, from three mockups. The other two were Year, built around a timeline of won and expected revenue, and Mosaic, built around open deals as tiles sized by value.
+
+**Why Flow:**
+
+- It's the least like a standard CRM, and looking generic is one of the two ways the intent says this could fail.
+- Its main picture is the sales funnel, the one chart the intent describes in detail. It shows where deals move on, wait and drop out in a single view.
+- Its board is easy to read: the color is in the column headings, and the cards stay plain.
+
+**What it costs:** the stream has to be drawn with our own code, because the chart library's version doesn't look like this. The other charts use the library.
+
+The app should match `1-flow-dashboard.png` and `1-flow-pipeline.png`. Copy the look and not the code, which is throwaway. Where the mockup and this spec differ, the spec is right.
+
+**Every screen**
+
+- The menu runs across the top: the name Accountable, the five sections with the current one in a Midnight pill, and Add deal on the right.
+- Panels are white with 24 px corners, cards have 14 px corners, and buttons are pills.
+
+**Dashboard, from the top**
+
+1. **The stream**, across the full width, headed "Where our deals go". Open pipeline and expected revenue are at its top right.
+2. **Three columns:** follow-ups on the left, revenue won (a line) above deals won (bars) in the middle, and recent activity on the right.
+
+Follow-ups were at the bottom in the first version of the mockup. They moved up because they're what the salesperson acts on each day.
+
+**How the stream works**
+
+- It has five blocks, New to Won, each as tall as the value that reached that stage, with the stage's name and value inside. If a block is too short for its text, the text goes above it.
+- From each of the first four blocks, a pale band carries on to the next stage, a branch in the stage's color goes up for deals still open, and a Sea Mist branch goes down for deals lost. Together they're as tall as the block, so nothing goes missing. Each branch is labeled with its amount.
+- Pointing at a block or a band shows the exact amount. For a block, it also shows the number of deals.
+- With no deals in the last 12 months, the panel says so in place of the stream.
+- "Still open" can differ from the board's figures. The stream leaves out deals created more than 12 months ago, and shows a deal that moved back at the furthest stage it reached.
+
+**Pipeline**
+
+- Each column has a solid heading in its stage's color, with the stage's name, number of deals, total, expected revenue and add button. White cards sit below it on the page background.
+- Won and Lost are slightly narrower than the open stages.
+- The headings stay in view while the board scrolls.
+
+## System design
+
+```
+Browser                         This computer only
+React app  ── /api, JSON ──►  FastAPI  ──►  SQLite file
+(frontend/)                    (backend/)    (data/accountable.db)
+```
+
+### Libraries
+
+| Job | Library |
+|---|---|
+| Screens and addresses | React Router |
+| Fetching, saving and refreshing data | TanStack Query |
+| Tables | TanStack Table |
+| Line and bar charts | Recharts |
+| Dragging, by mouse and keyboard | dnd-kit |
+| Dialogs, pickers and menus | React Aria Components, which come unstyled, so the look is all ours |
+| Fonts | Fontsource packages, so they ship with the app and work offline |
+| Database | SQLAlchemy Core |
+| Checking what the API receives | Pydantic, which comes with FastAPI |
+
+`docs/plan.md` will fix the versions.
+
+### Data
+
+| Table | Columns |
+|---|---|
+| `organizations` | id, name, website, industry, notes, created_at |
+| `contacts` | id, name, email, phone, job_title, status, organization_id, created_at |
+| `deals` | id, name, organization_id, contact_id, stage, value, probability, close_date, furthest_stage, position, created_at |
+| `activities` | id, type, contact_id, deal_id, description, happened_at, follow_up_date, next_step, done, created_at |
+| `stage_changes` | id, deal_id, from_stage, to_stage, changed_at |
+
+- An activity has a contact or a deal, never both and never neither. The database enforces this.
+- `value` is a whole number of dollars, and `probability` a whole number from 0 to 100.
+- `position` is the deal's place in its column. It's kept for every deal, so the order survives a restart.
+- Dates and times use the computer's local time.
+- The server clears links and deletes activities itself, in one transaction with the delete. SQLite doesn't enforce links unless it's told to, so we don't rely on it for this.
+
+### API
+
+| Request | Does |
+|---|---|
+| `GET /api/dashboard` | Everything on the dashboard, worked out by the server |
+| `GET`, `POST /api/organizations` | Lists all, with the counts the table and delete message need. Adds one |
+| `GET`, `PATCH`, `DELETE /api/organizations/{id}` | One, with its contacts and deals. Changes it. Deletes it |
+| The same for `/api/contacts` and `/api/deals` | One contact or deal comes with its links and its timeline |
+| `POST /api/deals/{id}/move` | Moves a deal to a stage, before a given deal or at the end. Takes the new close date when reopening |
+| `POST /api/activities`, `PATCH`, `DELETE /api/activities/{id}` | Logs, changes or deletes an activity, including marking it done |
+
+- **The server applies every rule** in "Records and rules", so the board, the forms and any later client behave the same. Reopening a deal without a new close date is refused.
+- Lists return every record. Searching, sorting and filtering happen in the browser, which is instant at a few hundred records.
+- The board works out its own figures from the deals it has, so they change as a card lands. It then refreshes from the server.
+- A refused request returns a message for each field, which the form shows. A missing record returns 404.
+
+### Running it
+
+- **Setup, once:** install Node.js and uv, then run the two install commands in `docs/STATUS.md`. This needs the internet.
+- **`npm run dev`** starts everything and prints the address to open, `http://localhost:5173`. If that address is taken, it says so and stops.
+- **`npm run seed`** erases every change without asking and puts the sample data back. It works while the app is running, and `docs/STATUS.md` warns what it does.
+- The database is created and filled the first time the app starts. After that it's never refilled by itself, even if every record is deleted.
+- The app accepts connections only from this computer, because there's no sign-in.
+- Tests use their own database file, set by an environment variable.
+
+## Sample data
+
+Accountable's made-up user sells commercial lighting, such as "Warehouse LED upgrade" for Vantry Logistics. The names and amounts in `docs/mockups/shared.js` are the starting point.
+
+- About 20 organizations across at least eight industries, and about 45 contacts, with every status well represented.
+- 30 open deals across the four open stages, four of them late, the rest due over the next six months. A few have their own probability.
+- About 36 won deals, with some in each of the last 12 months, and about 18 lost, from every open stage.
+- About 80 activities, with three overdue follow-ups and at least five upcoming, plus stage changes that match each deal's stage.
+- Every company, person, phone number and email address is made up, and emails use `example.com`.
+
+Dates are set relative to the day the data is loaded, and nothing that has already happened is dated in the future, even when it's loaded on the first of a month. The same day always gives the same data. As weeks pass more sample deals become late, and `npm run seed` freshens them.
+
+## Not in the MVP
+
+As `docs/intent.md` lists. This spec also leaves out a search across all sections, a separate page for follow-ups, bulk changes, and undo, apart from unticking a follow-up.
