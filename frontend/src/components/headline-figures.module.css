@@ -1,0 +1,17 @@
+.figures {
+  display: flex;
+  flex: none;
+  gap: 40px;
+  text-align: right;
+}
+
+.figures dt {
+  color: var(--text-soft);
+}
+
+.figures dd {
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.06em;
+}

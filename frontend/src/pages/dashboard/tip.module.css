@@ -1,0 +1,14 @@
+.tip {
+  z-index: 3;
+  width: max-content;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--midnight);
+  color: #fff;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.tip strong {
+  font-weight: 600;
+}

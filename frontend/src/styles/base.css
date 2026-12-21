@@ -1,0 +1,125 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  min-width: 1180px;
+  background: var(--page);
+  color: var(--text);
+  font: 400 14px/1.45 var(--font);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 32px;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+:focus-visible,
+[data-focus-visible] {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Amounts, counts and percentages */
+.num {
+  font-family: var(--font-number);
+  letter-spacing: -0.03em;
+}
+
+.soft {
+  color: var(--text-soft);
+}
+
+/* Read out, but not shown. */
+.unseen {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+input[type='checkbox'] {
+  display: grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--field-line);
+  border-radius: 6px;
+  background: #fff;
+  appearance: none;
+  cursor: pointer;
+}
+
+input[type='checkbox']:hover {
+  border-color: var(--text-soft);
+}
+
+input[type='checkbox']:checked {
+  border-color: var(--midnight);
+  background: var(--midnight);
+}
+
+input[type='checkbox']:checked::before {
+  content: '';
+  width: 11px;
+  height: 6px;
+  margin-top: -2px;
+  border: solid #fff;
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}

@@ -1,0 +1,57 @@
+.problem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: var(--round-card);
+  background: var(--sea-mist);
+  font-weight: 500;
+}
+
+.problem p {
+  flex: 1;
+}
+
+.problem svg {
+  flex: none;
+}
+
+.notice {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.title {
+  max-width: 60ch;
+  font-size: 17px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.panel {
+  border-radius: var(--round-panel);
+  background: var(--panel);
+}
+
+.link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Loading is nearly always instant, so this shows only when it isn't. */
+.loading {
+  padding: 40px 0;
+  color: var(--text-soft);
+  animation: appear 0s 600ms both;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}

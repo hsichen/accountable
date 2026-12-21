@@ -1,0 +1,52 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding: 72px 24px 24px;
+  overflow-y: auto;
+  background: rgb(7 59 76 / 0.45);
+}
+
+.modal {
+  width: 560px;
+  border-radius: var(--round-panel);
+  background: var(--panel);
+  box-shadow: var(--shadow-raised);
+}
+
+.modal[data-entering] {
+  animation: arrive 140ms ease-out;
+}
+
+.small {
+  width: 440px;
+  margin-top: 72px;
+}
+
+.dialog {
+  padding: 28px 32px;
+  outline: none;
+}
+
+.title {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

@@ -20,12 +20,13 @@ Every concern raised while writing this spec has been answered, and none is open
 
 7. **Raspberry means late, and nothing else.** The brand also offers it as the fifth color in a set. Won is Midnight and Lost is Sea Mist instead.
 
-8. **An organization or contact can be added by name while adding a deal.** The pickers add a new record from the name you type, and the other details can be filled in later. Otherwise a deal for a new company would take three separate forms. This adds to the intent.
+8. **An organization or contact can be added by name while adding a deal.** The pickers add a new record from the name you type, and the other details can be filled in later. Otherwise a deal for a new company would take three separate forms. The new records are saved together with the deal, in one step, so canceling the form leaves nothing behind. This adds to the intent.
 
 Smaller decisions:
 
 - The usual probabilities are New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100% and Lost 0%.
-- Values are whole dollars, with no cents.
+- Values are whole dollars, with no cents, up to $1,000,000,000.
+- Names and other single-line fields hold up to 200 characters. Notes and descriptions hold up to 5,000.
 - Monthly charts show the last 12 months, including this one.
 - A closed deal's close date can't be in the future, and an activity can't have happened in the future. Something still to be done is a follow-up.
 - A deal that's added, or moved by editing it, goes to the top of its column.
@@ -60,7 +61,7 @@ Smaller decisions:
 |---|---|---|
 | Name | Yes | |
 | Stage | Yes | New, Qualified, Proposal, Negotiation, Won or Lost. Starts as New, or as the column it's added in |
-| Value | Yes | Whole US dollars, zero or more |
+| Value | Yes | Whole US dollars, from zero to $1,000,000,000 |
 | Close date | Yes | Expected while the deal is open, actual once it's closed |
 | Probability | Filled in | 0 to 100%. Can be changed while the deal is open |
 | Organization | No | Same picker as for a contact |
@@ -341,7 +342,7 @@ React app  ── /api, JSON ──►  FastAPI  ──►  SQLite file
 ### Running it
 
 - **Setup, once:** install Node.js and uv, then run the two install commands in `docs/STATUS.md`. This needs the internet.
-- **`npm run dev`** starts everything and prints the address to open, `http://localhost:5173`. If that address is taken, it says so and stops.
+- **`npm run dev`** starts everything and prints the address to open, `http://localhost:5280`. If that address is taken, it says so and stops.
 - **`npm run seed`** erases every change without asking and puts the sample data back. It works while the app is running, and `docs/STATUS.md` warns what it does.
 - The database is created and filled the first time the app starts. After that it's never refilled by itself, even if every record is deleted.
 - The app accepts connections only from this computer, because there's no sign-in.

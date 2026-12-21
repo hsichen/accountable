@@ -1,0 +1,27 @@
+.stage {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--round-pill);
+  background: var(--stage);
+  color: var(--stage-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.late {
+  padding: 1px 7px;
+  border-radius: var(--round-label);
+  background: var(--late-pale);
+  color: var(--late);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}

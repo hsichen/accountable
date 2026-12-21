@@ -1,0 +1,49 @@
+.log {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--page);
+}
+
+.types {
+  display: flex;
+  gap: 6px;
+}
+
+.type {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: var(--round-pill);
+  background: var(--line);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.type[data-hovered] {
+  background: var(--sea-mist);
+}
+
+.type[data-selected] {
+  background: var(--midnight);
+  color: #fff;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 230px 190px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.save {
+  justify-self: end;
+}
+
+.done {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

@@ -1,0 +1,49 @@
+.stream {
+  position: relative;
+  margin-top: 4px;
+}
+
+.stream svg {
+  display: block;
+  overflow: visible;
+  border-radius: var(--round-card);
+}
+
+.labels {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.lost {
+  fill: var(--text-soft);
+}
+
+.stage {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.value {
+  font-size: 21px;
+  letter-spacing: -0.06em;
+}
+
+/* A thin white edge keeps blocks of color from touching. */
+.gap {
+  fill: none;
+  stroke: var(--panel);
+  stroke-width: 4;
+}
+
+.reach {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+}
+
+.pointed {
+  filter: brightness(0.95);
+}

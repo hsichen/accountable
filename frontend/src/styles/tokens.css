@@ -1,0 +1,56 @@
+:root {
+  /* Brand */
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --midnight: #073b4c;
+  --sea-mist: #cdd8db;
+
+  /* Stages. Bright color means a stage, everywhere. */
+  --new: var(--sea-green);
+  --new-ink: var(--midnight);
+  --new-pale: #b4f3e2;
+  --qualified: var(--marigold);
+  --qualified-ink: var(--midnight);
+  --qualified-pale: #ffecc6;
+  --proposal: var(--coral);
+  --proposal-ink: var(--midnight);
+  --proposal-pale: #fddcd3;
+  --negotiation: var(--cerulean);
+  --negotiation-ink: #ffffff;
+  --negotiation-pale: #b8dce8;
+  --won: var(--midnight);
+  --won-ink: #ffffff;
+  --lost: var(--sea-mist);
+  --lost-ink: var(--midnight);
+
+  /* Raspberry means late, and nothing else. */
+  --late: #c22950;
+  --late-pale: #fde7ec;
+
+  /* Surfaces and text */
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --text: var(--midnight);
+  --text-soft: #4c6b77;
+  --line: #e1e9eb;
+  --field-line: #8ba0a9;
+  --action: var(--sea-green);
+  --action-hover: #05c392;
+  --focus: var(--cerulean);
+
+  /* Type */
+  --font: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
+  --font-number: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Corners */
+  --round-panel: 24px;
+  --round-column: 18px;
+  --round-card: 14px;
+  --round-field: 10px;
+  --round-label: 6px;
+  --round-pill: 99px;
+
+  --shadow-raised: 0 12px 32px rgb(7 59 76 / 0.18);
+}

@@ -1,0 +1,49 @@
+.path {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin-bottom: 20px;
+}
+
+.path button {
+  position: relative;
+  padding: 13px 16px;
+  border-radius: 8px;
+  background: var(--line);
+  color: var(--text-soft);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.path button:first-child {
+  border-radius: var(--round-column) 8px 8px var(--round-column);
+}
+
+.path button:last-child {
+  border-radius: 8px var(--round-column) var(--round-column) 8px;
+}
+
+.path button:hover {
+  background: var(--sea-mist);
+  color: var(--text);
+}
+
+.path button[aria-pressed='true'] {
+  background: var(--stage);
+  color: var(--stage-ink);
+}
+
+.figures {
+  padding: 22px 28px;
+  border-radius: var(--round-panel);
+  background: var(--panel);
+}
+
+.value {
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.06em;
+  overflow-wrap: anywhere;
+}

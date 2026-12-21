@@ -1,0 +1,9 @@
+.name {
+  font-weight: 600;
+}
+
+.name:hover,
+.quiet:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

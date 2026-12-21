@@ -1,0 +1,199 @@
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+  margin: 10px 0 12px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(2, minmax(0, 0.82fr));
+  gap: 14px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The page's color hides cards as they scroll up behind the heading's rounded corners. */
+.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 10px 0 12px;
+  background: var(--page);
+}
+
+.heading {
+  min-height: 122px;
+  padding: 14px 16px;
+  border-radius: var(--round-column);
+  background: var(--stage);
+  color: var(--stage-ink);
+  container-type: inline-size;
+}
+
+/* White on Cerulean is a little faint for small text, so there it's always semibold. */
+.column[data-stage='Negotiation'] .heading {
+  font-weight: 600;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title h2 {
+  font-size: 16px;
+}
+
+.title h2 span {
+  font-weight: 400;
+}
+
+.column[data-stage='Negotiation'] h2 span {
+  font-weight: 600;
+}
+
+.heading .add {
+  width: 28px;
+  height: 28px;
+  background: rgb(255 255 255 / 0.4);
+  color: inherit;
+}
+
+.heading .add:hover {
+  background: rgb(255 255 255 / 0.7);
+  color: inherit;
+}
+
+.column[data-stage='Won'] .add,
+.column[data-stage='Negotiation'] .add {
+  background: rgb(255 255 255 / 0.25);
+}
+
+.column[data-stage='Won'] .add:hover,
+.column[data-stage='Negotiation'] .add:hover {
+  background: rgb(255 255 255 / 0.4);
+}
+
+/* A long amount gets smaller type, so it always fits on one line. */
+.total {
+  margin-top: 6px;
+  font-size: min(26px, calc(100cqi / (var(--letters) * 0.55)));
+  font-weight: 500;
+  line-height: 34px;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+
+.cards {
+  flex: 1;
+  min-height: 120px;
+}
+
+.place {
+  position: relative;
+  padding-bottom: 8px;
+}
+
+.card {
+  position: relative;
+  display: block;
+  padding: 12px 14px;
+  border-radius: var(--round-card);
+  background: var(--panel);
+  cursor: grab;
+  user-select: none;
+  /* Room for the heading, which stays on top of whatever scrolls up. */
+  scroll-margin: 156px 0 24px;
+}
+
+.card:hover {
+  box-shadow: 0 2px 10px rgb(7 59 76 / 0.1);
+}
+
+.lifted {
+  opacity: 0.35;
+}
+
+.dragged {
+  box-shadow: var(--shadow-raised);
+  cursor: grabbing;
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.organization {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 6px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.value {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Shows where the dragged card will land. */
+.marked::before,
+.markedEnd::after {
+  content: '';
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--focus);
+}
+
+.marked::before {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  left: 0;
+}
+
+.place:first-child.marked::before {
+  top: -8px;
+}
+
+.markedEnd::after {
+  margin-top: -2px;
+}
+
+.problem {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 11;
+  transform: translateX(-50%);
+}
+
+.none {
+  border-radius: var(--round-panel);
+  background: var(--panel);
+}

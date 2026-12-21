@@ -1,0 +1,152 @@
+.head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 10px 0 20px;
+}
+
+.head h1 {
+  flex: 1;
+}
+
+.filter {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--round-pill);
+  background: var(--line);
+}
+
+.filter button {
+  padding: 6px 14px;
+  border-radius: var(--round-pill);
+  font-weight: 500;
+}
+
+.filter button:hover {
+  background: rgb(255 255 255 / 0.6);
+}
+
+.filter button[aria-pressed='true'] {
+  background: #fff;
+}
+
+.filter span {
+  color: var(--text-soft);
+  font-size: 13px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 280px;
+  padding: 0 14px;
+  border-radius: var(--round-pill);
+  background: #fff;
+  color: var(--text-soft);
+  cursor: text;
+}
+
+.search:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+}
+
+.search input::placeholder {
+  color: var(--text-soft);
+}
+
+.panel {
+  padding: 6px 20px 14px;
+  border-radius: var(--round-panel);
+  background: var(--panel);
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.actionsWidth {
+  width: 88px;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 4px 6px;
+  background: var(--panel);
+  text-align: left;
+}
+
+.table th button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  color: var(--text-soft);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.table th button:hover {
+  background: var(--page);
+}
+
+.table th[aria-sort$='ending'] button {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.table td {
+  padding: 9px 12px;
+  overflow-wrap: anywhere;
+}
+
+.table td:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.table td:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.table tbody tr:hover td {
+  background: var(--page);
+}
+
+.table .number {
+  text-align: right;
+}
+
+.table .actions {
+  padding: 4px 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.saved td {
+  animation: saved 2.4s ease-out;
+}
+
+@keyframes saved {
+  from,
+  40% {
+    background: var(--line);
+  }
+}

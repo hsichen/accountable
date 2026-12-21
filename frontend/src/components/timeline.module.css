@@ -1,0 +1,83 @@
+.panel {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+  padding: 24px 28px;
+  border-radius: var(--round-panel);
+  background: var(--panel);
+}
+
+.entries {
+  display: grid;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.type,
+.moved {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--page);
+}
+
+.moved {
+  width: 14px;
+  height: 14px;
+  margin: 4px 10px;
+  border-radius: 5px;
+  background: var(--stage);
+}
+
+.what {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.deal {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.followUp {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: var(--page);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.followUp input {
+  flex: none;
+}
+
+.done {
+  color: var(--text-soft);
+  text-decoration: line-through;
+}
+
+.actions {
+  white-space: nowrap;
+}
+
+.empty {
+  padding: 16px 0;
+  color: var(--text-soft);
+}

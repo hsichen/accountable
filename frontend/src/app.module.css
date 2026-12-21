@@ -1,0 +1,39 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 18px 40px 14px;
+}
+
+.brand {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  border-radius: var(--round-label);
+}
+
+.menu {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+.section {
+  padding: 8px 14px;
+  border-radius: var(--round-pill);
+  font-weight: 500;
+}
+
+.section:hover {
+  background: var(--line);
+}
+
+.section[aria-current='page'] {
+  background: var(--midnight);
+  color: #fff;
+}
+
+
+.main {
+  padding: 6px 40px 40px;
+}
