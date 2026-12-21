@@ -1,6 +1,7 @@
+import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { ApiError, api } from '../lib/api'
+import { api } from '../lib/api'
 import { fullMoment } from '../lib/dates'
 import { useDelete, useRefresh } from '../lib/queries'
 import { stageColors } from '../lib/stages'
@@ -19,27 +20,30 @@ type TimelineProps = {
   about: { contact_id: number } | { deal_id: number }
 }
 
+type Tick = { id: number; done: boolean }
+
 export function Timeline({ entries, about }: TimelineProps) {
   const refresh = useRefresh()
   const remove = useDelete()
   const [editing, setEditing] = useState<Activity | null>(null)
   const [deleting, setDeleting] = useState<Activity | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
-  // Shows a tick at once, while it's being saved.
-  const [ticking, setTicking] = useState<{ id: number; done: boolean } | null>(null)
+  // Shows each tick at once, while it's being saved. The latest for an entry comes last.
+  const [ticking, setTicking] = useState<Tick[]>([])
+  const { mutate } = useMutation({
+    // One at a time, so ticking and unticking quickly ends up as shown.
+    scope: { id: 'ticks' },
+    mutationFn: ({ id, done }: Tick) => api.patch(`activities/${id}`, { done }),
+    onSuccess: refresh,
+    onError: (error) => setProblem(error.message),
+    onSettled: (_, __, tick) => setTicking((ticks) => ticks.filter((each) => each !== tick)),
+  })
 
-  async function tick(activity: Activity, done: boolean) {
+  function tick(id: number, done: boolean) {
+    const added = { id, done }
     setProblem(null)
-    setTicking({ id: activity.id, done })
-    try {
-      await api.patch(`activities/${activity.id}`, { done })
-      await refresh()
-    } catch (error) {
-      if (!(error instanceof ApiError)) throw error
-      setProblem(error.message)
-    } finally {
-      setTicking(null)
-    }
+    setTicking((ticks) => [...ticks, added])
+    mutate(added)
   }
 
   return (
@@ -71,8 +75,8 @@ export function Timeline({ entries, about }: TimelineProps) {
                       <FollowUp
                         text={entry.next_step ?? 'Follow up'}
                         due={entry.follow_up_date}
-                        done={ticking?.id === entry.id ? ticking.done : entry.done}
-                        onTick={(done) => tick(entry, done)}
+                        done={ticking.findLast(({ id }) => id === entry.id)?.done ?? entry.done}
+                        onTick={(done) => tick(entry.id, done)}
                       />
                     )}
                   </div>

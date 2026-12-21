@@ -8,6 +8,8 @@ import {
   checkContact,
   checkDeal,
   checkOrganization,
+  closeDate,
+  UNFINISHED,
   noPick,
   parseMoney,
 } from './validate'
@@ -89,7 +91,7 @@ describe('a contact', () => {
   test('has an organization picked from the list, or added on purpose', () => {
     const typed = { ...noPick, text: 'Northside Clinic' }
     expect(checkContact({ ...blankContact, name: 'A', organization: typed })).toEqual({
-      organization: `Choose one from the list, or "Add 'Northside Clinic'"`,
+      organization: `Choose one from the list. If it's new, choose "Add 'Northside Clinic'"`,
     })
     expect(checkContact({ ...blankContact, name: 'A', organization: { ...typed, isNew: true } })).toEqual({})
   })
@@ -134,6 +136,16 @@ describe('a deal', () => {
       close_date: 'Enter the year in full, such as 2026',
     })
   })
+})
+
+test('a date that is only partly filled in is explained wherever there is one', () => {
+  const problem = 'Enter the whole date, such as 12/28/2026'
+  expect(closeDate(UNFINISHED, 'New')).toBe(problem)
+  expect(closeDate(UNFINISHED, 'Won')).toBe(problem)
+  expect(closeDate(UNFINISHED, 'New', 'Won')).toBe(problem)
+  const activity = { ...blankActivity(), description: 'Hello' }
+  expect(checkActivity({ ...activity, follow_up_date: UNFINISHED })).toEqual({ follow_up_date: problem })
+  expect(checkActivity({ ...activity, happened_at: UNFINISHED })).toEqual({ happened_at: 'Enter the whole date and time' })
 })
 
 describe('an activity', () => {

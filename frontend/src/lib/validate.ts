@@ -19,6 +19,9 @@ export type Picked = { id: number | null; text: string; isNew: boolean }
 export const noPick: Picked = { id: null, text: '', isNew: false }
 export const pick = (id: number | null, text: string | null): Picked => ({ id, text: text ?? '', isNew: false })
 
+/** What a date field holds while only part of its date is filled in, so it's never taken for empty or for the old date. */
+export const UNFINISHED = 'unfinished'
+
 export const blankOrganization = { name: '', website: '', industry: '', notes: '' }
 export type OrganizationValues = typeof blankOrganization
 
@@ -103,11 +106,12 @@ function email(typed: string) {
 
 function picked({ id, text, isNew }: Picked) {
   if (!text.trim() || id !== null) return undefined
-  if (!isNew) return `Choose one from the list, or "Add '${text.trim()}'"`
+  if (!isNew) return `Choose one from the list. If it's new, choose "Add '${text.trim()}'"`
   return line(text)
 }
 
 function day(typed: string) {
+  if (typed === UNFINISHED) return 'Enter the whole date, such as 12/28/2026'
   const year = Number(typed.slice(0, 4))
   return typed && (year < 1900 || year > 2999) ? 'Enter the year in full, such as 2026' : undefined
 }
@@ -159,6 +163,7 @@ export function closeDate(typed: string, stage: Stage, from?: Stage) {
 
 function happenedAt(typed: string) {
   if (!typed) return 'Choose when it happened'
+  if (typed === UNFINISHED) return 'Enter the whole date and time'
   return day(typed) ?? (typed > currentMinute() ? "This can't be in the future" : undefined)
 }
 

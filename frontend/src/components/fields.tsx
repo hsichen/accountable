@@ -1,5 +1,5 @@
 import { type CalendarDate, type CalendarDateTime, parseDate, parseDateTime } from '@internationalized/date'
-import type { KeyboardEvent, ReactNode } from 'react'
+import { type KeyboardEvent, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Button,
   Calendar,
@@ -9,6 +9,8 @@ import {
   CalendarGridHeader,
   CalendarHeaderCell,
   ComboBox,
+  type DateFieldState,
+  DateFieldStateContext,
   DateInput,
   DatePicker,
   DateSegment,
@@ -27,6 +29,7 @@ import {
   TextField,
 } from 'react-aria-components'
 import { currentDay } from '../lib/dates'
+import { UNFINISHED } from '../lib/validate'
 import styles from './fields.module.css'
 import { AlertIcon, CalendarIcon, CheckIcon, ChevronIcon, CloseIcon } from './icons'
 
@@ -169,30 +172,38 @@ export function SuggestInput({ label, value, onChange, error, suggestions }: Fie
   )
 }
 
-type DateBoxProps<Value extends CalendarDate | CalendarDateTime> = Omit<FieldProps<string>, 'value' | 'onChange'> & {
-  value: Value | null
-  onChange: (value: Value | null) => void
+type DateBoxProps = FieldProps<string> & {
+  parse: (text: string) => CalendarDate | CalendarDateTime
   withTime?: boolean
   canClear?: boolean
 }
 
-function DateBox<Value extends CalendarDate | CalendarDateTime>({
+function DateBox({
   label,
   hint,
   value,
   onChange,
   error,
+  parse,
   autoFocus = false,
   withTime = false,
   canClear = false,
-}: DateBoxProps<Value>) {
+}: DateBoxProps) {
+  // The date picker only knows whole dates, so it keeps the last one while a part is missing.
+  const [whole, setWhole] = useState(value === UNFINISHED ? '' : value)
+  if (value !== UNFINISHED && value !== whole) setWhole(value)
+  // It starts its parts again whenever it's given another object, even for the same day.
+  const date = useMemo(() => (whole ? parse(whole) : null), [whole, parse])
+  const [round, setRound] = useState(0)
+
   return (
     <DatePicker<CalendarDate | CalendarDateTime>
-      value={value}
-      onChange={(date) => onChange(date as Value | null)}
+      key={round}
+      value={date}
+      onChange={(picked) => onChange(picked?.toString().slice(0, withTime ? 16 : 10) ?? '')}
       granularity={withTime ? 'minute' : 'day'}
       placeholderValue={currentDay()}
-      autoFocus={autoFocus}
+      autoFocus={autoFocus && round === 0}
       isInvalid={Boolean(error)}
       className={styles.field!}
     >
@@ -206,11 +217,19 @@ function DateBox<Value extends CalendarDate | CalendarDateTime>({
           }}
         >
           <DateInput className={styles.parts!}>
-            {(segment) => <DateSegment segment={segment} className={styles.segment!} />}
+            {(segment) => (
+              <DatePart
+                segment={segment}
+                value={value}
+                whole={whole}
+                onChange={onChange}
+                onReset={() => setRound((before) => before + 1)}
+              />
+            )}
           </DateInput>
         </div>
         {canClear && value && (
-          <button type="button" className={styles.small} aria-label={`Clear ${label.toLowerCase()}`} onClick={() => onChange(null)}>
+          <button type="button" className={styles.small} aria-label={`Clear ${label.toLowerCase()}`} onClick={() => onChange('')}>
             <CloseIcon size={14} />
           </button>
         )}
@@ -244,21 +263,49 @@ function DateBox<Value extends CalendarDate | CalendarDateTime>({
   )
 }
 
-/** A day, as "2026-12-18", or nothing. */
-export const DayInput = ({ value, onChange, ...props }: FieldProps<string> & { canClear?: boolean }) => (
-  <DateBox<CalendarDate>
-    {...props}
-    value={value ? parseDate(value) : null}
-    onChange={(date) => onChange(date?.toString() ?? '')}
-  />
-)
+type Segment = DateFieldState['segments'][number]
 
-/** A day and time, as "2026-12-18T10:45", or nothing. */
-export const MomentInput = ({ value, onChange, ...props }: FieldProps<string>) => (
-  <DateBox<CalendarDateTime>
-    {...props}
-    withTime
-    value={value ? parseDateTime(value) : null}
-    onChange={(date) => onChange(date?.toString().slice(0, 16) ?? '')}
-  />
-)
+type DatePartProps = {
+  segment: Segment
+  value: string
+  whole: string
+  onChange: (value: string) => void
+  onReset: () => void
+}
+
+/**
+ * One part of a date. The date picker says nothing until every part is there, so the year, which
+ * every date has, also reports when the date stops being whole and when it's whole or empty again.
+ */
+function DatePart({ segment, value, whole, onChange, onReset }: DatePartProps) {
+  const state = useContext(DateFieldStateContext)!
+  const shown = { empty: '', unfinished: UNFINISHED, whole }[progress(state)]
+  const before = useRef<string>(undefined)
+
+  useEffect(() => {
+    if (segment.type !== 'year') return
+    const typed = before.current !== shown
+    before.current = shown
+    if (shown === value) return
+    if (typed) onChange(shown)
+    // The form changed the date, not the person typing, so what they'd started goes.
+    else onReset()
+  })
+
+  return <DateSegment segment={segment} className={styles.segment!} />
+}
+
+function progress({ segments, value }: DateFieldState) {
+  const parts = segments.filter(({ isEditable }) => isEditable)
+  const missing = parts.filter(({ isPlaceholder }) => isPlaceholder).length
+  if (missing === parts.length) return 'empty'
+  // February 30 has all its parts, but it stands for no day until the box is left and corrects it.
+  const same = (type: 'year' | 'month' | 'day') => parts.find((part) => part.type === type)?.value === value?.[type]
+  return !missing && same('year') && same('month') && same('day') ? 'whole' : 'unfinished'
+}
+
+/** A day, as "2026-12-18", or nothing, or UNFINISHED. */
+export const DayInput = (props: FieldProps<string> & { canClear?: boolean }) => <DateBox {...props} parse={parseDate} />
+
+/** A day and time, as "2026-12-18T10:45", or nothing, or UNFINISHED. */
+export const MomentInput = (props: FieldProps<string>) => <DateBox {...props} parse={parseDateTime} withTime />

@@ -79,5 +79,5 @@ def api(database):
     with engine.begin() as connection:
         metadata.create_all(connection)
     engine.dispose()
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
         yield Api(client)

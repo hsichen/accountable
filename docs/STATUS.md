@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built. All seven phases of `docs/plan.md` are done, and it does everything in `docs/spec.md`.
+The MVP is built. All seven phases of `docs/plan.md` are done, and it does everything in `docs/spec.md`. It has been reviewed against `docs/REVIEW.md`, and "Review" below lists what was found.
 
 ## Set up, once
 
@@ -51,7 +51,33 @@ To run one part: `npm run typecheck`, `npm run test:unit`, or `npm run test:e2e 
 - Changes to the frontend show at once. After changing the backend, stop and start `npm run dev`.
 - The data is in `data/accountable.db`, which git ignores. There are no database migrations yet: after changing a table in `backend/db.py`, delete that file and start again.
 - All code gets the time from `backend/settings.py`. Tests set the clock with `ACCOUNTABLE_NOW`.
+- A date field that's only partly filled in holds `UNFINISHED`, from `frontend/src/lib/validate.ts`, so a form can refuse it. Any new check on a date has to allow for it.
 - `backend/records.py` holds the queries that several routes share. It isn't in the plan's list of files.
+
+## Review
+
+The branch was reviewed on December 21, 2026. These were found and fixed, each with a test except the last:
+
+- **A half-filled date was ignored.** A follow-up typed without its year was dropped, and a date with a part deleted kept its old value, both without a message. The form now refuses it.
+- **Deleting a record with something typed in its log** asked "Leave without saving?" after the record had already gone.
+- **Two quick ticks in a timeline** made each other come undone for a moment.
+- **The record picker's message** told you to choose "Add 'Vantry Logistics'" when that organization already existed, so the list didn't offer it.
+- **The API answered to any host name,** so a website could in theory have pointed its own name at this computer and read the data. It now answers only to `localhost` and `127.0.0.1`.
+- **The checkboxes in `docs/plan.md`** were never ticked.
+
+These are small, and still there:
+
+- **Search also matches text that isn't on screen.** "https" finds every organization with a website, and "2026-12" finds deals by the date as it's stored.
+- **Broken text sent straight to the API,** such as half an emoji (`"\ud83d"`), gives a 500 error instead of a message. Nothing is saved.
+
+## After the MVP
+
+- **Should a deal's main contact have to belong to its organization?** Today they're independent: a deal can be with one company and have a main contact from another. The spec lists the organization's own contacts first but doesn't rule out the others, so this isn't a bug. Matching them wouldn't need a change to the tables, but it would need these decided first:
+  - What happens to a contact's deals when the contact moves to another organization. Today the deals keep the old one.
+  - Whether an outsider, such as an architect working for a client, can be the main contact.
+  - Whether a mismatch is refused, or allowed with a note in the form.
+
+  This is optional, and best done as one piece of work covering the form, the API and existing deals.
 
 ## Not checked
 

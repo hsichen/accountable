@@ -47,8 +47,10 @@ export function UnsavedGuard({ children }: { children: ReactNode }) {
     })
   })
   const unsaved = forms.size > 0
+  // Only deleting a record replaces its page, and then there's nothing left to stay for.
   const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) => unsaved && currentLocation.pathname !== nextLocation.pathname,
+    ({ currentLocation, nextLocation, historyAction }) =>
+      unsaved && historyAction !== 'REPLACE' && currentLocation.pathname !== nextLocation.pathname,
   )
 
   useEffect(() => {

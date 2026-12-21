@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import inspect
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend import settings
 from backend.db import open_database
@@ -27,6 +28,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Accountable", lifespan=lifespan)
+# There's no sign-in, so a website that points its own name at this computer is turned away.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 for area in (organizations, contacts, deals, activities, dashboard):
     app.include_router(area.router)
 

@@ -57,6 +57,31 @@ test('clearing the follow-up date removes the next step', async ({ page }) => {
   await expect(timeline(page).first().getByRole('checkbox')).toHaveCount(0)
 })
 
+test('a half-typed follow-up date is explained, not dropped', async ({ page }) => {
+  const problem = 'Enter the whole date, such as 12/28/2026'
+  const log = page.getByRole('form', { name: 'Log an activity' })
+  await page.getByLabel('Description').fill('They want a demo.')
+  await fillDay(page, 'Follow-up date', '12/28')
+  await press(page, 'Log call')
+  await expect(log).toContainText(problem)
+  await expect(page.getByLabel('Description')).toHaveValue('They want a demo.')
+  await expect(timeline(page).filter({ hasText: 'They want a demo.' })).toHaveCount(0)
+
+  await fillDay(page, 'Follow-up date', '12/28/2026')
+  await expect(log).not.toContainText(problem)
+  await press(page, 'Log call')
+  await expect(timeline(page).first()).toContainText('They want a demo.')
+  await expect(timeline(page).first()).toContainText('Dec 28')
+
+  // Taking part of a saved date away doesn't quietly keep the old one.
+  await timeline(page).first().getByRole('button', { name: /^Edit call/ }).click()
+  await dialog(page).getByRole('spinbutton', { name: /^day, Follow-up date/ }).click()
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('Backspace')
+  await press(dialog(page), 'Save changes')
+  await expect(dialog(page)).toContainText(problem)
+})
+
 test('an empty description is explained', async ({ page }) => {
   await press(page, 'Log call')
   await expect(page.getByLabel('Description')).toHaveAccessibleDescription('Enter a description')
@@ -77,4 +102,54 @@ test('something typed in the log is not lost without asking', async ({ page }) =
   await menu(page, 'Contacts').click()
   await press(page.getByRole('alertdialog'), 'Keep editing')
   await expect(page.getByLabel('Description')).toHaveValue('Half a thought')
+})
+
+test('deleting the record does not ask about what was typed in its log', async ({ page }) => {
+  await page.getByLabel('Description').fill('Half a thought')
+  await press(page, 'Delete')
+  await press(page.getByRole('alertdialog'), 'Delete deal')
+  await expect(page).toHaveURL('/deals')
+  await expect(page.getByRole('alertdialog')).toHaveCount(0)
+
+  // Leaving any other way still asks.
+  await page.getByRole('link', { name: 'Exterior lighting', exact: true }).click()
+  await page.getByLabel('Description').fill('Another thought')
+  await page.goBack()
+  await expect(page.getByRole('alertdialog')).toContainText('Leave without saving?')
+})
+
+test('two quick ticks both stay ticked while they save', async ({ page }) => {
+  for (const step of ['First step', 'Second step']) {
+    await page.getByLabel('Description').fill(step)
+    await fillDay(page, 'Follow-up date', '12/22/2026')
+    await page.getByLabel('Next step').fill(step)
+    await press(page, 'Log call')
+    await expect(timeline(page).first().getByRole('checkbox', { name: step })).toBeVisible()
+  }
+  await page.route('**/api/activities/*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    await route.continue()
+  })
+  const patched: string[] = []
+  page.on('requestfinished', (request) => request.method() === 'PATCH' && patched.push(request.url()))
+  // Notes on every frame which boxes are ticked, so a tick that comes undone for a moment is seen.
+  await page.evaluate(() => {
+    const seen: string[] = []
+    Object.assign(window, { seen })
+    const look = () => {
+      const boxes = [...document.querySelectorAll<HTMLInputElement>('[aria-label="Timeline"] li input[type=checkbox]')]
+      seen.push(boxes.slice(0, 2).map((box) => Number(box.checked)).join(''))
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  await page.getByRole('checkbox', { name: 'Second step' }).click()
+  await page.getByRole('checkbox', { name: 'First step' }).click()
+  await expect.poll(() => patched.length).toBe(2)
+  await page.waitForLoadState('networkidle')
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen)
+  expect(seen.filter((now, frame) => now !== seen[frame - 1])).toEqual(['00', '10', '11'])
+  await page.reload()
+  await expect(page.getByRole('checkbox', { name: 'First step' })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Second step' })).toBeChecked()
 })

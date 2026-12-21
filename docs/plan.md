@@ -87,13 +87,13 @@ Seven phases. Each starts with its tests from Proof, and ends with every test so
 
 ### Phase 1: one command starts an empty app
 
-- [ ] Set up the root, backend and frontend, and the three npm scripts.
-- [ ] `settings.py`: when `ACCOUNTABLE_NOW` is set, the clock starts from that moment and keeps ticking. Only tests set it. All code gets the time from here, never from `datetime.now()`.
-- [ ] Listen on `localhost` only, with Vite's `strictPort` on.
-- [ ] Add the colors, fonts and base styles. Build the menu, the Add deal button (it does nothing yet) and an empty page at each address, using `createBrowserRouter`.
-- [ ] Set up Vitest, pytest and Playwright with one real test each.
-- [ ] Set up the shared end-to-end fixture. It puts the browser's clock at the same moment as the server's, reloads the sample data before each test with the seed command, and fails a test on any console error it didn't expect. Until Phase 3, seeding just creates empty tables.
-- [ ] Update the spec with the points at the top of this plan.
+- [x] Set up the root, backend and frontend, and the three npm scripts.
+- [x] `settings.py`: when `ACCOUNTABLE_NOW` is set, the clock starts from that moment and keeps ticking. Only tests set it. All code gets the time from here, never from `datetime.now()`.
+- [x] Listen on `localhost` only, with Vite's `strictPort` on.
+- [x] Add the colors, fonts and base styles. Build the menu, the Add deal button (it does nothing yet) and an empty page at each address, using `createBrowserRouter`.
+- [x] Set up Vitest, pytest and Playwright with one real test each.
+- [x] Set up the shared end-to-end fixture. It puts the browser's clock at the same moment as the server's, reloads the sample data before each test with the seed command, and fails a test on any console error it didn't expect. Until Phase 3, seeding just creates empty tables.
+- [x] Update the spec with the points at the top of this plan.
 
 **Done when** `npm run dev` shows the menu at `http://localhost:5280` in the brand's fonts with the network off, and `npm test` passes.
 
@@ -101,10 +101,10 @@ Seven phases. Each starts with its tests from Proof, and ends with every test so
 
 Backend only, tests first. Write `rules.py` before the routes that use it.
 
-- [ ] **Tables** as in the spec, with checks in the database: stage and status are known values, value isn't negative, probability is 0 to 100, and an activity has exactly one of contact and deal. Ids are never reused (`sqlite_autoincrement`), so an old browser tab can't open the wrong record.
-- [ ] **Rules**, in one function for adding a deal and one for changing its stage. Dragging, editing and the deal page all go through them.
-- [ ] **Routes** for organizations, contacts, deals, moves and activities, using the shapes below.
-- [ ] **Deleting** clears links and deletes activities and stage changes in the same transaction as the record.
+- [x] **Tables** as in the spec, with checks in the database: stage and status are known values, value isn't negative, probability is 0 to 100, and an activity has exactly one of contact and deal. Ids are never reused (`sqlite_autoincrement`), so an old browser tab can't open the wrong record.
+- [x] **Rules**, in one function for adding a deal and one for changing its stage. Dragging, editing and the deal page all go through them.
+- [x] **Routes** for organizations, contacts, deals, moves and activities, using the shapes below.
+- [x] **Deleting** clears links and deletes activities and stage changes in the same transaction as the record.
 
 **What the API returns**
 
@@ -134,10 +134,10 @@ Backend only, tests first. Write `rules.py` before the routes that use it.
 
 ### Phase 3: sample data and figures
 
-- [ ] **`sample_data.py`** returns the full set for a given day, with fixed ids and no randomness. It starts from the names and amounts in `docs/mockups/shared.js`, and adds more contacts and activities to reach the spec's numbers.
-- [ ] **`seed.py`** replaces everything in one transaction. It never deletes the database file, so it works while the app is running, on Windows too.
-- [ ] **First start** loads the sample data only if the tables don't exist yet.
-- [ ] **`figures.py`** and `GET /api/dashboard`, which returns:
+- [x] **`sample_data.py`** returns the full set for a given day, with fixed ids and no randomness. It starts from the names and amounts in `docs/mockups/shared.js`, and adds more contacts and activities to reach the spec's numbers.
+- [x] **`seed.py`** replaces everything in one transaction. It never deletes the database file, so it works while the app is running, on Windows too.
+- [x] **First start** loads the sample data only if the tables don't exist yet.
+- [x] **`figures.py`** and `GET /api/dashboard`, which returns:
 
 | Field | Contents |
 |---|---|
@@ -157,15 +157,15 @@ Three definitions, to remove any doubt:
 
 ### Phase 4: tables, forms and record pages
 
-- [ ] **Loading and saving:** after any save, refresh everything that's loaded. At this size it's instant, and no screen can be left out of date.
-- [ ] **Forms:** each checks its fields before saving, using the spec's wording, and then shows any message the server sends back beside the right field. If saving fails, the form stays open with everything typed. Leaving with unsaved changes asks first, including with the Back button.
-- [ ] **Record picker:** type to search, with "Add 'Northside Clinic'" as the last choice when nothing matches exactly.
-- [ ] **Data table:** one component for all three tables. Its search, sort and filter are kept in `sessionStorage`. Read `node_modules/@tanstack/react-table/skills/` first (see Risks).
-- [ ] **Delete dialog,** with the spec's messages, built from the counts in the list.
-- [ ] **Organizations, contacts and deals,** in that order: table, form, delete, record page. Finish organizations before starting on contacts, so the shared parts are settled.
-- [ ] **Timeline,** with its logging form, on contact and deal pages.
-- [ ] **Changing the stage** on the deal page. Reopening asks for a date, using the same dialog the board will use.
-- [ ] **Add deal** in the menu now works on every screen.
+- [x] **Loading and saving:** after any save, refresh everything that's loaded. At this size it's instant, and no screen can be left out of date.
+- [x] **Forms:** each checks its fields before saving, using the spec's wording, and then shows any message the server sends back beside the right field. If saving fails, the form stays open with everything typed. Leaving with unsaved changes asks first, including with the Back button.
+- [x] **Record picker:** type to search, with "Add 'Northside Clinic'" as the last choice when nothing matches exactly.
+- [x] **Data table:** one component for all three tables. Its search, sort and filter are kept in `sessionStorage`. Read `node_modules/@tanstack/react-table/skills/` first (see Risks).
+- [x] **Delete dialog,** with the spec's messages, built from the counts in the list.
+- [x] **Organizations, contacts and deals,** in that order: table, form, delete, record page. Finish organizations before starting on contacts, so the shared parts are settled.
+- [x] **Timeline,** with its logging form, on contact and deal pages.
+- [x] **Changing the stage** on the deal page. Reopening asks for a date, using the same dialog the board will use.
+- [x] **Add deal** in the menu now works on every screen.
 
 **Done when** success criteria 2, 3 and 5 work in the browser, apart from the dashboard and the board.
 
@@ -173,34 +173,34 @@ Three definitions, to remove any doubt:
 
 This is the riskiest phase, so the first step tests the risk by itself.
 
-- [ ] **Prove dragging first:** plain columns with real deals, dragged between and within columns, into an empty column and into a long one, by mouse and keyboard. Only then style it.
-- [ ] A drag starts after the mouse has moved 6 px, so a click still opens the deal. Space picks up a card, and Enter opens it.
-- [ ] **Dropping:** work out the new order, stage, probability and close date in the browser, show them at once, then save. If saving fails, put the card back and say so. Saves go one at a time and in order, so two quick drags can't cross.
-- [ ] **Reopening:** the card waits in its new place while the dialog asks for a date. Canceling puts it back.
-- [ ] **A card going back slides there** in about 250 ms, so it's clear what happened. This covers all three cases: Escape during a drag, canceling the reopen dialog, and a failed save. The board stays usable while it plays, and with reduced motion the card goes back at once.
-- [ ] Column headings, with totals from `figures.ts` and an add button. Won and Lost show the last 90 days.
-- [ ] Match `docs/mockups/1-flow-pipeline.png`, with headings that stay in view.
+- [x] **Prove dragging first:** plain columns with real deals, dragged between and within columns, into an empty column and into a long one, by mouse and keyboard. Only then style it.
+- [x] A drag starts after the mouse has moved 6 px, so a click still opens the deal. Space picks up a card, and Enter opens it.
+- [x] **Dropping:** work out the new order, stage, probability and close date in the browser, show them at once, then save. If saving fails, put the card back and say so. Saves go one at a time and in order, so two quick drags can't cross.
+- [x] **Reopening:** the card waits in its new place while the dialog asks for a date. Canceling puts it back.
+- [x] **A card going back slides there** in about 250 ms, so it's clear what happened. This covers all three cases: Escape during a drag, canceling the reopen dialog, and a failed save. The board stays usable while it plays, and with reduced motion the card goes back at once.
+- [x] Column headings, with totals from `figures.ts` and an add button. Won and Lost show the last 90 days.
+- [x] Match `docs/mockups/1-flow-pipeline.png`, with headings that stay in view.
 
 **Done when** success criterion 4 works in the browser by mouse and by keyboard.
 
 ### Phase 6: the dashboard
 
-- [ ] **`stream-layout.ts`** turns the funnel into shapes and labels for a given width and height, with no drawing. Test it on its own.
-- [ ] **Stream:** draw those shapes as SVG, redrawn when the window changes size, with exact amounts on hover.
-- [ ] **Charts:** revenue as a line and deals won as bars, with Recharts.
-- [ ] **Follow-ups:** ticking one saves at once. The refreshed list no longer includes it, so the page keeps it in place, crossed out, until you leave.
-- [ ] **Recent activity,** and links from every item to its record.
-- [ ] Match `docs/mockups/1-flow-dashboard.png`.
+- [x] **`stream-layout.ts`** turns the funnel into shapes and labels for a given width and height, with no drawing. Test it on its own.
+- [x] **Stream:** draw those shapes as SVG, redrawn when the window changes size, with exact amounts on hover.
+- [x] **Charts:** revenue as a line and deals won as bars, with Recharts.
+- [x] **Follow-ups:** ticking one saves at once. The refreshed list no longer includes it, so the page keeps it in place, crossed out, until you leave.
+- [x] **Recent activity,** and links from every item to its record.
+- [x] Match `docs/mockups/1-flow-dashboard.png`.
 
 **Done when** success criterion 6 works, and the dashboard matches the mockup side by side.
 
 ### Phase 7: finish
 
-- [ ] Empty, no-match, stopped-app and missing-record messages on every screen.
-- [ ] Keyboard, focus outlines and reduced motion on every screen.
-- [ ] Look at every screen at 1280, 1440 and 1920 px, with long names and with no data.
-- [ ] Update `docs/STATUS.md` with the setup (`npm install`, `uv sync`), start, reset and test commands. Say plainly that the reset erases everything without asking.
-- [ ] Go through all eight success criteria by hand in a real browser. Restart the app partway through to check that changes are kept.
+- [x] Empty, no-match, stopped-app and missing-record messages on every screen.
+- [x] Keyboard, focus outlines and reduced motion on every screen.
+- [x] Look at every screen at 1280, 1440 and 1920 px, with long names and with no data.
+- [x] Update `docs/STATUS.md` with the setup (`npm install`, `uv sync`), start, reset and test commands. Say plainly that the reset erases everything without asking.
+- [x] Go through all eight success criteria by hand in a real browser. Restart the app partway through to check that changes are kept.
 
 **Done when** the table at the end of Proof is fully checked.
 
