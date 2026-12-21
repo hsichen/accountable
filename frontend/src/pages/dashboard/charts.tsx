@@ -26,6 +26,7 @@ const months = {
   interval: 0,
   tickLine: false,
   axisLine: false,
+  height: 24,
 } as const
 
 /** Fills whatever height its panel has. */
@@ -71,11 +72,11 @@ export function RevenueChart({ data }: { data: Month[] }) {
   const below = goesBelow(data)
   return (
     <Plot>
-      <AreaChart data={data} title="Revenue won each month" margin={{ top: 20, right: 22, bottom: 0, left: 0 }}>
+      <AreaChart data={data} title="Revenue won each month" margin={{ top: 16, right: 0, bottom: 0, left: 0 }}>
         <CartesianGrid vertical={false} stroke="var(--line)" />
-        <XAxis {...months} padding={{ left: 14, right: 4 }} />
+        <XAxis {...months} padding={{ left: 14, right: 26 }} />
         <YAxis
-          width={52}
+          width={44}
           tickCount={4}
           tickFormatter={shortMoney}
           tickLine={false}
@@ -101,7 +102,7 @@ export function RevenueChart({ data }: { data: Month[] }) {
               key={key}
               cx={cx}
               cy={cy}
-              r={labeled.includes(index) ? 5 : 3.5}
+              r={labeled.includes(index) ? 5 : 3}
               fill="var(--won)"
               stroke="var(--panel)"
               strokeWidth={2}
@@ -109,7 +110,7 @@ export function RevenueChart({ data }: { data: Month[] }) {
           )}
           label={({ x, y, value, index }) =>
             labeled.includes(index as number) ? (
-              <text x={x} y={Number(y) + (below && index === data.length - 1 ? 22 : -11)} textAnchor="middle" className={`num ${styles.point}`}>
+              <text x={x} y={Number(y) + (below && index === data.length - 1 ? 22 : -10)} textAnchor="middle" className={`num ${styles.point}`}>
                 {shortMoney(Number(value))}
               </text>
             ) : (

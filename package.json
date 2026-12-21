@@ -16,7 +16,7 @@
     "seed": "uv run python -m backend.seed",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "concurrently --names types,vitest,pytest \"npm run typecheck\" \"npm run test --workspace frontend\" \"uv run pytest\"",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --forbid-only",
     "typecheck": "npm run typecheck --workspace frontend && tsc --project e2e/tsconfig.json"
   },
   "devDependencies": {

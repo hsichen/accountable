@@ -49,6 +49,7 @@
 
 .title h2 {
   font-size: 16px;
+  letter-spacing: normal;
 }
 
 .title h2 span {
@@ -71,14 +72,20 @@
   color: inherit;
 }
 
-.column[data-stage='Won'] .add,
+.heading .add svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.6;
+}
+
+/* The plus sign is white, so a paler circle would hide it. */
 .column[data-stage='Negotiation'] .add {
   background: rgb(255 255 255 / 0.25);
 }
 
 .column[data-stage='Won'] .add:hover,
 .column[data-stage='Negotiation'] .add:hover {
-  background: rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.15);
 }
 
 /* A long amount gets smaller type, so it always fits on one line. */
