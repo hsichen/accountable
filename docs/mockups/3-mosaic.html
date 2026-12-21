@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Mockup 3: Mosaic</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body { font: 400 14px/1.4 'Instrument Sans', sans-serif; color: #073B4C; background: #F0F4F5; min-width: 1200px; min-height: 100vh; padding-left: 104px; position: relative; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  :focus-visible { outline: 3px solid #FFC145; outline-offset: 2px; }
+  .num { font-family: 'JetBrains Mono', monospace; letter-spacing: -.04em; }
+  .soft { color: #4C6B77; }
+  .late { background: #EF476F; color: #fff; font-weight: 600; border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+  .tip { position: fixed; z-index: 9; background: #073B4C; color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 13px; pointer-events: none; max-width: 300px; }
+
+  aside { position: absolute; inset: 0 auto 0 0; width: 104px; background: #073B4C; color: #CDD8DB; font-size: 12.5px; }
+  .rail { position: sticky; top: 0; padding: 22px 0; display: grid; justify-items: center; }
+  .mark { display: grid; grid-template-columns: 18px 12px; grid-template-rows: 12px 18px; gap: 3px; margin-bottom: 28px; }
+  .mark i { border-radius: 3px; }
+  nav { display: grid; gap: 6px; width: 92px; }
+  nav a { display: grid; justify-items: center; gap: 5px; padding: 10px 0 9px; border-radius: 10px; font-weight: 500; }
+  nav a:hover { background: #0E4A5E; }
+  nav a[aria-current] { background: #CDD8DB; color: #073B4C; }
+  nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  main { padding: 24px 28px 32px; }
+
+  .hero { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+  h1 { font-size: 38px; line-height: 1.15; font-weight: 600; letter-spacing: -.035em; }
+  h1 .num { font-weight: 500; letter-spacing: -.08em; }
+  .add { background: #06D6A0; border-radius: 8px; padding: 11px 18px; font-weight: 600; white-space: nowrap; }
+  .add:hover { background: #05C392; }
+  .panel { background: #fff; border-radius: 10px; padding: 18px 20px; }
+  h2 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+  .layout { display: grid; grid-template-columns: 1fr 356px; gap: 14px; }
+  .stack { display: grid; gap: 14px; align-content: start; }
+  .three { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px; }
+  .plot { height: 196px; margin-top: 12px; }
+  svg { display: block; overflow: visible; }
+  .plot svg { width: 100%; height: 100%; }
+  .plot text { fill: #073B4C; font: 500 12.5px 'Instrument Sans', sans-serif; }
+  .plot .num { font-family: 'JetBrains Mono', monospace; }
+  .plot .soft { fill: #4C6B77; }
+
+  #mosaic { position: relative; height: 526px; }
+  .label { position: absolute; top: 0; line-height: 1.3; }
+  .label b { font-weight: 600; font-size: 15px; }
+  .tile { position: absolute; border-radius: 6px; padding: 9px 11px; overflow: hidden; line-height: 1.25; font-weight: 600; font-size: 13px; }
+  .tile .num { display: block; font-weight: 500; }
+  .tile.big { font-size: 15px; } .tile.big .num { font-size: 23px; margin-bottom: 2px; }
+  .tile.small { padding: 6px 7px; font-size: 12px; }
+  .tile.tiny { padding: 6px 4px; font-size: 11px; }
+  .tile span.who { font-weight: 400; display: block; }
+  .tile .late { position: absolute; right: 7px; bottom: 7px; font-size: 12px; }
+
+  ul { list-style: none; padding: 0; margin-top: 8px; }
+  .todo li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; padding: 7px 0; align-items: start; }
+  .todo input { width: 18px; height: 18px; margin-top: 1px; accent-color: #06D6A0; }
+  .todo b, .log b { font-weight: 600; }
+  .done { opacity: .5; text-decoration: line-through; }
+  .log li { padding: 8px 0; }
+  .quote { font: 400 19px/1.25 'Instrument Serif', serif; }
+  .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; }
+
+  #board { display: grid; grid-template-columns: repeat(4, 1fr) .84fr .84fr; gap: 12px; }
+  .col { border-radius: 10px; min-width: 0; }
+  .top { padding: 0 4px 10px; }
+  .top .row { display: flex; justify-content: space-between; align-items: center; }
+  .top h2 { font-size: 19px; }
+  .plus { width: 30px; height: 30px; border-radius: 6px; font-size: 19px; line-height: 1; background: #fff; }
+  .plus:hover { background: #DCE6E9; }
+  .card { background: #fff; border-radius: 10px; padding: 6px; margin-bottom: 8px; cursor: grab; }
+  .block { border-radius: 6px; padding: 5px 10px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .block .num { font-size: 16px; font-weight: 500; }
+  .card .body { padding: 7px 8px 5px; }
+  .card h3 { font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 13px; margin-top: 3px; }
+  .dragging { opacity: .35; }
+  .card.drop { box-shadow: 0 -5px 0 -1px #118AB2; }
+  .col.drop { box-shadow: 0 0 0 3px #118AB2; }
+</style>
+</head>
+<body>
+<aside><div class="rail">
+  <a class="mark" href="#dashboard" aria-label="Accountable"><i style="background:#06D6A0"></i><i style="background:#FFC145"></i><i style="background:#F78C6B"></i><i style="background:#118AB2"></i></a>
+  <nav aria-label="Sections">
+    <a href="#dashboard"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg>Dashboard</a>
+    <a><svg viewBox="0 0 24 24"><path d="M4 21V5l9-2v18M13 9h7v12M3 21h18M8 8v0M8 12v0M8 16v0"/></svg>Organizations</a>
+    <a><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6 8-6s8 2 8 6"/></svg>Contacts</a>
+    <a><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><path d="M7.500 8.500v0"/></svg>Deals</a>
+    <a href="#pipeline"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg>Pipeline</a>
+  </nav>
+</div></aside>
+
+<main data-page="dashboard">
+  <div class="hero"><h1 id="say"></h1><button class="add">Add deal</button></div>
+  <div class="layout">
+    <div class="stack">
+      <section class="panel"><div id="mosaic"></div></section>
+      <div class="three">
+        <section class="panel"><h2>Revenue won each month, 2026</h2><div class="plot" id="revenue"></div></section>
+        <section class="panel"><h2>Deals won each month, 2026</h2><div class="plot" id="deals"></div></section>
+        <section class="panel"><h2>Sales funnel, last 12 months</h2><div class="plot" id="funnel"></div></section>
+      </div>
+    </div>
+    <div class="stack">
+      <section class="panel"><h2>Follow-ups</h2><ul class="todo" id="todo"></ul></section>
+      <section class="panel"><h2>Recent activity</h2><ul class="log" id="log"></ul></section>
+    </div>
+  </div>
+</main>
+
+<main data-page="pipeline" hidden>
+  <div class="hero"><h1 id="say2"></h1><button class="add">Add deal</button></div>
+  <div id="board"></div>
+</main>
+
+<script src="shared.js"></script>
+<script>
+const say = () => `${count(openDeals().length, 'open deal')} worth <span class="num">${money(sum(openDeals()))}</span><br>We expect to win <span class="num">${money(expected(openDeals()))}</span>`;
+
+// Squarified treemap: fills a box with tiles whose area is each deal's value.
+function tiles(items, x, y, w, h) {
+  const out = []; let rest = [...items].sort((a, b) => b.value - a.value); const k = w * h / sum(rest);
+  while (rest.length) {
+    const side = Math.min(w, h); let line = [], best = Infinity;
+    for (const d of rest) { const t = [...line, d], thick = sum(t) * k / side, worst = Math.max(...t.map((q) => { const l = q.value * k / thick; return Math.max(l / thick, thick / l); })); if (worst > best) break; best = worst; line = t; }
+    const thick = sum(line) * k / side; let at = 0;
+    line.forEach((d) => { const l = d.value * k / thick; out.push(w >= h ? { d, x, y: y + at, w: thick, h: l } : { d, x: x + at, y, w: l, h: thick }); at += l; });
+    if (w >= h) { x += thick; w -= thick; } else { y += thick; h -= thick; }
+    rest = rest.slice(line.length);
+  }
+  return out;
+}
+chart('#mosaic', (W, H) => {
+  const all = sum(openDeals()), gap = 14, top = 46; let x = 0;
+  return OPEN.map((s) => {
+    const list = inStage(s), w = (W - gap * 3) * sum(list) / all; if (!list.length) return '';
+    const html = `<div class="label" style="left:${x}px"><b>${s}</b> <span class="soft num">${list.length}</span><br><span class="num">${money(sum(list))}</span></div>` + tiles(list, x, top, w, H - top).map((t) => {
+      const big = t.w > 125 && t.h > 105, small = t.w < 82 || t.h < 58, org = t.d.org;
+      const lines = Math.ceil(org.length * 7 / (t.w - 22)), room = Math.max(...org.split(' ').map((q) => q.length)) * 7.3 < t.w - 18 && 30 + lines * 17 + (isLate(t.d) ? 22 : 0) < t.h;
+      return `<div class="tile ${big ? 'big' : t.w < 44 ? 'tiny' : small ? 'small' : ''}" data-tip="${t.d.name}, ${esc(t.d.org)}: ${money(t.d.value)}, ${t.d.prob}% likely, closes ${day(t.d.close)}" style="left:${t.x}px;top:${t.y}px;width:${t.w - 3}px;height:${t.h - 3}px;background:${FILL[s]};color:${INK[s]}"><span class="num">${t.w < 34 ? '' : short(t.d.value)}</span>${big ? `${t.d.name}<span class="who">${esc(org)}</span>` : room ? esc(org) : ''}${isLate(t.d) ? '<span class="late">Late</span>' : ''}</div>`;
+    }).join('');
+    x += w + gap; return html;
+  }).join('');
+});
+
+chart('#revenue', (W, H) => {
+  const v = MONTHS.map((_, i) => sum(wonIn(i))), base = H - 22, L = 42, s = (W - L) / 12, h = (n) => n / 120000 * (base - 18), w = Math.min(24, s - 6), x = (i) => L + s * (i + .5);
+  return `<svg role="img" aria-label="Revenue won each month">${[0, 60000, 120000].map((t) => `<path d="M${L},${base - h(t)}H${W}" stroke="#E1E9EB"/><text class="num soft" x="${L - 6}" y="${base - h(t) + 4}" text-anchor="end" style="font-size:11.5px">${t ? short(t) : '$0'}</text>`).join('')}${v.map((n, i) => `<path data-tip="${MONTHS[i]}: ${money(n)}" d="${column(x(i) - w / 2, base - h(n), w, h(n))}" fill="#073B4C"/>${i === 9 ? `<text class="num" x="${x(i)}" y="${base - h(n) - 7}" text-anchor="middle">${short(n)}</text>` : ''}${i % 2 && i !== 11 ? '' : i === 10 ? '' : `<text class="soft" x="${x(i)}" y="${H - 4}" text-anchor="middle" style="font-size:11.5px">${MONTHS[i]}</text>`}`).join('')}</svg>`;
+});
+chart('#deals', (W, H) => {
+  const v = MONTHS.map((_, i) => wonIn(i).length), base = H - 22, x = (i) => 10 + i * (W - 20) / 11, y = (n) => base - n / 4 * (base - 24), pts = v.map((n, i) => [x(i), y(n)]);
+  return `<svg role="img" aria-label="Deals won each month"><path d="M0,${base}H${W}" stroke="#E1E9EB"/><path d="${path(pts)}" fill="none" stroke="#073B4C" stroke-width="2.5" stroke-linejoin="round"/>${pts.map(([a, b], i) => `<circle data-tip="${MONTHS[i]}: ${count(v[i])} won" cx="${a}" cy="${b}" r="5" fill="#073B4C" stroke="#fff" stroke-width="2"/><text class="num" x="${a}" y="${v[i] >= (v[i - 1] ?? 0) && v[i] >= (v[i + 1] ?? 0) ? b - 10 : b + 20}" text-anchor="middle">${v[i]}</text>${i % 2 ? '' : `<text class="soft" x="${a}" y="${H - 4}" text-anchor="middle" style="font-size:11.5px">${MONTHS[i]}</text>`}`).join('')}</svg>`;
+});
+chart('#funnel', (W, H) => {
+  const f = funnel(), row = H / 5, max = W - 84;
+  return `<svg role="img" aria-label="Sales funnel">${f.map((s, i) => { const w = s.value / f[0].value * max; return `<rect data-tip="${s.stage}: ${money(s.value)} from ${count(s.deals)}, ${money(s.lost)} lost here" x="${84 + (max - w) / 2}" y="${i * row + 2}" width="${w}" height="${row - 4}" rx="5" fill="${FILL[s.stage]}"/><text x="0" y="${i * row + row / 2 + 4}">${s.stage}</text><text class="num" x="${84 + max / 2}" y="${i * row + row / 2 + 5}" text-anchor="middle" style="fill:${INK[s.stage]};pointer-events:none">${short(s.value)}</text>`; }).join('')}</svg>`;
+});
+
+document.querySelector('#todo').innerHTML = FOLLOWUPS.map((t) => `<li data-todo><input type="checkbox" aria-label="Mark done: ${esc(t.text)}"><span><b>${t.text}</b><br><span class="soft">${esc(t.org)}</span></span><span class="${t.due < TODAY ? 'late' : 'soft'}">${dueLabel(t.due)}</span></li>`).join('');
+document.querySelector('#log').innerHTML = ACTIVITY.slice(0, 5).map((a) => `<li>${a.quote ? `<span class="quote">${a.text}</span>` : `<b>${a.to ? `<i class="swatch" style="background:${FILL[a.to]}"></i>` : ''}${a.text}</b>`}<div class="soft">${a.to ? '' : a.type + ' with '}${a.on}, ${a.when}</div></li>`).join('');
+
+start({ drawBoard() {
+  document.querySelector('#say').innerHTML = document.querySelector('#say2').innerHTML = say();
+  document.querySelector('#board').innerHTML = STAGES.map((s) => {
+    const list = boardDeals(s), live = OPEN.includes(s);
+    return `<section class="col" data-col="${s}"><div class="top"><div class="row"><h2>${s} <span class="num soft" style="font-weight:400">${list.length}</span></h2><button class="plus" aria-label="Add a deal in ${s}">+</button></div><div><span class="num" style="font-size:17px">${money(sum(list))}</span></div><div class="soft">${live ? `<span class="num">${money(expected(list))}</span> expected` : 'Last 90 days'}</div></div>
+    ${list.map((d) => `<article class="card" draggable="true" data-id="${d.id}"><div class="block" style="height:${live ? 32 + d.value / 1000 * .62 : 32}px;background:${FILL[s]};color:${INK[s]}"><span class="num">${money(d.value)}</span>${live ? `<span class="num" style="font-size:13px">${d.prob}%</span>` : ''}</div><div class="body"><h3>${d.name}</h3><div class="foot"><span class="soft">${esc(d.org)}</span><span class="${isLate(d) ? 'late' : 'soft'}" style="white-space:nowrap">${isLate(d) ? dueLabel(d.close) : day(d.close)}</span></div></div></article>`).join('')}</section>`;
+  }).join('');
+} });
+</script>
+</body>
+</html>

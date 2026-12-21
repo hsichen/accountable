@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Mockup 2: Year</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body { font: 400 13.5px/1.4 'Instrument Sans', sans-serif; color: #073B4C; background: #F0F4F5; min-width: 1200px; display: grid; grid-template-columns: 172px 1fr; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  :focus-visible { outline: 3px solid #118AB2; outline-offset: 2px; }
+  .num { font-family: 'JetBrains Mono', monospace; letter-spacing: -.03em; }
+  .soft { color: #4C6B77; }
+  .late { color: #C22950; font-weight: 600; }
+  .tip { position: fixed; z-index: 9; background: #073B4C; color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 13px; pointer-events: none; max-width: 300px; }
+
+  aside { position: sticky; top: 0; height: 100vh; padding: 26px 12px 24px 24px; display: flex; flex-direction: column; }
+  .brand { font-size: 19px; font-weight: 700; letter-spacing: -.03em; margin-bottom: 30px; }
+  nav { display: grid; gap: 14px; flex: 1; align-content: start; font-size: 15px; color: #4C6B77; }
+  nav a:hover { color: #073B4C; }
+  nav a[aria-current] { color: #073B4C; font-weight: 700; }
+  .add { background: #06D6A0; border-radius: 10px; padding: 10px 12px; font-weight: 600; }
+  .add:hover { background: #05C392; }
+  main { padding: 16px 20px 28px 8px; min-width: 0; }
+
+  .panel { background: #fff; border-radius: 14px; padding: 20px 24px; }
+  h1 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  h2 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 10px; }
+  .between { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .legend { display: flex; gap: 16px; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+  svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  svg text { fill: #073B4C; font: 500 13px 'Instrument Sans', sans-serif; }
+  svg .num { font-family: 'JetBrains Mono', monospace; }
+  svg .soft { fill: #4C6B77; }
+  #year { height: 424px; margin-top: 10px; }
+  .three { display: grid; grid-template-columns: 1.15fr 1fr 1.15fr; gap: 12px; margin-top: 12px; }
+
+  .stagerow { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 10px; height: 44px; }
+  .track { display: flex; gap: 2px; align-items: center; }
+  .bar { height: 24px; border-radius: 0 4px 4px 0; }
+  .track .num { margin-left: 8px; font-weight: 500; }
+  ul { list-style: none; padding: 0; }
+  .todo li { display: grid; grid-template-columns: 20px 1fr auto; gap: 10px; padding: 6px 0; }
+  .todo input { width: 17px; height: 17px; margin-top: 1px; accent-color: #06D6A0; }
+  .todo b, .log b { font-weight: 600; }
+  .done { opacity: .5; text-decoration: line-through; }
+  .log li { display: grid; grid-template-columns: 1fr auto; gap: 14px; padding: 6px 0; }
+
+  .strip { display: grid; grid-template-columns: 1fr; margin-bottom: 12px; }
+  .share { display: flex; gap: 3px; height: 34px; margin-top: 14px; }
+  .share div { border-radius: 6px; padding: 0 12px; display: flex; align-items: center; font-weight: 600; white-space: nowrap; }
+  .totals { display: flex; gap: 28px; }
+  .totals b { font-size: 22px; font-weight: 500; letter-spacing: -.06em; margin-left: 8px; }
+  #board { display: grid; grid-template-columns: repeat(4, 1.12fr) 1fr 1fr; gap: 8px; }
+  .col { background: #fff; border-radius: 14px; padding: 12px 6px 10px; min-width: 0; }
+  .top { padding: 0 8px 8px; }
+  .top .between { font-size: 15px; font-weight: 600; align-items: center; }
+  .plus { width: 26px; height: 26px; border-radius: 8px; font-size: 18px; line-height: 1; background: #F0F4F5; }
+  .plus:hover { background: #DCE6E9; }
+  .top .total { font-size: 18px; font-weight: 500; letter-spacing: -.05em; }
+  .card { background: #fff; border-radius: 8px; padding: 7px 8px 8px; cursor: grab; }
+  .card:hover { background: #F0F4F5; }
+  .card.overdue { background: #FDE7EC; }
+  .card h3 { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .soft, .card .late { white-space: nowrap; }
+  .org { overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+  .when { margin-top: 1px; font-size: 13px; }
+  .dragging { opacity: .35; }
+  .card.drop { box-shadow: 0 -3px 0 #118AB2; }
+  .col.drop { box-shadow: 0 0 0 3px #118AB2; }
+</style>
+</head>
+<body>
+<aside>
+  <a class="brand" href="#dashboard">Accountable</a>
+  <nav aria-label="Sections"><a href="#dashboard">Dashboard</a><a>Organizations</a><a>Contacts</a><a>Deals</a><a href="#pipeline">Pipeline</a></nav>
+  <button class="add">Add deal</button>
+</aside>
+
+<main data-page="dashboard">
+  <section class="panel">
+    <div class="between"><h1>Revenue won, and what we expect next</h1><div class="legend" id="legend"></div></div>
+    <div id="year"></div>
+  </section>
+  <div class="three">
+    <section class="panel"><h2>Sales funnel, last 12 months</h2><div id="funnel"></div></section>
+    <section class="panel"><h2>Follow-ups</h2><ul class="todo" id="todo"></ul></section>
+    <section class="panel"><h2>Recent activity</h2><ul class="log" id="log"></ul></section>
+  </div>
+</main>
+
+<main data-page="pipeline" hidden>
+  <section class="panel strip"><div class="between"><h1>Pipeline</h1><div class="totals" id="totals"></div></div><div class="share" id="share"></div></section>
+  <div id="board"></div>
+</main>
+
+<script src="shared.js"></script>
+<script>
+const swatch = (s) => `<i class="swatch" style="background:${FILL[s]}"></i>`;
+document.querySelector('#legend').innerHTML = ['Won', ...OPEN].map((s) => `<span>${swatch(s)}${s}</span>`).join('');
+
+// One timeline, January to June next year: won months on the left, expected revenue by close month on the right.
+chart('#year', (W, H) => {
+  const N = 18, L = 46, gap = 26, dec = 11, slot = (W - L - gap) / N, x = (i) => L + slot * (i + .5) + (i > dec ? gap : 0);
+  const base = 274, top = 190000, h = (v) => v / top * (base - 20), late = openDeals().filter(isLate);
+  const line = base + 142, dy = (k) => line - k / 9 * 76;
+  const due = (i) => openDeals().filter((d) => !isLate(d) && d.close.startsWith(`${i > 11 ? 2027 : 2026}-${String(i % 12 + 1).padStart(2, '0')}`));
+  const split = x(dec) + slot / 2 + gap / 2;
+  let out = [0, 50000, 100000, 150000].map((t) => `<path d="M${L},${base - h(t)}H${W}" stroke="#E1E9EB"/><text class="num soft" x="${L - 8}" y="${base - h(t) + 4}" text-anchor="end" style="font-size:12px">${t ? short(t) : '$0'}</text>`).join('');
+  const wonPts = [], duePts = [];
+  for (let i = 0; i < N; i++) {
+    let y = base; const w = Math.min(40, slot * .64), a = x(i) - w / 2;
+    const parts = [];
+    if (i <= dec) parts.push(['Won', sum(wonIn(i)), `${MONTHS[i]}: ${money(sum(wonIn(i)))} won from ${count(wonIn(i).length)}`]);
+    if (i >= dec) [...OPEN].reverse().forEach((s) => { const l = due(i).filter((d) => d.stage === s); if (l.length) parts.push([s, expected(l), `${MONTHS[i % 12]}: ${money(expected(l))} expected from ${count(l.length)} in ${s}`]); });
+    const total = parts.reduce((t, p) => t + p[1], 0);
+    parts.forEach(([s, v, tip], j) => { const ph = h(v), last = j === parts.length - 1, dh = Math.max(ph - (last ? 0 : 2), 1); out += `<path data-tip="${tip}" fill="${FILL[s]}" d="${column(a, y - ph + (last ? 0 : 2), w, dh, last ? 4 : 0)}"/>`; y -= ph; });
+    if (i !== dec) out += `<text class="num" x="${x(i)}" y="${y - 7}" text-anchor="middle">${short(total)}</text>`;
+    else out += `<text class="num" x="${x(i)}" y="${y - 7}" text-anchor="middle">${short(total)}</text>`;
+    out += `<text class="${i === dec ? '' : 'soft'}" x="${x(i)}" y="${base + 20}" text-anchor="middle" ${i === dec ? 'style="font-weight:700"' : ''}>${MONTHS[i % 12]}</text>`;
+    if (i <= dec) wonPts.push([x(i), dy(wonIn(i).length), wonIn(i).length, MONTHS[i]]);
+    if (i > dec) duePts.push([x(i), dy(due(i).length), due(i).length, MONTHS[i % 12]]);
+  }
+  out += `<path d="M${split},0V${line + 8}" stroke="#4C6B77" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  out += `<text x="${split - 12}" y="10" text-anchor="end" style="font-weight:600;font-size:15px">2026: <tspan class="num">${money(sum(inStage('Won')))}</tspan> won</text>`;
+  const ahead = openDeals().filter((d) => !isLate(d) && d.close >= '2027');
+  out += `<text x="${split + 12}" y="10" style="font-weight:600;font-size:15px">2027: <tspan class="num">${money(expected(ahead))}</tspan> expected</text>`;
+  out += `<text x="${split + 12}" y="30" class="soft">${late.length} late deals, <tspan class="num">${money(expected(late))}</tspan> expected, aren't included</text>`;
+  out += `<text x="${L}" y="${base + 48}" style="font-weight:600">Deals won</text><text x="${split + 12}" y="${base + 48}" style="font-weight:600">Deals due to close</text>`;
+  out += `<path d="M${L},${line}H${W}" stroke="#E1E9EB"/><path d="${path(wonPts)}" fill="none" stroke="#073B4C" stroke-width="2.5" stroke-linejoin="round"/><path d="${path(duePts)}" fill="none" stroke="#118AB2" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round"/>`;
+  out += wonPts.map(([a, b, k, m]) => `<circle data-tip="${m}: ${count(k)} won" cx="${a}" cy="${b}" r="5" fill="#073B4C" stroke="#fff" stroke-width="2"/><text class="num" x="${a}" y="${b - 11}" text-anchor="middle">${k}</text>`).join('');
+  out += duePts.map(([a, b, k, m]) => `<circle data-tip="${m}: ${count(k)} due to close" cx="${a}" cy="${b}" r="5" fill="#fff" stroke="#118AB2" stroke-width="2.5"/><text class="num" x="${a}" y="${b - 11}" text-anchor="middle">${k}</text>`).join('');
+  return `<svg role="img" aria-label="Revenue won in 2026 and expected in 2027, by month">${out}</svg>`;
+});
+
+const drawFunnel = () => { const f = funnel(); document.querySelector('#funnel').innerHTML = f.map((s) => `<div class="stagerow" data-tip="${s.stage}: ${money(s.value)} from ${count(s.deals)}, ${money(s.lost)} lost here"><span>${s.stage}</span><div class="track"><div class="bar" style="width:${s.value / f[0].value * 74}%;background:${FILL[s.stage]}"></div><span class="num">${short(s.value)}</span></div></div>`).join('') + `<p class="soft" style="margin-top:8px">${money(sum(f, (s) => s.lost))} was lost along the way. ${[...f].sort((a, b) => b.lost - a.lost)[0].stage} lost the most.</p>`; };
+document.querySelector('#todo').innerHTML = FOLLOWUPS.slice(0, 6).map((t) => `<li data-todo><input type="checkbox" aria-label="Mark done: ${esc(t.text)}"><span><b>${t.text}</b><br><span class="soft">${esc(t.org)}</span></span><span class="${t.due < TODAY ? 'late' : 'soft'}">${dueLabel(t.due)}</span></li>`).join('');
+document.querySelector('#log').innerHTML = ACTIVITY.slice(0, 5).map((a) => `<li><span><b>${a.to ? swatch(a.to) : ''}${a.text}</b><br><span class="soft">${a.type === 'Stage' ? '' : a.type + ' with '}${a.on}, ${esc(a.org)}</span></span><span class="soft">${a.when}</span></li>`).join('');
+
+start({ drawBoard() {
+  const all = openDeals(); drawFunnel();
+  document.querySelector('#totals').innerHTML = `<span>Open pipeline<b class="num">${money(sum(all))}</b></span><span>Expected revenue<b class="num">${money(expected(all))}</b></span>`;
+  document.querySelector('#share').innerHTML = OPEN.map((s) => { const v = sum(inStage(s)); return v ? `<div data-tip="${s}: ${money(v)}" style="flex:${v} 0 0;min-width:0;background:${FILL[s]};color:${INK[s]}">${v / sum(all) > .1 ? s : ''}</div>` : ''; }).join('');
+  document.querySelector('#board').innerHTML = STAGES.map((s) => {
+    const list = boardDeals(s), live = OPEN.includes(s);
+    return `<section class="col" data-col="${s}"><div class="top"><div class="between"><span>${swatch(s)}${s} <span class="num soft" style="font-weight:400">${list.length}</span></span><button class="plus" aria-label="Add a deal in ${s}">+</button></div><div class="num total">${money(sum(list))}</div><div class="soft">${live ? `<span class="num">${money(expected(list))}</span> expected` : 'Last 90 days'}</div></div>
+    ${list.map((d) => `<article class="card ${isLate(d) ? 'overdue' : ''}" draggable="true" data-id="${d.id}"><div class="between" style="gap:6px"><h3 title="${d.name}">${d.name}</h3></div><div class="soft org">${esc(d.org)}</div><div class="between when"><span class="num">${money(d.value)}</span>${live ? `<span class="num soft">${d.prob}%</span>` : ''}<span class="${isLate(d) ? 'late' : 'soft'}">${isLate(d) ? dueLabel(d.close) : day(d.close)}</span></div></article>`).join('')}</section>`;
+  }).join('');
+} });
+</script>
+</body>
+</html>

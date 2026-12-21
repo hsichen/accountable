@@ -1,1 +1,1 @@
-The intent for the MVP is agreed, in `docs/intent.md`. Nothing has been built yet.
+The intent for the MVP is agreed, in `docs/intent.md`. The requirements and design are agreed, in `docs/spec.md`. The chosen look is the Flow mockup, `docs/mockups/1-flow.html`. Nothing has been built yet.
