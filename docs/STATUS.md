@@ -74,6 +74,7 @@ The frontend's unit tests render the whole app with the API stubbed, using `rend
 
 - **Before each commit,** lefthook formats the staged files, then runs lint, types and gitleaks (`lefthook.yml`). It leaves out the tests so that committing stays quick. `npm install` sets it up.
 - **When a coding agent finishes a turn** with uncommitted changes, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick` and sends any failure back to it. It blocks only once in a row, so it can't loop.
+- **On every push to any branch,** GitHub Actions runs `.github/workflows/ci.yml`. It scans for secrets first, so a leak fails the run at once, then runs `npm run check` with the Chrome on GitHub's runner. If that fails, the Playwright report is attached to the run, with the traces of the tests that failed. It needs no secrets.
 - **`.env` is the person's own:** `.claude/hooks/protect-env.mjs` stops a coding agent changing `.env` or `.env.*`, apart from `.env.example`, and running any shell command that names one.
 
 ## Good to know when changing the code
