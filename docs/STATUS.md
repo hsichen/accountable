@@ -4,6 +4,8 @@ The MVP is built. All seven phases of its plan, `docs/changes/mvp/plan.md`, are 
 
 The repo has `npm run check`, which runs every check: formatting, lint, types, a secret scan and the tests with coverage. A git hook runs the quick checks before each commit, and GitHub Actions runs `npm run check` on every push. See "Check" and "Hooks and CI" below.
 
+Dark mode is built, following `docs/changes/dark-mode/plan.md`. It follows the computer's setting until the toggle in the menu picks a mode, remembers a choice that differs from the computer, opens without a flash and fades when it switches. Light mode looks exactly as it did before, checked pixel for pixel on every screen. See "Dark mode" below.
+
 The docs are now set up for later changes. `docs/spec.md` describes the whole product, and each change keeps its intent and plan in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`. At Deploy, after the review fixes and before the merge, `docs/IMPROVE.md` says how to improve the harness from what went wrong on the change.
 
 ## Set up, once
@@ -69,6 +71,19 @@ This runs every check, and fails if any of them fails:
 ESLint needs TypeScript 6, because typescript-eslint doesn't support TypeScript 7 yet. So TypeScript 6 is at the root for ESLint, and the frontend keeps TypeScript 7, which runs every type check.
 
 The frontend's unit tests render the whole app with the API stubbed, using `renderApp` in `frontend/src/test-app.tsx`.
+
+## Dark mode
+
+- **Colors are tokens in `frontend/src/styles/tokens.css`**, with a `:root[data-mode='dark']` block for dark mode. Nothing else may name a color: `tokens.test.ts` fails on a hex value, `rgb()`, `hsl()`, `white`, `black` or a brand name such as `var(--midnight)` anywhere else in `frontend/src`. It also checks the contrast of each ink on its background, in both modes.
+- **The mode is an attribute on `<html>`**, `data-mode`. A small script at the top of `frontend/index.html` sets it before anything paints, and `useMode` in `frontend/src/lib/mode.ts` keeps it up to date. Both use the same rule and the same `localStorage` key, `accountable-mode`. `tokens.css` and `base.css` are linked from `index.html` rather than imported, so they apply before the app's script runs.
+- **Unit tests have a stand-in for the computer's settings,** `frontend/src/test-computer.ts`, because jsdom has no `matchMedia`. A test can switch the computer to dark, or ask for less motion: `computer.set('(prefers-color-scheme: dark)', true)`.
+- **The light-mode comparison** is a one-off check, not part of `npm run check`. It compares every screen in light mode with baselines taken on this computer, pixel for pixel, with the toggle hidden, and saves the dashboard and pipeline pictures in `docs/changes/dark-mode/`:
+
+  ```
+  npx playwright test --config e2e/screens/playwright.config.ts
+  ```
+
+  The baselines are in `e2e/screens/baselines/`, which git ignores. To take them afresh, delete that folder and run it twice: the first run writes them, and the second checks two runs match. To also save every screen in dark mode for checking by eye, add `DARK_SHOTS=/some/folder` in front.
 
 ## Hooks and CI
 

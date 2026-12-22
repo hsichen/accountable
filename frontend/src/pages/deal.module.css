@@ -25,7 +25,7 @@
 }
 
 .path button:hover {
-  background: var(--sea-mist);
+  background: var(--hover);
   color: var(--text);
 }
 

@@ -3,6 +3,8 @@ import { apiPort, outputDir, serverEnvironment, timeZone, webPort } from './e2e/
 
 export default defineConfig({
   testDir: 'e2e',
+  // The light-mode screenshots are a one-off check with their own settings.
+  testIgnore: 'screens/**',
   outputDir,
   globalSetup: './e2e/setup.ts',
   // One at a time, because every test shares one database.

@@ -1,0 +1,21 @@
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--round-pill);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.toggle[data-hovered] {
+  background: var(--line);
+}
+
+.tip {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--inverse);
+  color: var(--inverse-ink);
+  font-size: 13px;
+}

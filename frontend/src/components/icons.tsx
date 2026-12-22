@@ -41,3 +41,7 @@ export const CheckIcon = icon(<path d="M3.400 8.400l3 3 6.200-6.600" />)
 export const AlertIcon = icon(
   <path d="M8 14.400A6.400 6.400 0 1 0 8 1.600a6.400 6.400 0 0 0 0 12.800zM8 4.800v3.800M8 11.200v.01" />,
 )
+export const MoonIcon = icon(<path d="M13.6 9.9A5.8 5.8 0 0 1 6.1 2.4a5.8 5.8 0 1 0 7.5 7.5z" />)
+export const SunIcon = icon(
+  <path d="M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM8 1.4v1.3M8 13.3v1.3M1.4 8h1.3M13.3 8h1.3M3.3 3.3l.9.9M11.8 11.8l.9.9M3.3 12.7l.9-.9M11.8 4.2l.9-.9" />,
+)

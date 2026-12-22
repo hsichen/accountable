@@ -70,23 +70,23 @@ Six phases. Each ends with `npm run check` passing and the app running, so each 
 
 ### Phase 1: a picture of light mode as it is
 
-- [ ] Write `e2e/screens/`. It uses the shared fixtures, so the clock and sample data are fixed. It waits for the fonts and turns animation off. The selector for the toggle is set to `visibility: hidden` in every shot, which is harmless before the toggle exists. Hidden, the toggle leaves page background where it stood, as there was before, and Add deal doesn't move.
-- [ ] The screens: dashboard, with a chart tooltip showing and with every follow-up showing. Organizations, one organization. Contacts filtered to Leads, one contact. Deals, one deal. Pipeline, and a card dragged over another column. Add deal with a field error, an open organization picker and an open date picker. A delete question, the reopen dialog and a toast. No matches. "Accountable isn't responding". A record that no longer exists, and an address with no page.
-- [ ] Take the baselines on the unchanged app. Run it a second time to prove two runs of the same code match.
+- [x] Write `e2e/screens/`. It uses the shared fixtures, so the clock and sample data are fixed. It waits for the fonts and turns animation off. The selector for the toggle is set to `visibility: hidden` in every shot, which is harmless before the toggle exists. Hidden, the toggle leaves page background where it stood, as there was before, and Add deal doesn't move.
+- [x] The screens: dashboard, with a chart tooltip showing and with every follow-up showing. Organizations, one organization. Contacts filtered to Leads, one contact. Deals, one deal. Pipeline, and a card dragged over another column. Add deal with a field error, an open organization picker and an open date picker. A delete question, the reopen dialog and a toast. No matches. "Accountable isn't responding". A record that no longer exists, and an address with no page.
+- [x] Take the baselines on the unchanged app. Run it a second time to prove two runs of the same code match.
 
 **Done when** two runs on the unchanged app match pixel for pixel. Nothing in the app has changed yet.
 
 ### Phase 2: every color is a token, and light mode is unchanged
 
-- [ ] Write the `tokens.test.ts` checks from Proof first. Both fail today.
-- [ ] Add the new tokens and move every color named outside `tokens.css` into one, with exactly today's value.
-- [ ] Link `tokens.css` and `base.css` from `index.html` instead of importing them in `main.tsx`. Keep their order, so they still come before the components' CSS.
+- [x] Write the `tokens.test.ts` checks from Proof first. Both fail today.
+- [x] Add the new tokens and move every color named outside `tokens.css` into one, with exactly today's value.
+- [x] Link `tokens.css` and `base.css` from `index.html` instead of importing them in `main.tsx`. Keep their order, so they still come before the components' CSS.
 
 **Done when** the screens run matches the baselines, and no file but `tokens.css` names a color.
 
 ### Phase 3: the dark colors, and Won's. Stop for approval
 
-- [ ] Add the `:root[data-mode='dark']` block. Starting values, to be tuned on screen:
+- [x] Add the `:root[data-mode='dark']` block. Starting values, to be tuned on screen:
 
   | Token | Dark value | Why |
   |---|---|---|
@@ -99,36 +99,36 @@ Six phases. Each ends with `npm run check` passing and the app running, so each 
   | `--new-pale` and the other stream bands | Darker tints of each stage color | The light ones would glare on black |
   | `--line`, `--hover`, `--field`, `--problem`, washes, `--backdrop`, shadows | Chosen on screen | Shadows become black, since Midnight shadows don't show on a dark page |
 
-- [ ] Add `color-scheme: dark` to the dark block.
-- [ ] Screenshot the dashboard and the pipeline in dark mode with each Won candidate, by setting the attribute in the screens run. Show them with the light ones.
-- [ ] **Stop. Wait for the colors to be agreed.**
-- [ ] Write the agreed values and the additions at the top of this plan into `docs/spec.md`.
+- [x] Add `color-scheme: dark` to the dark block.
+- [x] Screenshot the dashboard and the pipeline in dark mode with each Won candidate, by setting the attribute in the screens run. Show them with the light ones.
+- [x] **Stop. Wait for the colors to be agreed.**
+- [x] Write the agreed values and the additions at the top of this plan into `docs/spec.md`.
 
 **Done when** the colors are agreed, the contrast checks pass for both modes, and light mode still matches the baselines.
 
 ### Phase 4: the toggle, and remembering the choice
 
-- [ ] Write the `mode.test.ts` and `mode-toggle.test.tsx` tests, and the `mode.spec.ts` tests for the toggle, remembering and following the computer.
-- [ ] `mode.ts`: the rules, then `useMode`. It reads the computer's setting with `matchMedia('(prefers-color-scheme: dark)')` through `useSyncExternalStore`, so a change while the app is open shows at once. It saves under one key in `localStorage`, and removes the key when the click matches the computer. A saved value it doesn't recognize, or a `localStorage` that throws, counts as nothing saved.
-- [ ] A saved choice stays when the computer changes setting, as the spec says: "whatever the computer is set to". Only a click forgets it.
-- [ ] `MoonIcon`, `SunIcon` and the toggle, then put it in the menu.
+- [x] Write the `mode.test.ts` and `mode-toggle.test.tsx` tests, and the `mode.spec.ts` tests for the toggle, remembering and following the computer.
+- [x] `mode.ts`: the rules, then `useMode`. It reads the computer's setting with `matchMedia('(prefers-color-scheme: dark)')` through `useSyncExternalStore`, so a change while the app is open shows at once. It saves under one key in `localStorage`, and removes the key when the click matches the computer. A saved value it doesn't recognize, or a `localStorage` that throws, counts as nothing saved.
+- [x] A saved choice stays when the computer changes setting, as the spec says: "whatever the computer is set to". Only a click forgets it.
+- [x] `MoonIcon`, `SunIcon` and the toggle, then put it in the menu.
 
 **Done when** the toggle works by mouse and keyboard, the choice survives a reload, and light mode still matches the baselines apart from the hidden toggle.
 
 ### Phase 5: opening without a flash, and the fade
 
-- [ ] Write the no-flash tests in `mode.spec.ts` first.
-- [ ] The inline script in `index.html`: the same rule as `mode.ts`, in a few lines of plain JavaScript, inside a `try`. It must run before the linked CSS is applied, so it goes first in `<head>`.
-- [ ] The fade: `useMode` changes the attribute inside `document.startViewTransition`, which crossfades the whole page, for about 200 ms. It switches straight away when the browser lacks it or the computer asks for less motion.
+- [x] Write the no-flash tests in `mode.spec.ts` first.
+- [x] The inline script in `index.html`: the same rule as `mode.ts`, in a few lines of plain JavaScript, inside a `try`. It must run before the linked CSS is applied, so it goes first in `<head>`.
+- [x] The fade: `useMode` changes the attribute inside `document.startViewTransition`, which crossfades the whole page, for about 200 ms. It switches straight away when the browser lacks it or the computer asks for less motion.
 
 **Done when** the no-flash tests pass, and the fade shows when switching by the toggle and when the computer's setting changes.
 
 ### Phase 6: finish
 
-- [ ] Go through every screen in dark mode by eye, as listed under "Checked by eye".
-- [ ] Save the four screenshots in this folder.
-- [ ] Run the light-mode comparison a last time and report the result.
-- [ ] Update `docs/STATUS.md`.
+- [x] Go through every screen in dark mode by eye, as listed under "Checked by eye".
+- [x] Save the four screenshots in this folder.
+- [x] Run the light-mode comparison a last time and report the result.
+- [x] Update `docs/STATUS.md`.
 
 **Done when** `npm run check` passes, and every box in this plan is ticked.
 

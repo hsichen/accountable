@@ -24,6 +24,8 @@ playwright-report/
 playwright/.cache/
 blob-report/
 .playwright-mcp/
+# Light-mode baselines for the one-off screens check, made on this computer
+e2e/screens/baselines/
 
 # Python (backend, uv)
 .venv/

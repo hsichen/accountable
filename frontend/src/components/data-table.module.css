@@ -24,11 +24,11 @@
 }
 
 .filter button:hover {
-  background: rgb(255 255 255 / 0.6);
+  background: var(--filter-hover);
 }
 
 .filter button[aria-pressed='true'] {
-  background: #fff;
+  background: var(--field);
 }
 
 .filter span {
@@ -43,7 +43,7 @@
   width: 280px;
   padding: 0 14px;
   border-radius: var(--round-pill);
-  background: #fff;
+  background: var(--field);
   color: var(--text-soft);
   cursor: text;
 }

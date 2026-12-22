@@ -225,12 +225,12 @@ The brand skill comes first, then this section. Accountable has a light mode and
 | Qualified | Marigold `#FFC145`, Midnight text | The same |
 | Proposal | Coral `#F78C6B`, Midnight text | The same |
 | Negotiation | Cerulean `#118AB2`, white text | The same |
-| Won, and all figures about won deals | Midnight `#073B4C`, white text | Its own color, described in "Dark mode" |
+| Won, and all figures about won deals | Midnight `#073B4C`, white text | Sky `#94CADC`, Midnight text. See "Dark mode" |
 | Lost | Sea Mist `#CDD8DB`, Midnight text | The same |
 | Late and overdue | Dark Raspberry `#C22950` on pale Raspberry `#FDE7EC` | The same |
 | Page, panels and cards | `#F0F4F5`, white | `#04232E`, black |
-| Main and secondary text | Midnight `#073B4C`, `#4C6B77` | Sea Mist `#CDD8DB`, and a dimmer secondary ink |
-| Chart lines | `#E1E9EB` | A faint line that shows on black |
+| Main and secondary text | Midnight `#073B4C`, `#4C6B77` | Sea Mist `#CDD8DB`, `#8FA6AE` |
+| Chart lines | `#E1E9EB` | `#17343E` |
 | Main button | Sea Green, Midnight text | The same |
 | Current section in the menu | Midnight `#073B4C`, white text | Sea Mist `#CDD8DB`, Midnight text |
 
@@ -244,13 +244,14 @@ The brand skill comes first, then this section. Accountable has a light mode and
 
 - **The toggle** is a round icon button in the menu bar, just left of Add deal. It shows a moon while dark mode is on and a sun while light mode is on. Screen readers and its tooltip call it "Dark mode" in both modes, and screen readers announce it as a toggle that's on while dark mode is on. It works by keyboard like every other button.
 - **The current section's pill** in the menu is Sea Mist with Midnight text, because Midnight almost disappears on the dark page. In each mode the pill is the mode's ink color.
+- **The same fill as the pill** is used for toasts, chart tooltips, checked boxes, the selected day in a date picker and the selected activity type: Midnight with white text in light mode, Sea Mist with Midnight text in dark mode.
 - **It starts from the computer's setting.** With no choice saved, Accountable uses the computer's light or dark setting, and the toggle shows which mode is on. If the computer changes setting while Accountable is open, it switches at once. If the browser doesn't report a setting, it uses light mode.
 - **A choice is remembered** only when it differs from the computer's setting, so a reload or the next visit opens in that mode, whatever the computer is set to. Clicking the toggle back to match the computer forgets the choice, and Accountable follows the computer again.
 - **No flash on opening:** Accountable opens in the right mode, without showing the other one first.
 - **Switching fades briefly,** whether by the toggle or because the computer changed setting. The fade is off for people who ask their computer for less motion.
 - **Everything follows the mode:** every screen and section, the menu, charts and their tooltips, dialogs, pickers and messages.
 - **Surfaces and ink** are the brand's dark ones: a `#04232E` page, black panels and cards, and Sea Mist text.
-- **Won has its own color in dark mode**, because Midnight almost disappears on the dark page and panels. It's used wherever Won's color is, including its column heading, its stream block and the won charts. It stands out on the dark page and panels, and differs clearly from Lost's Sea Mist.
+- **Won has its own color in dark mode**, Sky `#94CADC` with Midnight text, because Midnight almost disappears on the dark page and panels. It's used wherever Won's color is, including its column heading, its stream block and the won charts. It stands out on the dark page and panels, and its blue sets it apart from Lost's grey Sea Mist. Sky is Cerulean lightened, so it reads as related to Negotiation, the stage before it. Chosen on December 22, 2026, over white, which looked too much like Sea Mist.
 - **Text meets the same contrast rules as light mode**: at least 4.5 to 1 for small text, with the same exception for white on Cerulean.
 - **Colors are tokens**, each defined once with a value for each mode. Nothing else in the code names a color, so a new screen gets both modes for free.
 

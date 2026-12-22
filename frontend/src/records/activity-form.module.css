@@ -23,12 +23,12 @@
 }
 
 .type[data-hovered] {
-  background: var(--sea-mist);
+  background: var(--hover);
 }
 
 .type[data-selected] {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--inverse);
+  color: var(--inverse-ink);
 }
 
 .row {

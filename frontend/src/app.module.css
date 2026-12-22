@@ -29,8 +29,14 @@
 }
 
 .section[aria-current='page'] {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--inverse);
+  color: var(--inverse-ink);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .main {

@@ -12,6 +12,7 @@ import { RouterProvider } from 'react-router/dom'
 import styles from './app.module.css'
 import { Button } from './components/button'
 import { Notice } from './components/messages'
+import { ModeToggle } from './components/mode-toggle'
 import { UnsavedGuard } from './components/unsaved'
 import { createQueryClient } from './lib/queries'
 import { ContactPage } from './pages/contact'
@@ -47,9 +48,12 @@ function Header() {
           </NavLink>
         ))}
       </nav>
-      <Button kind="main" onClick={() => addDeal()}>
-        Add deal
-      </Button>
+      <div className={styles.actions}>
+        <ModeToggle />
+        <Button kind="main" onClick={() => addDeal()}>
+          Add deal
+        </Button>
+      </div>
     </header>
   )
 }

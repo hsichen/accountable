@@ -98,7 +98,7 @@ export function RevenueChart({ data }: { data: Month[] }) {
         />
         <Tooltip
           isAnimationActive={false}
-          cursor={{ stroke: 'var(--sea-mist)' }}
+          cursor={{ stroke: 'var(--chart-cursor)' }}
           content={(props) => (
             <Tip
               {...props}

@@ -5,6 +5,7 @@ import { STAGES, type Stage } from '../../lib/stages'
 import { makeDeal } from '../../lib/testing'
 import type { Deal } from '../../lib/types'
 import { type Answers, Reply, renderApp } from '../../test-app'
+import { computer } from '../../test-computer'
 
 /**
  * jsdom has no layout, so the columns are laid out side by side, 200px apart, with their cards
@@ -28,7 +29,6 @@ function layOut(element: Element): DOMRect {
   return new DOMRect(left + 10, 150 + row * 100, 160, 80)
 }
 
-let reducedMotion = false
 const animate = vi.fn()
 
 beforeEach(() => {
@@ -37,10 +37,6 @@ beforeEach(() => {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     return layOut(this)
   })
-  reducedMotion = false
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query === '(prefers-reduced-motion: reduce)' && reducedMotion,
-  }))
   animate.mockReset()
   Element.prototype.animate = animate
 })
@@ -290,7 +286,7 @@ test('a move that fails to save goes back, slides there, and says why', async ()
 })
 
 test('a failed move does not slide when motion is reduced', async () => {
-  reducedMotion = true
+  computer.set('(prefers-reduced-motion: reduce)', true)
   renderBoard({ 'POST deals/2/move': new Reply(500) })
   await moveByKeyboard('Car park', '{ArrowRight}')
   expect(await screen.findByText(/^Couldn't move Car park/)).toBeTruthy()

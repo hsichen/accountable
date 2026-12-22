@@ -3,8 +3,8 @@
   width: max-content;
   padding: 6px 10px;
   border-radius: 8px;
-  background: var(--midnight);
-  color: #fff;
+  background: var(--inverse);
+  color: var(--inverse-ink);
   font-size: 13px;
   pointer-events: none;
 }

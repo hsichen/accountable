@@ -39,6 +39,30 @@
   --action: var(--sea-green);
   --action-hover: #05c392;
   --focus: var(--cerulean);
+  --hover: var(--sea-mist);
+  --problem: var(--sea-mist);
+  --chart-cursor: var(--sea-mist);
+
+  /* The mode's ink as a fill: the menu pill, dark buttons, toasts, tooltips, checked boxes */
+  --inverse: var(--midnight);
+  --inverse-ink: #fff;
+  --inverse-hover: #0a4d63;
+  --inverse-wash: rgb(255 255 255 / 0.16);
+
+  /* Fields, and what opens from them */
+  --field: #fff;
+  --field-focus: rgb(17 138 178 / 0.3);
+  --filter-hover: rgb(255 255 255 / 0.6);
+
+  /* A button on a stage's heading. The wash depends on the heading's ink. */
+  --wash: rgb(255 255 255 / 0.4);
+  --wash-hover: rgb(255 255 255 / 0.7);
+  --negotiation-wash: rgb(255 255 255 / 0.25);
+  --negotiation-wash-hover: rgb(255 255 255 / 0.15);
+  --won-wash: var(--wash);
+  --won-wash-hover: rgb(255 255 255 / 0.15);
+
+  --backdrop: rgb(7 59 76 / 0.45);
 
   /* Type */
   --font: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
@@ -53,4 +77,45 @@
   --round-pill: 99px;
 
   --shadow-raised: 0 12px 32px rgb(7 59 76 / 0.18);
+  --shadow-card: 0 2px 10px rgb(7 59 76 / 0.1);
+}
+
+/* Dark mode. Set on <html> before the first paint, by the script in index.html. */
+:root[data-mode='dark'] {
+  color-scheme: dark;
+
+  --new-pale: #056b5c;
+  --qualified-pale: #686237;
+  --proposal-pale: #654d46;
+  --negotiation-pale: #094c63;
+  /* Midnight would almost disappear on the dark page. Sky is Cerulean lightened. */
+  --won: #94cadc;
+  --won-ink: var(--midnight);
+
+  --page: #04232e;
+  --panel: #000;
+  --text: var(--sea-mist);
+  --text-soft: #8fa6ae;
+  --line: #17343e;
+  --field-line: #5e7a85;
+  --hover: #2a4853;
+  --problem: #1e3f4a;
+  --chart-cursor: #2a4853;
+
+  --inverse: var(--sea-mist);
+  --inverse-ink: var(--midnight);
+  --inverse-hover: #e3eaec;
+  --inverse-wash: rgb(7 59 76 / 0.12);
+
+  --field: #0b2d39;
+  --field-focus: rgb(17 138 178 / 0.45);
+  --filter-hover: rgb(255 255 255 / 0.08);
+
+  --won-wash: var(--wash);
+  --won-wash-hover: var(--wash-hover);
+
+  /* Midnight shadows don't show on a dark page. */
+  --backdrop: rgb(0 0 0 / 0.6);
+  --shadow-raised: 0 12px 32px rgb(0 0 0 / 0.6);
+  --shadow-card: 0 2px 10px rgb(0 0 0 / 0.5);
 }

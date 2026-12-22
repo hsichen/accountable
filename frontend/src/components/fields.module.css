@@ -20,7 +20,7 @@
   min-height: 42px;
   border: 1.5px solid var(--field-line);
   border-radius: var(--round-field);
-  background: #fff;
+  background: var(--field);
 }
 
 .box:hover {
@@ -31,12 +31,12 @@
 .long:focus-visible,
 .select:focus-visible {
   border-color: var(--focus);
-  outline: 3px solid rgb(17 138 178 / 0.3);
+  outline: 3px solid var(--field-focus);
   outline-offset: 0;
 }
 
 .field[data-invalid] .box {
-  border-color: var(--midnight);
+  border-color: var(--inverse);
   border-width: 2px;
 }
 
@@ -128,8 +128,8 @@
 }
 
 .segment[data-focused] {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--inverse);
+  color: var(--inverse-ink);
 }
 
 .small {
@@ -152,7 +152,7 @@
   max-width: 480px;
   overflow: auto;
   border-radius: var(--round-card);
-  background: #fff;
+  background: var(--field);
   box-shadow: var(--shadow-raised);
 }
 
@@ -242,8 +242,8 @@
 }
 
 .day[data-selected] {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--inverse);
+  color: var(--inverse-ink);
 }
 
 .day[data-outside-month] {

@@ -2,9 +2,26 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      // Picks the mode before anything paints, by the same rule as src/lib/mode.ts: a saved
+      // choice wins, and otherwise the computer's setting does.
+      ;(function () {
+        var mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        try {
+          var saved = localStorage.getItem('accountable-mode')
+          if (saved === 'light' || saved === 'dark') mode = saved
+        } catch (error) {
+          // Storage is off, so there's no saved choice.
+        }
+        document.documentElement.dataset.mode = mode
+      })()
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <title>Accountable</title>
+    <!-- Linked here rather than imported by main.tsx, so they apply before the app's script runs. -->
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/base.css" />
   </head>
   <body>
     <div id="root"></div>

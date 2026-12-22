@@ -5,8 +5,8 @@
   max-width: 640px;
   padding: 8px 10px 8px 20px;
   border-radius: var(--round-pill);
-  background: var(--midnight);
-  color: #fff;
+  background: var(--inverse);
+  color: var(--inverse-ink);
   box-shadow: var(--shadow-raised);
 }
 
@@ -25,10 +25,10 @@
 
 .toast button {
   flex: none;
-  color: #fff;
+  color: var(--inverse-ink);
 }
 
 .toast button:hover {
-  background: rgb(255 255 255 / 0.16);
-  color: #fff;
+  background: var(--inverse-wash);
+  color: var(--inverse-ink);
 }

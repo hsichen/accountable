@@ -19,12 +19,12 @@
 }
 
 .dark {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--inverse);
+  color: var(--inverse-ink);
 }
 
 .dark:hover:not(:disabled) {
-  background: #0a4d63;
+  background: var(--inverse-hover);
 }
 
 .plain {
@@ -32,7 +32,7 @@
 }
 
 .plain:hover:not(:disabled) {
-  background: var(--sea-mist);
+  background: var(--hover);
 }
 
 .icon {

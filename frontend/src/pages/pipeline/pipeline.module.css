@@ -63,12 +63,12 @@
 .heading .add {
   width: 28px;
   height: 28px;
-  background: rgb(255 255 255 / 0.4);
+  background: var(--wash);
   color: inherit;
 }
 
 .heading .add:hover {
-  background: rgb(255 255 255 / 0.7);
+  background: var(--wash-hover);
   color: inherit;
 }
 
@@ -78,14 +78,21 @@
   stroke-width: 2.6;
 }
 
-/* The plus sign is white, so a paler circle would hide it. */
+/* Where the plus sign is white, a paler circle would hide it. */
 .column[data-stage='Negotiation'] .add {
-  background: rgb(255 255 255 / 0.25);
+  background: var(--negotiation-wash);
 }
 
-.column[data-stage='Won'] .add:hover,
 .column[data-stage='Negotiation'] .add:hover {
-  background: rgb(255 255 255 / 0.15);
+  background: var(--negotiation-wash-hover);
+}
+
+.column[data-stage='Won'] .add {
+  background: var(--won-wash);
+}
+
+.column[data-stage='Won'] .add:hover {
+  background: var(--won-wash-hover);
 }
 
 /* A long amount gets smaller type, so it always fits on one line. */
@@ -121,7 +128,7 @@
 }
 
 .card:hover {
-  box-shadow: 0 2px 10px rgb(7 59 76 / 0.1);
+  box-shadow: var(--shadow-card);
 }
 
 .lifted {
