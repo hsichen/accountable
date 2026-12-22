@@ -232,6 +232,7 @@ The brand skill comes first, then this section. Accountable has a light mode and
 | Main and secondary text | Midnight `#073B4C`, `#4C6B77` | Sea Mist `#CDD8DB`, and a dimmer secondary ink |
 | Chart lines | `#E1E9EB` | A faint line that shows on black |
 | Main button | Sea Green, Midnight text | The same |
+| Current section in the menu | Midnight `#073B4C`, white text | Sea Mist `#CDD8DB`, Midnight text |
 
 - **Bright color means a stage.** The one exception is the main button. A stage has the same color on every screen within a mode.
 - **Raspberry means late, and nothing else.** The brand also offers it as the fifth color in a set, which is why Won is Midnight and Lost is Sea Mist.
@@ -241,7 +242,8 @@ The brand skill comes first, then this section. Accountable has a light mode and
 
 ### Dark mode
 
-- **The toggle** is a round icon button in the menu bar, just left of Add deal, with a moon and sun icon. Screen readers and its tooltip call it "Dark mode". It works by keyboard like every other button.
+- **The toggle** is a round icon button in the menu bar, just left of Add deal. It shows a moon while dark mode is on and a sun while light mode is on. Screen readers and its tooltip call it "Dark mode" in both modes, and screen readers announce it as a toggle that's on while dark mode is on. It works by keyboard like every other button.
+- **The current section's pill** in the menu is Sea Mist with Midnight text, because Midnight almost disappears on the dark page. In each mode the pill is the mode's ink color.
 - **It starts from the computer's setting.** With no choice saved, Accountable uses the computer's light or dark setting, and the toggle shows which mode is on. If the computer changes setting while Accountable is open, it switches at once. If the browser doesn't report a setting, it uses light mode.
 - **A choice is remembered** only when it differs from the computer's setting, so a reload or the next visit opens in that mode, whatever the computer is set to. Clicking the toggle back to match the computer forgets the choice, and Accountable follows the computer again.
 - **No flash on opening:** Accountable opens in the right mode, without showing the other one first.
@@ -280,8 +282,8 @@ The app should match `1-flow-dashboard.png` and `1-flow-pipeline.png`. Copy the 
 
 **Every screen**
 
-- The menu runs across the top: the name Accountable, the five sections with the current one in a Midnight pill, and the dark mode toggle and Add deal on the right.
-- Panels are white with 24 px corners, cards have 14 px corners, and buttons are pills.
+- The menu runs across the top: the name Accountable, the five sections with the current one in a Midnight pill (Sea Mist in dark mode), and the dark mode toggle and Add deal on the right.
+- Panels are white, or black in dark mode, with 24 px corners, cards have 14 px corners, and buttons are pills.
 
 **Dashboard, from the top**
 
@@ -300,7 +302,7 @@ Follow-ups were at the bottom in the first version of the mockup. They moved up 
 
 **Pipeline**
 
-- Each column has a solid heading in its stage's color, with the stage's name, number of deals, total, expected revenue and add button. White cards sit below it on the page background.
+- Each column has a solid heading in its stage's color, with the stage's name, number of deals, total, expected revenue and add button. White cards, black in dark mode, sit below it on the page background.
 - Won and Lost are slightly narrower than the open stages.
 - The headings stay in view while the board scrolls.
 
