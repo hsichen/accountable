@@ -107,7 +107,18 @@ The frontend's unit tests render the whole app with the API stubbed, using `rend
 
 ## Review
 
-The branch was reviewed on December 21, 2026. These were found and fixed, each with a test except the last:
+What each change's review found, so that `docs/IMPROVE.md` can tell when a mistake happens twice.
+
+### Dark mode
+
+Reviewed on December 22, 2026. Nothing blocked the merge. These were found and fixed:
+
+- **The plan didn't say what was built.** It left out the fix to Vite's proxy, said popovers were black when they're `#0B2D39`, and still placed the `matchMedia` stand-in in `test-setup.ts`. The second time a plan drifted from the build, after the MVP's unticked boxes, so `AGENTS.md` now says to keep `plan.md` true to what was built.
+- **A test claimed more than it proved.** "Quick switches end on the last one, whatever order their fades finish in" only ever had one fade waiting. It's now named for what it proves, that a quick switch back isn't undone when the fade before it finishes.
+
+### The MVP
+
+Reviewed on December 21, 2026. These were found and fixed, each with a test except the last:
 
 - **A half-filled date was ignored.** A follow-up typed without its year was dropped, and a date with a part deleted kept its old value, both without a message. The form now refuses it.
 - **Deleting a record with something typed in its log** asked "Leave without saving?" after the record had already gone.

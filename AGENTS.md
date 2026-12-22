@@ -20,6 +20,8 @@ Each change has its own folder, `docs/changes/<branch name>/`, named after the g
 
 Read only the current change's folder, the one named after the current branch (`git branch --show-current`). The other folders are past changes, so don't read them unless you're asked to. If the current branch has no folder, work from `docs/spec.md`.
 
+Keep `plan.md` true to what was built. Tick each box as its step is done. When the build turns out differently, such as a file that changes in another way, a value chosen on screen or a fix the plan doesn't list, change `plan.md` in the same commit.
+
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md` to improve the harness.
 
 ## Checks

@@ -26,10 +26,10 @@ Everything is changed unless marked new. The backend doesn't change.
 | `src/components/icons.tsx` | `MoonIcon` and `SunIcon` |
 | `src/app.tsx`, `app.module.css` | The toggle in the menu, just left of Add deal. The pill uses the new tokens |
 | `src/components/button.module.css`, `toast.module.css`, `messages.module.css`, `fields.module.css`, `data-table.module.css`, `dialog.module.css` | Colors named directly become tokens |
-| `src/pages/deal.module.css`, `pipeline/pipeline.module.css`, `dashboard/tip.module.css`, `dashboard/stream.module.css`, `records/activity-form.module.css` | The same |
+| `src/pages/deal.module.css`, `pipeline/pipeline.module.css`, `dashboard/tip.module.css`, `records/activity-form.module.css` | The same |
 | `src/pages/dashboard/charts.tsx` | The chart cursor uses a token, not `--sea-mist` |
 | `vite.config.ts` | Not part of dark mode, but found while building it. The dev server's proxy to the API opens a new connection for each request, because reusing one the API is closing lost about one request in ten runs of `problems.spec.ts`, which then timed out. It was there before this change |
-| `src/test-setup.ts` | A `matchMedia` stub, light by default, because jsdom has none. Clears `localStorage` after each test |
+| `src/test-computer.ts` (new), `src/test-setup.ts` | A `matchMedia` stand-in, light by default, because jsdom has none. `test-setup.ts` loads it, and after each test resets it and clears `localStorage` |
 | `src/lib/mode.test.ts`, `src/components/mode-toggle.test.tsx`, `src/styles/tokens.test.ts` (new) | See Proof |
 
 **The new tokens.** Today these places name Midnight, Sea Mist, white or an `rgb()` directly. Each becomes a token with today's value in light mode:
@@ -41,7 +41,7 @@ Everything is changed unless marked new. The backend doesn't change.
 | `--problem` | Sea Mist | The "something went wrong" message |
 | `--field` | white | Fields, popovers, the search box, the selected filter, checkboxes |
 | `--field-focus` | `rgb(17 138 178 / 0.3)` | The ring around a focused field |
-| `--wash`, `--wash-strong` and the rest | the `rgb(255 255 255 / …)` values | The add button on column headings, the table filter, the toast's close button |
+| `--wash`, `--wash-hover` and the rest | the `rgb(255 255 255 / …)` values | The add button on column headings, the table filter, the toast's close button |
 | `--backdrop` | `rgb(7 59 76 / 0.45)` | Behind dialogs |
 | `--shadow-card` | `0 2px 10px rgb(7 59 76 / 0.1)` | A card on hover |
 | `--chart-cursor` | Sea Mist | The line that follows the pointer on the revenue chart |
@@ -145,7 +145,7 @@ Most serious first.
 | **The inline script and `mode.ts` drift apart,** such as a renamed key, so the page opens in one mode and then switches | The no-flash test saves the choice by clicking the real toggle, then reloads with `main.tsx` blocked. If the two disagree on the key or the rule, it fails |
 | **A color gets named outside `tokens.css` later,** and that screen breaks in dark mode | `tokens.test.ts` scans the frontend's CSS and code for color values outside `tokens.css` |
 | **The fade gets in the way.** During a view transition the page is a picture of itself for a moment, and the end-to-end tests fake the clock | It's short, and tests wait for the result rather than for time to pass. The fade is skipped in unit tests, as jsdom lacks it |
-| **Every unit test that renders the app fails,** because jsdom has no `matchMedia` | A stub in `test-setup.ts`, light by default, that a test can switch to dark |
+| **Every unit test that renders the app fails,** because jsdom has no `matchMedia` | A stand-in in `test-computer.ts`, light by default, that a test can switch to dark |
 | **Popovers, dialogs and toasts stay light,** because React Aria puts them at the end of `<body>`, outside the app | The attribute is on `<html>`, so everything on the page is inside it |
 | **Native scrollbars and controls stay light in dark mode** | `color-scheme: dark` in the dark block. It's not set in light mode, so light mode is unchanged |
 
