@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { Button, ComboBox, Input, ListBox, ListBoxItem, Popover } from 'react-aria-components'
 import type { Picked } from '../lib/validate'
 import { type FieldProps, FieldLabel, FieldProblem, saveOnEnter } from './fields'
@@ -10,10 +10,18 @@ export type Choice = { id: number; name: string; detail?: string | null }
 type Option = { id: number | 'add'; name: string; detail?: string | null }
 
 /** Finds a record by typing part of its name, or adds one by name. */
-export function RecordPicker({ label, value, onChange, error, choices }: FieldProps<Picked> & { choices: Choice[] }) {
+export function RecordPicker({
+  label,
+  value,
+  onChange,
+  error,
+  choices,
+}: FieldProps<Picked> & { choices: Choice[] }) {
   // Picking something reports the choice and then the text, in the same moment.
   const latest = useRef(value)
-  latest.current = value
+  useLayoutEffect(() => {
+    latest.current = value
+  })
   const report = (picked: Picked) => {
     latest.current = picked
     onChange(picked)
@@ -23,7 +31,9 @@ export function RecordPicker({ label, value, onChange, error, choices }: FieldPr
   const settled = value.id !== null || value.isNew
   const lower = typed.toLowerCase()
   // Opening the list with something already picked shows everything, not just that one.
-  const matches = settled ? choices : choices.filter((choice) => choice.name.toLowerCase().includes(lower))
+  const matches = settled
+    ? choices
+    : choices.filter((choice) => choice.name.toLowerCase().includes(lower))
   const exact = choices.some((choice) => choice.name.toLowerCase() === lower)
   const options: Option[] = [...matches]
   if (typed && !exact) options.push({ id: 'add', name: typed })

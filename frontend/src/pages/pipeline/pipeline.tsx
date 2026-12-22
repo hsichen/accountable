@@ -13,7 +13,14 @@ import { useDealForms } from '../../records/deal-forms'
 import { ReopenDialog } from '../../records/reopen-dialog'
 import { DraggedCard } from './card'
 import { Column } from './column'
-import { type Place, announcements, findPlace, instructions, landingPlace, useBoardSensors } from './dragging'
+import {
+  type Place,
+  announcements,
+  findPlace,
+  instructions,
+  landingPlace,
+  useBoardSensors,
+} from './dragging'
 import { type Move, applyMove, moveTo, needsDate } from './move'
 import styles from './pipeline.module.css'
 import { useSaveMove } from './save-move'
@@ -32,8 +39,14 @@ function Board({ deals: saved }: { deals: Deal[] }) {
   // Set along with a move, so the card has its new place in the page before it takes the focus.
   const [toFocus, setToFocus] = useState<{ id: number } | null>(null)
 
-  const settled = useMemo(() => saving.reduce((deals, move) => applyMove(deals, move), saved), [saved, saving])
-  const deals = useMemo(() => (reopening ? applyMove(settled, reopening) : settled), [settled, reopening])
+  const settled = useMemo(
+    () => saving.reduce((deals, move) => applyMove(deals, move), saved),
+    [saved, saving],
+  )
+  const deals = useMemo(
+    () => (reopening ? applyMove(settled, reopening) : settled),
+    [settled, reopening],
+  )
   const dealWith = (id: number | undefined) => settled.find((deal) => deal.id === id)
 
   useEffect(() => {
@@ -60,7 +73,9 @@ function Board({ deals: saved }: { deals: Deal[] }) {
     } catch (error) {
       putBack(move.id, () => {
         finish()
-        setProblem(`Couldn't move ${dealWith(move.id)?.name}, so it went back. ${(error as Error).message}.`)
+        setProblem(
+          `Couldn't move ${dealWith(move.id)?.name}, so it went back. ${(error as Error).message}.`,
+        )
       })
     }
   }
@@ -131,7 +146,9 @@ function Board({ deals: saved }: { deals: Deal[] }) {
             />
           ))}
         </div>
-        <DragOverlay dropAnimation={null} transition="none">{card && <DraggedCard deal={card} />}</DragOverlay>
+        <DragOverlay dropAnimation={null} transition="none">
+          {card && <DraggedCard deal={card} />}
+        </DragOverlay>
       </DndContext>
       {reopening && reopened && (
         <ReopenDialog
@@ -175,5 +192,9 @@ const NoDeals = () => {
 
 export function PipelinePage() {
   const query = useDeals()
-  return <Loaded query={query}>{(deals) => (deals.length ? <Board deals={deals} /> : <NoDeals />)}</Loaded>
+  return (
+    <Loaded query={query}>
+      {(deals) => (deals.length ? <Board deals={deals} /> : <NoDeals />)}
+    </Loaded>
+  )
 }

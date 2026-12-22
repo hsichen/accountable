@@ -3,7 +3,15 @@ from sqlalchemy import Connection, bindparam, delete, insert, select, update
 
 from backend import settings
 from backend.db import Reading, Writing, activities, contacts, deals, stage_changes
-from backend.records import RecordId, add, check_link, find, link_organization, list_deals, only
+from backend.records import (
+    RecordId,
+    add,
+    check_link,
+    find,
+    link_organization,
+    list_deals,
+    only,
+)
 from backend.rules import Refused, change_deal, is_reopening, start_deal
 from backend.schemas import DealChanges, Move, NewDeal
 from backend.timeline import timeline
@@ -76,7 +84,9 @@ def _link(connection: Connection, fields: dict, organization_id: int | None) -> 
     if name:
         joins = fields.get("organization_id", organization_id)
         fields["contact_id"] = add(
-            connection, contacts, {"name": name, "status": "Lead", "organization_id": joins}
+            connection,
+            contacts,
+            {"name": name, "status": "Lead", "organization_id": joins},
         )
     check_link(connection, contacts, "contact_id", fields.get("contact_id"))
 

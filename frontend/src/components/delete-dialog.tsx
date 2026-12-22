@@ -18,9 +18,14 @@ export type DeleteWords = { question: string; consequence: string; button: strin
 const deleted = (whose: string, activities: number) =>
   activities ? `${whose} ${count(activities, 'activity', 'activities')} will be deleted.` : ''
 
-const consequences: { [Kind in Exclude<keyof Described, 'activity'>]: (record: Described[Kind]) => string[] } = {
+const consequences: {
+  [Kind in Exclude<keyof Described, 'activity'>]: (record: Described[Kind]) => string[]
+} = {
   organization({ contact_count, deal_count }) {
-    const kept = [contact_count && count(contact_count, 'contact'), deal_count && count(deal_count, 'deal')]
+    const kept = [
+      contact_count && count(contact_count, 'contact'),
+      deal_count && count(deal_count, 'deal'),
+    ]
     const words = kept.filter(Boolean).join(' and ')
     return [words && `Its ${words} will be kept, with no organization.`]
   },
@@ -32,14 +37,21 @@ const consequences: { [Kind in Exclude<keyof Described, 'activity'>]: (record: D
 }
 
 /** Says what will happen, leaving out what doesn't apply. */
-export function deleteWords<Kind extends keyof Described>(kind: Kind, record: Described[Kind]): DeleteWords {
+export function deleteWords<Kind extends keyof Described>(
+  kind: Kind,
+  record: Described[Kind],
+): DeleteWords {
   if (kind === 'activity') {
     const type = (record as Described['activity']).type.toLowerCase()
     return { question: `Delete this ${type}?`, consequence: '', button: `Delete ${type}` }
   }
   const { name } = record as { name: string }
   const parts = consequences[kind as 'deal'](record as Described['deal'])
-  return { question: `Delete ${name}?`, consequence: parts.filter(Boolean).join(' '), button: `Delete ${kind}` }
+  return {
+    question: `Delete ${name}?`,
+    consequence: parts.filter(Boolean).join(' '),
+    button: `Delete ${kind}`,
+  }
 }
 
 /** The same button for the next record in the list, or for the one before when there's none after it. */
@@ -54,7 +66,11 @@ function sameButtonNearby(button: Element | null) {
   return near && buttons(near)[place]
 }
 
-type DeleteDialogProps = { words: DeleteWords; onDelete: () => Promise<unknown>; onClose: () => void }
+type DeleteDialogProps = {
+  words: DeleteWords
+  onDelete: () => Promise<unknown>
+  onClose: () => void
+}
 
 export function DeleteDialog({ words, onDelete, onClose }: DeleteDialogProps) {
   const [problem, setProblem] = useState<string | null>(null)
@@ -93,6 +109,7 @@ export function DeleteDialog({ words, onDelete, onClose }: DeleteDialogProps) {
       {words.consequence && <p style={{ margin: '10px 0' }}>{words.consequence}</p>}
       {problem && <Problem>{problem}</Problem>}
       <DialogButtons>
+        {/* eslint-disable-next-line jsx-a11y/no-autofocus -- a dialog moves focus into itself when it opens */}
         <Button autoFocus onClick={onClose}>
           Cancel
         </Button>

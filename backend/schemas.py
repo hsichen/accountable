@@ -23,7 +23,8 @@ _HOST = re.compile(r"([\w-]+\.)+[^\W\d_]{2,}")
 
 
 def _refuse(message: str) -> PydanticCustomError:
-    return PydanticCustomError("refused", message)
+    # The template must be a fixed string, so the message goes in through its context.
+    return PydanticCustomError("refused", "{message}", {"message": message})
 
 
 def _text(limit: int, required: str | None = None):
@@ -55,7 +56,7 @@ def _website(value: str | None) -> str | None:
     address = value if "://" in value else f"https://{value}"
     try:
         parts = urlsplit(address)
-        parts.port  # Raises an error when the port isn't a number.
+        _ = parts.port  # Read only to check it: raises when the port isn't a number.
         good = (
             parts.scheme in ("http", "https")
             and "@" not in parts.netloc
@@ -191,7 +192,9 @@ class NewContact(ContactChanges):
     status: Status = "Lead"
 
 
-class DealChanges(Changes):
+class _DealFields(Changes):
+    """What a new deal and a change to a deal share; they differ on the close date."""
+
     name: Name = NOT_SENT
     organization_id: Id = None
     new_organization_name: Line = None
@@ -200,10 +203,13 @@ class DealChanges(Changes):
     stage: Stage = NOT_SENT
     value: Value = NOT_SENT
     probability: Probability = NOT_SENT
+
+
+class DealChanges(_DealFields):
     close_date: CloseDate = NOT_SENT
 
 
-class NewDeal(DealChanges):
+class NewDeal(_DealFields):
     name: Name = REQUIRED
     stage: Stage = "New"
     value: Value = REQUIRED

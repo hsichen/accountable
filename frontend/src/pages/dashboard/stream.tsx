@@ -1,4 +1,11 @@
-import { type KeyboardEvent, type PointerEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  type KeyboardEvent,
+  type PointerEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { count, money, shortMoney } from '../../lib/format'
 import type { FunnelStep } from '../../lib/types'
 import { HEIGHT, type Ribbon, branchText, ribbonPath, streamLayout } from './stream-layout'
@@ -7,7 +14,14 @@ import tipStyles from './tip.module.css'
 
 const color = (step: FunnelStep) => `var(--${step.stage.toLowerCase()})`
 
-type Mark = { id: string; amount: string; about: string; x: number; y: number; draw: React.ReactNode }
+type Mark = {
+  id: string
+  amount: string
+  about: string
+  x: number
+  y: number
+  draw: React.ReactNode
+}
 
 /** The sales funnel: what goes on to the next stage, what's still open, and what was lost. */
 export function Stream({ funnel }: { funnel: FunnelStep[] }) {
@@ -67,7 +81,12 @@ export function Stream({ funnel }: { funnel: FunnelStep[] }) {
           <g className={styles.labels}>
             {layout.labels.map((label) =>
               label.kind === 'stage' ? (
-                <g key={label.step.stage} style={label.inside ? { fill: `var(--${label.step.stage.toLowerCase()}-ink)` } : {}}>
+                <g
+                  key={label.step.stage}
+                  style={
+                    label.inside ? { fill: `var(--${label.step.stage.toLowerCase()}-ink)` } : {}
+                  }
+                >
                   <text x={label.x} y={label.y} className={styles.stage}>
                     {label.step.stage}
                   </text>
@@ -83,7 +102,8 @@ export function Stream({ funnel }: { funnel: FunnelStep[] }) {
                   textAnchor="end"
                   className={label.kind === 'lost' ? styles.lost : ''}
                 >
-                  <tspan className="num">{shortMoney(label.step[label.kind])}</tspan> {branchText[label.kind]}
+                  <tspan className="num">{shortMoney(label.step[label.kind])}</tspan>{' '}
+                  {branchText[label.kind]}
                 </text>
               ),
             )}
@@ -112,7 +132,10 @@ export function Stream({ funnel }: { funnel: FunnelStep[] }) {
 
 /** Everything that can be pointed at. What comes later is drawn on top. */
 function marksOf({ blocks, bands, branches }: ReturnType<typeof streamLayout>): Mark[] {
-  const middle = ({ from, to, height }: Ribbon) => ({ x: (from.x + to.x) / 2, y: (from.y + to.y + height) / 2 })
+  const middle = ({ from, to, height }: Ribbon) => ({
+    x: (from.x + to.x) / 2,
+    y: (from.y + to.y + height) / 2,
+  })
   const shapes: Mark[] = []
   for (const block of blocks) {
     const { step, x, y, width, height } = block
@@ -154,7 +177,14 @@ function marksOf({ blocks, bands, branches }: ReturnType<typeof streamLayout>): 
         draw: (
           <>
             <rect className={styles.gap} x={x} y={y} width={width} height={height} rx={round} />
-            <rect x={x} y={y} width={width} height={Math.max(height, 1.5)} rx={round} fill={color(step)} />
+            <rect
+              x={x}
+              y={y}
+              width={width}
+              height={Math.max(height, 1.5)}
+              rx={round}
+              fill={color(step)}
+            />
           </>
         ),
       })
@@ -173,7 +203,17 @@ function marksOf({ blocks, bands, branches }: ReturnType<typeof streamLayout>): 
 }
 
 /** A thin band is drawn at least a line wide, and is as easy to point at as a thick one. */
-function Shape({ ribbon, fill, overlap, edged }: { ribbon: Ribbon; fill: string; overlap?: number; edged?: boolean }) {
+function Shape({
+  ribbon,
+  fill,
+  overlap,
+  edged,
+}: {
+  ribbon: Ribbon
+  fill: string
+  overlap?: number
+  edged?: boolean
+}) {
   const path = ribbonPath(ribbon, overlap)
   return (
     <>

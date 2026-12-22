@@ -27,7 +27,12 @@ export function ContactForm({ contact, organization, onSaved, onClose }: Props) 
         email: contact.email ?? '',
         phone: contact.phone ?? '',
       }
-    : { ...blankContact, organization: organization ? pick(organization.id, organization.name) : blankContact.organization }
+    : {
+        ...blankContact,
+        organization: organization
+          ? pick(organization.id, organization.name)
+          : blankContact.organization,
+      }
 
   async function save({ organization, ...values }: ContactValues) {
     const all = { ...values, ...link('organization', organization) }
@@ -54,14 +59,23 @@ export function ContactForm({ contact, organization, onSaved, onClose }: Props) 
       {(form) => (
         <>
           <Pair>
+            {/* eslint-disable-next-line jsx-a11y/no-autofocus -- a dialog moves focus into itself when it opens */}
             <TextInput label="Name" {...form.field('name')} autoFocus />
-            <ChoiceInput label="Status" {...form.field('status')} choices={['Lead', 'Qualified', 'Customer']} />
+            <ChoiceInput
+              label="Status"
+              {...form.field('status')}
+              choices={['Lead', 'Qualified', 'Customer']}
+            />
           </Pair>
           <Pair>
             <RecordPicker
               label="Organization"
               {...form.field('organization')}
-              choices={organizations.map(({ id, name, industry }) => ({ id, name, detail: industry }))}
+              choices={organizations.map(({ id, name, industry }) => ({
+                id,
+                name,
+                detail: industry,
+              }))}
             />
             <TextInput label="Job title" {...form.field('job_title')} />
           </Pair>

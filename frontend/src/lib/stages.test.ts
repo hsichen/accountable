@@ -24,8 +24,16 @@ describe('picking a stage in a form', () => {
   })
 
   test('closing a deal fills in today', () => {
-    expect(fillForStage('Won', saved, saved, today)).toEqual({ stage: 'Won', probability: '100', close_date: today })
-    expect(fillForStage('Lost', saved, saved, today)).toEqual({ stage: 'Lost', probability: '0', close_date: today })
+    expect(fillForStage('Won', saved, saved, today)).toEqual({
+      stage: 'Won',
+      probability: '100',
+      close_date: today,
+    })
+    expect(fillForStage('Lost', saved, saved, today)).toEqual({
+      stage: 'Lost',
+      probability: '0',
+      close_date: today,
+    })
   })
 
   test('going back to the saved stage brings back what was saved', () => {
@@ -40,7 +48,11 @@ describe('picking a stage in a form', () => {
 
   test('reopening a closed deal asks for a new date', () => {
     const closed = { stage: 'Won', probability: '100', close_date: '2026-12-01' } as const
-    expect(fillForStage('New', closed, closed, today)).toEqual({ stage: 'New', probability: '10', close_date: '' })
+    expect(fillForStage('New', closed, closed, today)).toEqual({
+      stage: 'New',
+      probability: '10',
+      close_date: '',
+    })
   })
 
   test('a new deal has nothing saved to go back to', () => {

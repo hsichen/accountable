@@ -53,8 +53,12 @@ export function DashboardPage() {
             <div className={styles.columns}>
               <FollowUps listed={follow_ups} />
               <div className={styles.charts}>
-                <ChartPanel title="Revenue won each month">{won ? <RevenueChart data={months} /> : none}</ChartPanel>
-                <ChartPanel title="Deals won each month">{won ? <DealsWonChart data={months} /> : none}</ChartPanel>
+                <ChartPanel title="Revenue won each month">
+                  {won ? <RevenueChart data={months} /> : none}
+                </ChartPanel>
+                <ChartPanel title="Deals won each month">
+                  {won ? <DealsWonChart data={months} /> : none}
+                </ChartPanel>
               </div>
               <RecentActivity entries={recent} />
             </div>

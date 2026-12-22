@@ -1,0 +1,11 @@
+# Prettier formats the frontend and the end-to-end tests. The backend uses ruff.
+*
+!frontend/
+!frontend/**
+!e2e/
+!e2e/**
+!*.ts
+!*.js
+!*.json
+frontend/node_modules/
+package-lock.json

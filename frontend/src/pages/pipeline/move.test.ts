@@ -21,7 +21,8 @@ const after = (move: Move | null) => {
   expect(move).not.toBeNull()
   return applyMove(deals, move!, today)
 }
-const ids = (list: typeof deals, stage: Stage) => boardColumn(list, stage, today).map((deal) => deal.id)
+const ids = (list: typeof deals, stage: Stage) =>
+  boardColumn(list, stage, today).map((deal) => deal.id)
 
 test.each<[string, Stage, number | null, number[]]>([
   ['the top', 'Qualified', 4, [2, 4, 5]],
@@ -42,7 +43,9 @@ test.each<[string, number, number | null, number[]]>([
 ])('%s in the same column, which changes nothing else', (_, id, before, expected) => {
   const moved = after(moveTo(deals, id, 'New', before, today))
   expect(ids(moved, 'New')).toEqual(expected)
-  expect(moved.map((deal) => ({ ...deal, position: 0 }))).toEqual(deals.map((deal) => ({ ...deal, position: 0 })))
+  expect(moved.map((deal) => ({ ...deal, position: 0 }))).toEqual(
+    deals.map((deal) => ({ ...deal, position: 0 })),
+  )
 })
 
 test.each<[string, number, number | null]>([
@@ -58,10 +61,17 @@ test('a new stage brings its usual probability and keeps the close date', () => 
   expect(moved).toMatchObject({ stage: 'Proposal', probability: 50, close_date: '2027-01-08' })
 })
 
-test.each<[Stage, number]>([['Won', 100], ['Lost', 0]])('dropped on %s, it closes today', (stage, probability) => {
+test.each<[Stage, number]>([
+  ['Won', 100],
+  ['Lost', 0],
+])('dropped on %s, it closes today', (stage, probability) => {
   const move = moveTo(deals, 2, stage, null, today)
   expect(needsDate(deals, move!)).toBe(false)
-  expect(after(move).find((deal) => deal.id === 2)).toMatchObject({ stage, probability, close_date: '2026-12-18' })
+  expect(after(move).find((deal) => deal.id === 2)).toMatchObject({
+    stage,
+    probability,
+    close_date: '2026-12-18',
+  })
 })
 
 test('reopening needs a date, and then uses it', () => {

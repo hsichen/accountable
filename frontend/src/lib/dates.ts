@@ -2,7 +2,14 @@
  * Days are handled as days, never passed to new Date(). In US time zones JavaScript reads
  * "2026-12-18" as the evening of the 17th.
  */
-import { type CalendarDate, getLocalTimeZone, now, parseDate, parseDateTime, today } from '@internationalized/date'
+import {
+  type CalendarDate,
+  getLocalTimeZone,
+  now,
+  parseDate,
+  parseDateTime,
+  today,
+} from '@internationalized/date'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
@@ -27,7 +34,8 @@ export const daysAgo = (days: number, from = currentDay()) => from.subtract({ da
 /** Dec 18, or Dec 18, 2025 when it's more than six months away. */
 export function shortDate(day: string, from = currentDay()): string {
   const date = parseDate(day)
-  const far = date.compare(from.add({ months: 6 })) > 0 || date.compare(from.subtract({ months: 6 })) < 0
+  const far =
+    date.compare(from.add({ months: 6 })) > 0 || date.compare(from.subtract({ months: 6 })) < 0
   return `${MONTHS[date.month - 1]} ${date.day}${far ? `, ${date.year}` : ''}`
 }
 
@@ -55,7 +63,9 @@ export const moment = (at: string, from = currentDay()) =>
 
 /** "10:45 AM today" or "Dec 14, 3:20 PM" */
 export const fullMoment = (at: string, from = currentDay()) =>
-  split(at) === from.toString() ? moment(at, from) : `${shortDate(split(at), from)}, ${clockTime(at)}`
+  split(at) === from.toString()
+    ? moment(at, from)
+    : `${shortDate(split(at), from)}, ${clockTime(at)}`
 
 /** "2026-12" is Dec. */
 export const monthName = (month: string) => MONTHS[Number(month.slice(5, 7)) - 1]!

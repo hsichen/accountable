@@ -8,7 +8,9 @@ import styles from './dashboard.module.css'
 export const RecentActivity = ({ entries }: { entries: TimelineEntry[] }) => (
   <section className={styles.panel} aria-label="Recent activity">
     <h2>Recent activity</h2>
-    {entries.length === 0 && <p className="soft">Calls, emails, notes and stage changes go here.</p>}
+    {entries.length === 0 && (
+      <p className="soft">Calls, emails, notes and stage changes go here.</p>
+    )}
     <ul>
       {entries.map((entry) => (
         <li key={`${entry.kind}-${entry.id}`} className={styles.entry}>
@@ -25,7 +27,8 @@ export const RecentActivity = ({ entries }: { entries: TimelineEntry[] }) => (
               <>
                 <strong>{entry.description}</strong>
                 <span className="soft">
-                  {entry.type} {entry.about.kind === 'contact' ? 'with' : 'about'} {aboutText(entry.about)}
+                  {entry.type} {entry.about.kind === 'contact' ? 'with' : 'about'}{' '}
+                  {aboutText(entry.about)}
                 </span>
               </>
             )}

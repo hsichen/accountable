@@ -55,7 +55,11 @@ def test_closed_deals(data, day):
 
 
 def test_follow_ups(data, day):
-    due = [one["follow_up_date"] for one in data["activities"] if one["follow_up_date"] and not one["done"]]
+    due = [
+        one["follow_up_date"]
+        for one in data["activities"]
+        if one["follow_up_date"] and not one["done"]
+    ]
     assert len([one for one in due if one < day]) == 3
     assert len([one for one in due if one >= day]) >= 5
 
@@ -63,7 +67,9 @@ def test_follow_ups(data, day):
 def test_nothing_that_has_happened_is_in_the_future(data, day):
     # The data can be loaded at any moment of the day, even just after midnight.
     midnight = datetime.combine(day, time())
-    moments = [one["created_at"] for table in data if table != "stage_changes" for one in data[table]]
+    moments = [
+        one["created_at"] for table in data if table != "stage_changes" for one in data[table]
+    ]
     moments += [one["happened_at"] for one in data["activities"]]
     moments += [one["changed_at"] for one in data["stage_changes"]]
     assert max(moments) <= midnight
@@ -98,7 +104,9 @@ def test_people_are_made_up(data):
     emails = [one["email"] for one in data["contacts"] if one["email"]]
     assert all(email.endswith("example.com") for email in emails)
     assert all("555" in one["phone"] for one in data["contacts"] if one["phone"])
-    assert all(one["website"].endswith(".example.com") for one in data["organizations"] if one["website"])
+    assert all(
+        one["website"].endswith(".example.com") for one in data["organizations"] if one["website"]
+    )
 
 
 def test_the_same_day_gives_the_same_data(data, day):
@@ -115,4 +123,8 @@ def test_the_figures_match_the_mockup():
     deals = sample_data(date(2026, 12, 18))["deals"]
     assert figures.open_pipeline(deals) == 1_270_200
     assert figures.expected_revenue(deals) == 543_980
-    assert [month["revenue"] for month in figures.months(deals, date(2026, 12, 18))][-3:] == [118_000, 94_000, 71_000]
+    assert [month["revenue"] for month in figures.months(deals, date(2026, 12, 18))][-3:] == [
+        118_000,
+        94_000,
+        71_000,
+    ]

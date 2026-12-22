@@ -1,6 +1,7 @@
 /** Calls to the API. Every failure becomes an ApiError with something a person can read. */
 
-export const NOT_RESPONDING = "Accountable isn't responding. Check that it's still running, then try again"
+export const NOT_RESPONDING =
+  "Accountable isn't responding. Check that it's still running, then try again"
 export const NO_LONGER_EXISTS = 'This record no longer exists'
 
 export class ApiError extends Error {
@@ -10,7 +11,13 @@ export class ApiError extends Error {
     /** For a refused request, a message for each field. */
     readonly errors: Record<string, string> = {},
   ) {
-    super(status === 404 ? NO_LONGER_EXISTS : status === 422 ? Object.values(errors).join('. ') : NOT_RESPONDING)
+    super(
+      status === 404
+        ? NO_LONGER_EXISTS
+        : status === 422
+          ? Object.values(errors).join('. ')
+          : NOT_RESPONDING,
+    )
   }
 }
 

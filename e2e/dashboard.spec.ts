@@ -2,11 +2,15 @@ import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { choose, dialog, menu, press, saved } from './helpers'
 
-const figure = (page: Page, name: string) => page.locator('dl div').filter({ hasText: name }).locator('dd')
+const figure = (page: Page, name: string) =>
+  page.locator('dl div').filter({ hasText: name }).locator('dd')
 
 /** One row of the funnel's figures: stage, reached, deals, still open, lost. */
 const funnel = (page: Page, stage: string) =>
-  page.getByRole('table', { name: 'Sales funnel' }).getByRole('row', { name: new RegExp(`^${stage} `) }).locator('td')
+  page
+    .getByRole('table', { name: 'Sales funnel' })
+    .getByRole('row', { name: new RegExp(`^${stage} `) })
+    .locator('td')
 
 const followUps = (page: Page) => page.getByRole('region', { name: 'Follow-ups' })
 const lines = (page: Page) => followUps(page).getByRole('listitem')
@@ -18,7 +22,10 @@ async function thisMonth(page: Page, chart: string) {
   const box = (await plot.boundingBox())!
   await page.mouse.move(box.x + box.width - 28, box.y + box.height / 2)
   await expect(page.getByRole('region', { name: chart }).getByText(/Dec 2026:/)).toBeVisible()
-  const text = await page.getByRole('region', { name: chart }).getByText(/Dec 2026:/).innerText()
+  const text = await page
+    .getByRole('region', { name: chart })
+    .getByText(/Dec 2026:/)
+    .innerText()
   await page.mouse.move(0, 0)
   return text
 }
@@ -69,9 +76,9 @@ test("losing a deal from Proposal adds to Proposal's lost branch", async ({ page
   await changeStage(page, 'Warehouse LED upgrade', 'Lost')
   await expect(funnel(page, 'Proposal')).toHaveText(['$1,710,500', '49', '$220,500', '$268,000'])
   await expect(page.getByText('$268K lost')).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Recent activity' }).getByRole('listitem').first()).toContainText(
-    'Moved from Proposal to Lost',
-  )
+  await expect(
+    page.getByRole('region', { name: 'Recent activity' }).getByRole('listitem').first(),
+  ).toContainText('Moved from Proposal to Lost')
 })
 
 test('pointing at the stream shows exact amounts, and so do the arrow keys', async ({ page }) => {
@@ -120,11 +127,17 @@ test('a ticked follow-up is crossed out, and gone after leaving', async ({ page 
   await box.check()
   await page.waitForLoadState('networkidle')
   await expect(lines(page).nth(1)).toContainText('Ask about the delivery date')
-  await expect(lines(page).nth(1).getByRole('link')).toHaveCSS('text-decoration-line', 'line-through')
+  await expect(lines(page).nth(1).getByRole('link')).toHaveCSS(
+    'text-decoration-line',
+    'line-through',
+  )
 
   // A mistake can be undone, and it's still there after leaving.
   await box.uncheck()
-  await expect(lines(page).nth(1).getByRole('link')).not.toHaveCSS('text-decoration-line', 'line-through')
+  await expect(lines(page).nth(1).getByRole('link')).not.toHaveCSS(
+    'text-decoration-line',
+    'line-through',
+  )
   await page.waitForLoadState('networkidle')
   await menu(page, 'Contacts').click()
   await menu(page, 'Dashboard').click()
@@ -143,7 +156,11 @@ test('a new follow-up appears, and opens who it is about', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Beatriz Lugo', level: 1 })).toBeVisible()
   const form = page.getByRole('region', { name: 'Timeline' })
   await form.getByLabel('Description').fill('Asked for a sample lamp.')
-  await form.getByRole('group', { name: /^Follow-up date/ }).getByRole('spinbutton').first().click()
+  await form
+    .getByRole('group', { name: /^Follow-up date/ })
+    .getByRole('spinbutton')
+    .first()
+    .click()
   await page.keyboard.type('12182026')
   await form.getByLabel('Next step').fill('Post the sample lamp')
   await press(form, 'Log call')

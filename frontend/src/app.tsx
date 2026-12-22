@@ -1,6 +1,13 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { I18nProvider } from 'react-aria-components'
-import { Link, NavLink, Outlet, ScrollRestoration, createBrowserRouter } from 'react-router'
+import {
+  Link,
+  NavLink,
+  Outlet,
+  type RouteObject,
+  ScrollRestoration,
+  createBrowserRouter,
+} from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import styles from './app.module.css'
 import { Button } from './components/button'
@@ -67,7 +74,7 @@ const NoSuchPage = () => (
   </Notice>
 )
 
-const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     element: <Layout />,
     children: [
@@ -82,7 +89,9 @@ const router = createBrowserRouter([
       { path: '*', element: <NoSuchPage /> },
     ],
   },
-])
+]
+
+const router = createBrowserRouter(routes)
 
 const queryClient = createQueryClient()
 

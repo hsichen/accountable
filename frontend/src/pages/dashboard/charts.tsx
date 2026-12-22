@@ -38,7 +38,11 @@ const Plot = ({ children }: { children: ReactElement }) => (
   </div>
 )
 
-type TipProps = { active?: boolean; payload?: readonly { payload?: Month }[]; show: (month: Month) => ReactNode }
+type TipProps = {
+  active?: boolean
+  payload?: readonly { payload?: Month }[]
+  show: (month: Month) => ReactNode
+}
 
 function Tip({ active, payload, show }: TipProps) {
   const month = payload?.[0]?.payload
@@ -72,7 +76,11 @@ export function RevenueChart({ data }: { data: Month[] }) {
   const below = goesBelow(data)
   return (
     <Plot>
-      <AreaChart data={data} title="Revenue won each month" margin={{ top: 16, right: 0, bottom: 0, left: 0 }}>
+      <AreaChart
+        data={data}
+        title="Revenue won each month"
+        margin={{ top: 16, right: 0, bottom: 0, left: 0 }}
+      >
         <CartesianGrid vertical={false} stroke="var(--line)" />
         <XAxis {...months} padding={{ left: 14, right: 26 }} />
         <YAxis
@@ -81,12 +89,22 @@ export function RevenueChart({ data }: { data: Month[] }) {
           tickFormatter={shortMoney}
           tickLine={false}
           axisLine={false}
-          tick={{ ...soft, fontFamily: 'var(--font-number)', fontSize: 12, letterSpacing: '-0.03em' }}
+          tick={{
+            ...soft,
+            fontFamily: 'var(--font-number)',
+            fontSize: 12,
+            letterSpacing: '-0.03em',
+          }}
         />
         <Tooltip
           isAnimationActive={false}
           cursor={{ stroke: 'var(--sea-mist)' }}
-          content={(props) => <Tip {...props} show={(month) => <strong className="num">{money(month.revenue)}</strong>} />}
+          content={(props) => (
+            <Tip
+              {...props}
+              show={(month) => <strong className="num">{money(month.revenue)}</strong>}
+            />
+          )}
         />
         <Area
           type="linear"
@@ -110,7 +128,12 @@ export function RevenueChart({ data }: { data: Month[] }) {
           )}
           label={({ x, y, value, index }) =>
             labeled.includes(index as number) ? (
-              <text x={x} y={Number(y) + (below && index === data.length - 1 ? 22 : -10)} textAnchor="middle" className={`num ${styles.point}`}>
+              <text
+                x={x}
+                y={Number(y) + (below && index === data.length - 1 ? 22 : -10)}
+                textAnchor="middle"
+                className={`num ${styles.point}`}
+              >
                 {shortMoney(Number(value))}
               </text>
             ) : (
@@ -125,7 +148,11 @@ export function RevenueChart({ data }: { data: Month[] }) {
 
 export const DealsWonChart = ({ data }: { data: Month[] }) => (
   <Plot>
-    <BarChart data={data} title="Deals won each month" margin={{ top: 22, right: 0, bottom: 0, left: 0 }}>
+    <BarChart
+      data={data}
+      title="Deals won each month"
+      margin={{ top: 22, right: 0, bottom: 0, left: 0 }}
+    >
       <XAxis {...months} />
       <Tooltip
         isAnimationActive={false}
@@ -134,8 +161,19 @@ export const DealsWonChart = ({ data }: { data: Month[] }) => (
           <Tip {...props} show={(month) => <strong>{count(month.deals, 'deal')} won</strong>} />
         )}
       />
-      <Bar dataKey="deals" fill="var(--won)" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false}>
-        <LabelList dataKey="deals" position="top" fill="var(--text)" className={`num ${styles.point}`} />
+      <Bar
+        dataKey="deals"
+        fill="var(--won)"
+        radius={[4, 4, 0, 0]}
+        maxBarSize={22}
+        isAnimationActive={false}
+      >
+        <LabelList
+          dataKey="deals"
+          position="top"
+          fill="var(--text)"
+          className={`num ${styles.point}`}
+        />
       </Bar>
     </BarChart>
   </Plot>

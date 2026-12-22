@@ -14,15 +14,29 @@
     "dev:backend": "uv run uvicorn backend.main:app --host 127.0.0.1 --port 8280 --log-level warning",
     "dev:frontend": "npm run --silent dev --workspace frontend",
     "seed": "uv run python -m backend.seed",
+    "check": "npm run check:quick && npm run test:e2e",
+    "check:quick": "concurrently --group --names format,lint,secrets,unit \"npm run --silent format:check\" \"npm run --silent lint\" \"npm run --silent secrets\" \"npm run --silent test:unit\"",
+    "format": "prettier --write --log-level warn . && uv run ruff format backend",
+    "format:check": "prettier --check --log-level warn . && uv run ruff format --check backend",
+    "lint": "eslint --max-warnings 0 . && uv run ruff check backend",
+    "secrets": "gitleaks git --redact --no-banner --log-level warn && gitleaks dir --redact --no-banner --log-level warn",
     "test": "npm run test:unit && npm run test:e2e",
-    "test:unit": "concurrently --names types,vitest,pytest \"npm run typecheck\" \"npm run test --workspace frontend\" \"uv run pytest\"",
+    "test:unit": "concurrently --group --names types,vitest,pytest \"npm run --silent typecheck\" \"npm run --silent test --workspace frontend -- --coverage\" \"uv run pytest --cov\"",
     "test:e2e": "playwright test --forbid-only",
-    "typecheck": "npm run typecheck --workspace frontend && tsc --project e2e/tsconfig.json"
+    "typecheck": "npm run --silent typecheck --workspace frontend && npm exec --workspace frontend -- tsc --project ../e2e/tsconfig.json && uv run ty check backend --error-on-warning"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "concurrently": "^10.1.0",
-    "typescript": "~7.1"
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.77.0"
   }
 }

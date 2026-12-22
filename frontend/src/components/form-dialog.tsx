@@ -38,11 +38,17 @@ export function FormDialog<Values extends object>({
         </DialogButtons>
       </form>
       {asking && (
-        <AskBeforeLosing leave="Close without saving" onLeave={onClose} onStay={() => setAsking(false)} />
+        <AskBeforeLosing
+          leave="Close without saving"
+          onLeave={onClose}
+          onStay={() => setAsking(false)}
+        />
       )}
     </Dialog>
   )
 }
 
 /** Puts two fields side by side. */
-export const Pair = ({ children }: { children: ReactNode }) => <div className={styles.pair}>{children}</div>
+export const Pair = ({ children }: { children: ReactNode }) => (
+  <div className={styles.pair}>{children}</div>
+)

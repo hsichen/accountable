@@ -79,7 +79,8 @@ def _find_activities(connection: Connection, *where, limit: int | None = None):
             activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id)
             .outerjoin(deals, activities.c.deal_id == deals.c.id)
             .outerjoin(
-                _contact_organization, contacts.c.organization_id == _contact_organization.c.id
+                _contact_organization,
+                contacts.c.organization_id == _contact_organization.c.id,
             )
             .outerjoin(_deal_organization, deals.c.organization_id == _deal_organization.c.id)
         )

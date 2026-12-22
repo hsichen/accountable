@@ -29,8 +29,10 @@ export const ReopenDialog = ({ deal, stage, onReopen, onClose }: Props) => (
     {(form) => (
       <>
         <p>
-          It was {deal.stage.toLowerCase()} on {shortDate(deal.close_date)}. When do you expect it to close now?
+          It was {deal.stage.toLowerCase()} on {shortDate(deal.close_date)}. When do you expect it
+          to close now?
         </p>
+        {/* eslint-disable-next-line jsx-a11y/no-autofocus -- a dialog moves focus into itself when it opens */}
         <DayInput label="Close date" hint="Expected" {...form.field('close_date')} autoFocus />
       </>
     )}

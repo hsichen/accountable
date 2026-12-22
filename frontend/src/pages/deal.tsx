@@ -55,7 +55,10 @@ export function DealPage() {
                     [
                       'Organization',
                       deal.organization_id && (
-                        <Link to={`/organizations/${deal.organization_id}`} className={linkStyles.quiet}>
+                        <Link
+                          to={`/organizations/${deal.organization_id}`}
+                          className={linkStyles.quiet}
+                        >
                           {deal.organization_name}
                         </Link>
                       ),

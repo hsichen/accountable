@@ -3,7 +3,14 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import { type Picked, UNFINISHED, noPick } from '../lib/validate'
-import { DayInput, SuggestInput } from './fields'
+import {
+  ChoiceInput,
+  DayInput,
+  LongTextInput,
+  MomentInput,
+  SuggestInput,
+  TextInput,
+} from './fields'
 import { RecordPicker } from './record-picker'
 
 const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault())
@@ -12,7 +19,12 @@ function Industry() {
   const [value, setValue] = useState('')
   return (
     <form onSubmit={onSubmit}>
-      <SuggestInput label="Industry" value={value} onChange={setValue} suggestions={['Healthcare', 'Retail']} />
+      <SuggestInput
+        label="Industry"
+        value={value}
+        onChange={setValue}
+        suggestions={['Healthcare', 'Retail']}
+      />
       <button type="submit">Save</button>
     </form>
   )
@@ -22,7 +34,12 @@ function Organization() {
   const [value, setValue] = useState<Picked>(noPick)
   return (
     <form onSubmit={onSubmit}>
-      <RecordPicker label="Organization" value={value} onChange={setValue} choices={[{ id: 1, name: 'Healthy Foods' }]} />
+      <RecordPicker
+        label="Organization"
+        value={value}
+        onChange={setValue}
+        choices={[{ id: 1, name: 'Healthy Foods' }]}
+      />
       <button type="submit">Save</button>
     </form>
   )
@@ -173,4 +190,123 @@ describe('a date that is only partly filled in', () => {
     expect(shown()).toBe('2/28/2027')
     expect(reported).toHaveBeenLastCalledWith('2027-02-28')
   })
+})
+
+describe('text boxes', () => {
+  test('a money box shows its sign, its hint, and its problem', () => {
+    render(
+      <TextInput
+        label="Value"
+        hint="in dollars"
+        value="12,500"
+        onChange={() => {}}
+        prefix="$"
+        number
+        error="Enter whole dollars, with no cents"
+      />,
+    )
+    const box = screen.getByRole('textbox', { name: /^Value\s*in dollars$/ }) as HTMLInputElement
+    expect(box.value).toBe('12,500')
+    expect(box.inputMode).toBe('numeric')
+    expect(box.getAttribute('aria-invalid')).toBe('true')
+    expect(box.parentElement!.textContent).toBe('$')
+    expect(screen.getByText('Enter whole dollars, with no cents')).toBeTruthy()
+  })
+
+  test('a box that is turned off takes no typing', async () => {
+    const onChange = vi.fn()
+    render(<TextInput label="Probability" value="100" onChange={onChange} disabled />)
+    const box = screen.getByRole('textbox', { name: 'Probability' }) as HTMLInputElement
+    expect(box.disabled).toBe(true)
+    await userEvent.type(box, '5')
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  test('a long text box takes several lines', async () => {
+    function Notes() {
+      const [value, setValue] = useState('')
+      return <LongTextInput label="Notes" value={value} onChange={setValue} rows={4} />
+    }
+    render(<Notes />)
+    const box = screen.getByRole('textbox', { name: 'Notes' }) as HTMLTextAreaElement
+    expect(box.rows).toBe(4)
+    await userEvent.type(box, 'First line{Enter}Second line')
+    expect(box.value).toBe('First line\nSecond line')
+  })
+})
+
+describe('a choice', () => {
+  const STAGES = ['New', 'Qualified', 'Won'] as const
+
+  function Stage({ error }: { error?: string }) {
+    const [value, setValue] = useState<(typeof STAGES)[number]>('New')
+    return (
+      <ChoiceInput
+        label="Stage"
+        value={value}
+        onChange={setValue}
+        choices={STAGES}
+        show={(stage) => `Stage: ${stage}`}
+        error={error}
+      />
+    )
+  }
+
+  const button = () => screen.getByRole('button', { name: /Stage/ })
+
+  test('shows what is chosen, and another can be picked', async () => {
+    render(<Stage />)
+    expect(button().textContent).toContain('Stage: New')
+    await userEvent.click(button())
+    const options = screen.getAllByRole('option')
+    expect(options.map((option) => option.textContent)).toEqual([
+      'Stage: New',
+      'Stage: Qualified',
+      'Stage: Won',
+    ])
+    expect(screen.getByRole('option', { name: 'Stage: New' }).getAttribute('aria-selected')).toBe(
+      'true',
+    )
+    await userEvent.click(screen.getByRole('option', { name: 'Stage: Won' }))
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(button().textContent).toContain('Stage: Won')
+  })
+
+  test('shows a choice as it is, unless told otherwise', async () => {
+    render(
+      <ChoiceInput
+        label="Status"
+        value="Lead"
+        onChange={() => {}}
+        choices={['Lead', 'Customer']}
+      />,
+    )
+    expect(screen.getByRole('button', { name: /Status/ }).textContent).toBe('Lead')
+    await userEvent.click(screen.getByRole('button', { name: /Status/ }))
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Lead',
+      'Customer',
+    ])
+  })
+
+  test('shows its problem', () => {
+    render(<Stage error="Pick a stage" />)
+    expect(screen.getByText('Pick a stage')).toBeTruthy()
+  })
+})
+
+test('a moment is reported with its time', async () => {
+  const reported = vi.fn()
+  function When() {
+    const [value, setValue] = useState('2026-12-18T10:45')
+    reported(value)
+    return <MomentInput label="When" value={value} onChange={setValue} />
+  }
+  render(<When />)
+  const part = (name: string) => screen.getByRole('spinbutton', { name: new RegExp(name) })
+  expect(part('hour').textContent).toBe('10')
+  expect(part('minute').textContent).toBe('45')
+  await userEvent.click(part('hour'))
+  await userEvent.keyboard('3')
+  expect(reported).toHaveBeenLastCalledWith('2026-12-18T03:45')
 })

@@ -1,5 +1,16 @@
 import { expect, test } from './fixtures'
-import { choose, column, dialog, fillDay, menu, picker, press, row, saved, timeline } from './helpers'
+import {
+  choose,
+  column,
+  dialog,
+  fillDay,
+  menu,
+  picker,
+  press,
+  row,
+  saved,
+  timeline,
+} from './helpers'
 
 test('a deal with a new organization and contact, in one form', async ({ page }) => {
   await page.goto('/')
@@ -50,7 +61,14 @@ test('the table: order, search, sort and late deals', async ({ page }) => {
   await page.goto('/deals')
   await expect(row(page, 'Dock door lighting')).toBeVisible()
   const stages = await column(page, 'Stage')
-  expect([...new Set(stages)]).toEqual(['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost'])
+  expect([...new Set(stages)]).toEqual([
+    'New',
+    'Qualified',
+    'Proposal',
+    'Negotiation',
+    'Won',
+    'Lost',
+  ])
   await expect(row(page, 'Dock door lighting')).toContainText('14 days late')
   await expect(row(page, 'Lighting controls')).not.toContainText('late')
   await page.getByRole('searchbox').fill('late')

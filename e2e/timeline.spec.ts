@@ -74,8 +74,13 @@ test('a half-typed follow-up date is explained, not dropped', async ({ page }) =
   await expect(timeline(page).first()).toContainText('Dec 28')
 
   // Taking part of a saved date away doesn't quietly keep the old one.
-  await timeline(page).first().getByRole('button', { name: /^Edit call/ }).click()
-  await dialog(page).getByRole('spinbutton', { name: /^day, Follow-up date/ }).click()
+  await timeline(page)
+    .first()
+    .getByRole('button', { name: /^Edit call/ })
+    .click()
+  await dialog(page)
+    .getByRole('spinbutton', { name: /^day, Follow-up date/ })
+    .click()
   await page.keyboard.press('Backspace')
   await page.keyboard.press('Backspace')
   await press(dialog(page), 'Save changes')
@@ -89,9 +94,15 @@ test('an empty description is explained', async ({ page }) => {
 })
 
 test("a deal's stage change shows on its contact's page, labeled", async ({ page }) => {
-  await page.getByRole('group', { name: 'Stage', exact: true }).getByRole('button', { name: 'Won' }).click()
+  await page
+    .getByRole('group', { name: 'Stage', exact: true })
+    .getByRole('button', { name: 'Won' })
+    .click()
   await expect(timeline(page).first()).toContainText('Moved from Negotiation to Won')
-  await page.getByRole('region', { name: 'Details' }).getByRole('link', { name: 'Joel Friedman' }).click()
+  await page
+    .getByRole('region', { name: 'Details' })
+    .getByRole('link', { name: 'Joel Friedman' })
+    .click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Joel Friedman')
   await expect(timeline(page).first()).toContainText('Moved from Negotiation to Won')
   await expect(timeline(page).first()).toContainText('on Lighting controls')
@@ -131,14 +142,26 @@ test('two quick ticks both stay ticked while they save', async ({ page }) => {
     await route.continue()
   })
   const patched: string[] = []
-  page.on('requestfinished', (request) => request.method() === 'PATCH' && patched.push(request.url()))
+  page.on(
+    'requestfinished',
+    (request) => request.method() === 'PATCH' && patched.push(request.url()),
+  )
   // Notes on every frame which boxes are ticked, so a tick that comes undone for a moment is seen.
   await page.evaluate(() => {
     const seen: string[] = []
     Object.assign(window, { seen })
     const look = () => {
-      const boxes = [...document.querySelectorAll<HTMLInputElement>('[aria-label="Timeline"] li input[type=checkbox]')]
-      seen.push(boxes.slice(0, 2).map((box) => Number(box.checked)).join(''))
+      const boxes = [
+        ...document.querySelectorAll<HTMLInputElement>(
+          '[aria-label="Timeline"] li input[type=checkbox]',
+        ),
+      ]
+      seen.push(
+        boxes
+          .slice(0, 2)
+          .map((box) => Number(box.checked))
+          .join(''),
+      )
       requestAnimationFrame(look)
     }
     look()

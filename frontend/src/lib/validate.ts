@@ -17,7 +17,11 @@ export type Errors<Values> = Partial<Record<keyof Values, string>>
 export type Picked = { id: number | null; text: string; isNew: boolean }
 
 export const noPick: Picked = { id: null, text: '', isNew: false }
-export const pick = (id: number | null, text: string | null): Picked => ({ id, text: text ?? '', isNew: false })
+export const pick = (id: number | null, text: string | null): Picked => ({
+  id,
+  text: text ?? '',
+  isNew: false,
+})
 
 /** What a date field holds while only part of its date is filled in, so it's never taken for empty or for the old date. */
 export const UNFINISHED = 'unfinished'
@@ -76,7 +80,9 @@ export const parseProbability = (typed: string): number | null => {
 }
 
 const tooLong = (text: string, limit: number) =>
-  text.trim().length > limit ? `Use ${limit.toLocaleString('en-US')} characters or fewer` : undefined
+  text.trim().length > limit
+    ? `Use ${limit.toLocaleString('en-US')} characters or fewer`
+    : undefined
 
 const line = (text: string) => tooLong(text, LINE_LIMIT)
 const name = (text: string) => (text.trim() ? line(text) : 'Enter a name')
@@ -101,7 +107,9 @@ function website(typed: string) {
 function email(typed: string) {
   const text = typed.trim()
   if (!text || line(text)) return line(text)
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) ? undefined : 'Enter an email address, such as name@example.com'
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)
+    ? undefined
+    : 'Enter an email address, such as name@example.com'
 }
 
 function picked({ id, text, isNew }: Picked) {
@@ -118,7 +126,9 @@ function day(typed: string) {
 
 /** Keeps only the fields that have something wrong. */
 function problems<Values>(errors: Errors<Values>): Errors<Values> {
-  return Object.fromEntries(Object.entries(errors).filter(([, message]) => message)) as Errors<Values>
+  return Object.fromEntries(
+    Object.entries(errors).filter(([, message]) => message),
+  ) as Errors<Values>
 }
 
 export const checkOrganization = (values: OrganizationValues) =>
@@ -145,7 +155,10 @@ export const checkDeal = (values: DealValues, from?: Stage) => {
     name: name(values.name),
     value: 'error' in value ? value.error : undefined,
     close_date: closeDate(values.close_date, values.stage, from),
-    probability: parseProbability(values.probability) === null ? 'Enter a probability from 0 to 100' : undefined,
+    probability:
+      parseProbability(values.probability) === null
+        ? 'Enter a probability from 0 to 100'
+        : undefined,
     organization: picked(values.organization),
     contact: picked(values.contact),
   })
@@ -157,7 +170,8 @@ export function closeDate(typed: string, stage: Stage, from?: Stage) {
   if (day(typed)) return day(typed)
   const today = currentDay().toString()
   if (reopening && typed < today) return 'Choose today or a later date'
-  if (!isOpenStage(stage) && typed > today) return "A closed deal's close date can't be in the future"
+  if (!isOpenStage(stage) && typed > today)
+    return "A closed deal's close date can't be in the future"
   return undefined
 }
 
@@ -169,7 +183,9 @@ function happenedAt(typed: string) {
 
 export const checkActivity = (values: ActivityValues) =>
   problems<ActivityValues>({
-    description: values.description.trim() ? tooLong(values.description, TEXT_LIMIT) : 'Enter a description',
+    description: values.description.trim()
+      ? tooLong(values.description, TEXT_LIMIT)
+      : 'Enter a description',
     happened_at: happenedAt(values.happened_at),
     follow_up_date: day(values.follow_up_date),
     next_step: values.follow_up_date ? line(values.next_step) : undefined,

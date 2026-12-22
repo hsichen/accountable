@@ -37,16 +37,25 @@ test('the fonts come from the app, and nothing is asked of any other site', asyn
   for (const [, address] of sections) await page.goto(address)
   await page.evaluate(() => document.fonts.ready)
   const loaded = await page.evaluate(() =>
-    [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family.replaceAll('"', '')),
+    [...document.fonts]
+      .filter((font) => font.status === 'loaded')
+      .map((font) => font.family.replaceAll('"', '')),
   )
   expect(loaded).toContain('Instrument Sans Variable')
-  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Instrument Sans Variable')
+  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain(
+    'Instrument Sans Variable',
+  )
   expect(elsewhere).toEqual([])
 })
 
 test('the browser and the server agree on the time', async ({ page }) => {
   await page.goto('/')
-  const now = await page.evaluate(() => [new Date().getFullYear(), new Date().getMonth(), new Date().getDate(), new Date().getHours()])
+  const now = await page.evaluate(() => [
+    new Date().getFullYear(),
+    new Date().getMonth(),
+    new Date().getDate(),
+    new Date().getHours(),
+  ])
   expect(now).toEqual([2026, 11, 18, 10])
 })
 

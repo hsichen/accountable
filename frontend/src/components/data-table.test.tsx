@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { type Column, DataTable } from './data-table'
 import { dealColumns } from '../pages/deal-columns'
 import { makeDeal } from '../lib/testing'
@@ -96,7 +96,11 @@ test('numbers sort as numbers, and zero is not empty', async () => {
 test('the filter shows how many are in each choice', async () => {
   render(table())
   const filter = screen.getByRole('group', { name: 'Status' })
-  expect(within(filter).getAllByRole('button').map((button) => button.textContent)).toEqual(['All 4', 'Leads 2', 'Customers 1'])
+  expect(
+    within(filter)
+      .getAllByRole('button')
+      .map((button) => button.textContent),
+  ).toEqual(['All 4', 'Leads 2', 'Customers 1'])
   await userEvent.click(within(filter).getByRole('button', { name: 'Leads 2' }))
   expect(firstColumn()).toEqual(['ada reyes', 'Beatriz Lugo'])
 })
@@ -156,7 +160,15 @@ test('deals sort by stage in pipeline order, then by close date', async () => {
       />
     </MemoryRouter>,
   )
-  const inOrder = ['New, sooner', 'New, later', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost']
+  const inOrder = [
+    'New, sooner',
+    'New, later',
+    'Qualified',
+    'Proposal',
+    'Negotiation',
+    'Won',
+    'Lost',
+  ]
   expect(firstColumn()).toEqual(inOrder)
   await userEvent.type(screen.getByRole('searchbox'), '$64,000')
   expect(firstColumn()).toEqual(['Proposal'])
@@ -183,4 +195,115 @@ test('a deal with no organization or contact has empty cells, not empty links', 
     </MemoryRouter>,
   )
   expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Lighting controls'])
+})
+
+test('Edit and Delete act on their own row', async () => {
+  const onEdit = vi.fn()
+  const onDelete = vi.fn()
+  render(
+    <DataTable
+      name="contacts"
+      title="Contacts"
+      nouns={['contact', 'contacts']}
+      empty=""
+      rows={people}
+      columns={columns}
+      initialSort={['name']}
+      onAdd={() => {}}
+      onEdit={onEdit}
+      onDelete={onDelete}
+    />,
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'Edit Nils Brandt' }))
+  expect(onEdit).toHaveBeenCalledExactlyOnceWith(people[3])
+  await userEvent.click(screen.getByRole('button', { name: 'Delete ada reyes' }))
+  expect(onDelete).toHaveBeenCalledExactlyOnceWith(people[1])
+})
+
+test('a filter with nothing in it says so, and can be cleared', async () => {
+  render(table(people.filter(({ status }) => status !== 'Customer')))
+  await userEvent.click(screen.getByRole('button', { name: 'Customers 0' }))
+  expect(screen.getByText('No contacts match this filter')).toBeTruthy()
+  await userEvent.click(screen.getByRole('button', { name: 'Clear search and filter' }))
+  expect(firstColumn()).toHaveLength(3)
+})
+
+test('with no filter, only the search is offered to clear', async () => {
+  render(
+    <DataTable
+      name="contacts"
+      title="Contacts"
+      nouns={['contact', 'contacts']}
+      empty=""
+      rows={people}
+      columns={columns}
+      initialSort={['name']}
+      onAdd={() => {}}
+      onEdit={() => {}}
+      onDelete={() => {}}
+    />,
+  )
+  await userEvent.type(search(), 'smith')
+  await userEvent.click(screen.getByRole('button', { name: 'Clear search' }))
+  expect(firstColumn()).toHaveLength(4)
+})
+
+describe('a record that was just saved', () => {
+  const withSaved = (saved: { id: number } | null, rows = people) => (
+    <DataTable
+      name="contacts"
+      title="Contacts"
+      nouns={['contact', 'contacts']}
+      empty=""
+      rows={rows}
+      columns={columns}
+      initialSort={['name']}
+      filter={{
+        label: 'Status',
+        value: (person) => person.status,
+        options: [
+          { label: 'All', value: null },
+          { label: 'Leads', value: 'Lead' },
+        ],
+      }}
+      onAdd={() => {}}
+      onEdit={() => {}}
+      onDelete={() => {}}
+      saved={saved}
+    />
+  )
+
+  test('is brought into view, once', () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+    const saved = { id: 3 }
+    const { rerender } = render(withSaved(saved))
+    expect(scrolled).toHaveBeenCalledOnce()
+    expect(scrolled.mock.contexts[0]).toBe(screen.getByText('Beatriz Lugo').closest('tr'))
+    rerender(withSaved(saved))
+    expect(scrolled).toHaveBeenCalledOnce()
+  })
+
+  test('is shown even when the search and filter would hide it', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+    const { rerender } = render(withSaved(null))
+    await userEvent.type(search(), 'ada')
+    await userEvent.click(screen.getByRole('button', { name: 'Leads 2' }))
+    expect(firstColumn()).toEqual(['ada reyes'])
+
+    rerender(withSaved({ id: 1 }))
+    expect((search() as HTMLInputElement).value).toBe('')
+    expect(screen.getByRole('button', { name: 'All 4' }).getAttribute('aria-pressed')).toBe('true')
+    expect(firstColumn()).toHaveLength(4)
+    expect(scrolled.mock.contexts[0]).toBe(screen.getByText('Joel Friedman').closest('tr'))
+  })
+
+  test('is not looked for until it is in the list', () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+    const saved = { id: 5 }
+    const { rerender } = render(withSaved(saved))
+    expect(scrolled).not.toHaveBeenCalled()
+    const newcomer: Person = { id: 5, name: 'Mara Quint', status: 'Lead', phone: null, deals: 0 }
+    rerender(withSaved(saved, [...people, newcomer]))
+    expect(scrolled).toHaveBeenCalledOnce()
+  })
 })

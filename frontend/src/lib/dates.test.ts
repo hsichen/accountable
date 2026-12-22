@@ -1,6 +1,17 @@
 import { parseDate } from '@internationalized/date'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { currentDay, currentMinute, daysAgo, dueLabel, fullMoment, isPast, lateLabel, moment, monthName, shortDate } from './dates'
+import {
+  currentDay,
+  currentMinute,
+  daysAgo,
+  dueLabel,
+  fullMoment,
+  isPast,
+  lateLabel,
+  moment,
+  monthName,
+  shortDate,
+} from './dates'
 
 const friday = parseDate('2026-12-18')
 

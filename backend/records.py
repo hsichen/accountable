@@ -25,7 +25,7 @@ def list_organizations(connection: Connection, *where) -> list[dict]:
     theirs = deals.c.organization_id == organizations.c.id
     still_open = deals.c.stage.in_(OPEN_STAGES)
     query = select(
-        organizations.c["id", "name", "website", "industry", "notes"],
+        *organizations.c["id", "name", "website", "industry", "notes"],
         _count(contacts, contacts.c.organization_id == organizations.c.id).label("contact_count"),
         _count(deals, theirs).label("deal_count"),
         _count(deals, theirs, still_open).label("open_deal_count"),
@@ -39,7 +39,7 @@ def list_organizations(connection: Connection, *where) -> list[dict]:
 
 def list_contacts(connection: Connection, *where) -> list[dict]:
     query = select(
-        contacts.c["id", "name", "email", "phone", "job_title", "status", "organization_id"],
+        *contacts.c["id", "name", "email", "phone", "job_title", "status", "organization_id"],
         organizations.c.name.label("organization_name"),
         _count(activities, activities.c.contact_id == contacts.c.id).label("activity_count"),
         _count(deals, deals.c.contact_id == contacts.c.id).label("deal_count"),
@@ -49,11 +49,11 @@ def list_contacts(connection: Connection, *where) -> list[dict]:
 
 def list_deals(connection: Connection, *where) -> list[dict]:
     query = select(
-        deals.c["id", "name", "organization_id"],
+        *deals.c["id", "name", "organization_id"],
         organizations.c.name.label("organization_name"),
         deals.c.contact_id,
         contacts.c.name.label("contact_name"),
-        deals.c["stage", "value", "probability", "close_date", "position", "created_at"],
+        *deals.c["stage", "value", "probability", "close_date", "position", "created_at"],
         _count(activities, activities.c.deal_id == deals.c.id).label("activity_count"),
     ).select_from(
         deals.outerjoin(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
@@ -83,7 +83,8 @@ def only(found: list[dict]) -> dict:
 
 def add(connection: Connection, table: Table, fields: dict) -> int:
     fields = {"created_at": settings.now(), **fields}
-    return connection.execute(insert(table).values(fields)).inserted_primary_key.id
+    query = insert(table).values(fields).returning(table.c.id)
+    return connection.execute(query).scalar_one()
 
 
 def check_link(connection: Connection, table: Table, field: str, record_id: int | None) -> None:

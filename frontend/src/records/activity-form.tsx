@@ -23,7 +23,13 @@ const toSend = (values: ActivityValues) => ({
   done: Boolean(values.follow_up_date) && values.done,
 })
 
-const TypeInput = ({ value, onChange }: { value: ActivityType; onChange: (type: ActivityType) => void }) => (
+const TypeInput = ({
+  value,
+  onChange,
+}: {
+  value: ActivityType
+  onChange: (type: ActivityType) => void
+}) => (
   <RadioGroup
     aria-label="Type"
     orientation="horizontal"
@@ -67,7 +73,12 @@ export function LogActivity({ about }: { about: { contact_id: number } | { deal_
   }
 
   return (
-    <form {...form.formProps} className={styles.log} aria-label="Log an activity" onFocus={bringUpToDate}>
+    <form
+      {...form.formProps}
+      className={styles.log}
+      aria-label="Log an activity"
+      onFocus={bringUpToDate}
+    >
       <TypeInput {...form.field('type')} />
       <LongTextInput label="Description" {...form.field('description')} rows={2} />
       <div className={styles.row}>
@@ -106,6 +117,7 @@ export function EditActivity({ activity, onClose }: { activity: Activity; onClos
       {(form) => (
         <>
           <TypeInput {...form.field('type')} />
+          {/* eslint-disable-next-line jsx-a11y/no-autofocus -- a dialog moves focus into itself when it opens */}
           <LongTextInput label="Description" {...form.field('description')} autoFocus />
           <Pair>
             <MomentInput label="When" {...form.field('happened_at')} />

@@ -21,7 +21,12 @@ const columns: Column<Organization>[] = [
       </Link>
     ),
   },
-  { id: 'industry', header: 'Industry', width: '16%', value: (organization) => organization.industry },
+  {
+    id: 'industry',
+    header: 'Industry',
+    width: '16%',
+    value: (organization) => organization.industry,
+  },
   {
     id: 'website',
     header: 'Website',

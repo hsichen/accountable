@@ -23,7 +23,10 @@ test("the spec's four messages", () => {
     'Delete Joel Friedman? Their 4 activities will be deleted. Their 2 deals will be kept, with no main contact.',
     'Delete contact',
   ])
-  expect(said('deal', deal)).toEqual(['Delete Lighting controls? Its 6 activities will be deleted.', 'Delete deal'])
+  expect(said('deal', deal)).toEqual([
+    'Delete Lighting controls? Its 6 activities will be deleted.',
+    'Delete deal',
+  ])
   expect(said('activity', { type: 'Call' })).toEqual(['Delete this call?', 'Delete call'])
 })
 
@@ -34,13 +37,19 @@ test("parts that don't apply are left out, and one is singular", () => {
   expect(said('organization', { ...organization, contact_count: 1, deal_count: 0 })[0]).toBe(
     'Delete Vantry Logistics? Its 1 contact will be kept, with no organization.',
   )
-  expect(said('organization', { ...organization, contact_count: 0, deal_count: 0 })[0]).toBe('Delete Vantry Logistics?')
+  expect(said('organization', { ...organization, contact_count: 0, deal_count: 0 })[0]).toBe(
+    'Delete Vantry Logistics?',
+  )
   expect(said('contact', { ...contact, activity_count: 1, deal_count: 1 })[0]).toBe(
     'Delete Joel Friedman? Their 1 activity will be deleted. Their 1 deal will be kept, with no main contact.',
   )
-  expect(said('contact', { ...contact, activity_count: 0, deal_count: 0 })[0]).toBe('Delete Joel Friedman?')
+  expect(said('contact', { ...contact, activity_count: 0, deal_count: 0 })[0]).toBe(
+    'Delete Joel Friedman?',
+  )
   expect(said('deal', { ...deal, activity_count: 0 })[0]).toBe('Delete Lighting controls?')
-  expect(said('deal', { ...deal, activity_count: 1 })[0]).toBe('Delete Lighting controls? Its 1 activity will be deleted.')
+  expect(said('deal', { ...deal, activity_count: 1 })[0]).toBe(
+    'Delete Lighting controls? Its 1 activity will be deleted.',
+  )
 })
 
 test('Cancel has the focus, and deletes nothing', async () => {

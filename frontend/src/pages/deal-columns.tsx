@@ -72,7 +72,8 @@ export const dealColumns: Column<Deal>[] = [
     header: 'Close date',
     width: '15%',
     value: (deal) => deal.close_date,
-    text: (deal) => `${shortDate(deal.close_date)} ${isLate(deal) ? lateLabel(deal.close_date) : ''}`,
+    text: (deal) =>
+      `${shortDate(deal.close_date)} ${isLate(deal) ? lateLabel(deal.close_date) : ''}`,
     show: (deal) => <CloseDate deal={deal} />,
   },
 ]

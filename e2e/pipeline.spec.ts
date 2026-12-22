@@ -4,9 +4,12 @@ import { dialog, fillDay, menu, press, row, saved, timeline } from './helpers'
 
 const column = (page: Page, stage: string) => page.getByRole('region', { name: stage, exact: true })
 const heading = (page: Page, stage: string) => column(page, stage).locator('header')
-const card = (page: Page, name: string) => page.locator('[data-deal]').filter({ hasText: name }).first()
-const names = (page: Page, stage: string) => column(page, stage).locator('[data-deal] strong').allInnerTexts()
-const figure = (page: Page, name: string) => page.locator('dl div').filter({ hasText: name }).locator('dd')
+const card = (page: Page, name: string) =>
+  page.locator('[data-deal]').filter({ hasText: name }).first()
+const names = (page: Page, stage: string) =>
+  column(page, stage).locator('[data-deal] strong').allInnerTexts()
+const figure = (page: Page, name: string) =>
+  page.locator('dl div').filter({ hasText: name }).locator('dd')
 
 async function open(page: Page) {
   await page.goto('/pipeline')
@@ -25,8 +28,15 @@ async function dragTo(page: Page, name: string, target: Target) {
       return { x: box.x + box.width / 2, y: box.y + 8 }
     }
     const box = (await column(page, target.endOf).locator('ol').boundingBox())!
-    const last = await column(page, target.endOf).locator('li').last().boundingBox().catch(() => null)
-    return { x: box.x + box.width / 2, y: Math.min(last ? last.y + last.height - 4 : box.y + 60, 880) }
+    const last = await column(page, target.endOf)
+      .locator('li')
+      .last()
+      .boundingBox()
+      .catch(() => null)
+    return {
+      x: box.x + box.width / 2,
+      y: Math.min(last ? last.y + last.height - 4 : box.y + 60, 880),
+    }
   }
   const { x, y } = await place()
   await page.mouse.move(x, y, { steps: 12 })
@@ -44,14 +54,20 @@ async function drag(page: Page, name: string, target: Target) {
 async function arrows(page: Page, ...keys: ('Up' | 'Down' | 'Left' | 'Right')[]) {
   for (const key of keys) {
     await page.keyboard.press(`Arrow${key}`)
-    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    )
   }
 }
 
 /** Deletes every deal in a stage, so its column is empty. */
 async function emptyColumn(page: Page, stage: string) {
-  const deals = (await (await page.request.get('/api/deals')).json()) as { id: number; stage: string }[]
-  for (const deal of deals) if (deal.stage === stage) await page.request.delete(`/api/deals/${deal.id}`)
+  const deals = (await (await page.request.get('/api/deals')).json()) as {
+    id: number
+    stage: string
+  }[]
+  for (const deal of deals)
+    if (deal.stage === stage) await page.request.delete(`/api/deals/${deal.id}`)
 }
 
 /** Notes a card's place on every frame, so a test can tell sliding from jumping. */
@@ -138,7 +154,10 @@ test('dragging into an empty column, and into a long one', async ({ page }) => {
   await dragTo(page, 'Exterior lighting', { endOf: 'Won' })
   await expect(async () => {
     await page.mouse.move(1110 + Math.random() * 4, 885)
-    await expect(column(page, 'Won').locator('li').last()).toBeInViewport({ ratio: 0.95, timeout: 100 })
+    await expect(column(page, 'Won').locator('li').last()).toBeInViewport({
+      ratio: 0.95,
+      timeout: 100,
+    })
   }).toPass({ timeout: 5_000 })
   await page.mouse.move(1110, 890, { steps: 3 })
   await page.mouse.up()
@@ -162,7 +181,9 @@ test('by keyboard alone', async ({ page }) => {
   await expect(page.locator('[data-dragged]')).toBeVisible()
   await arrows(page, 'Right', 'Right', 'Down')
   await page.keyboard.press('Space')
-  await expect.poll(async () => (await names(page, 'Proposal')).indexOf('Boathouse floodlights')).toBe(3)
+  await expect
+    .poll(async () => (await names(page, 'Proposal')).indexOf('Boathouse floodlights'))
+    .toBe(3)
   await expect(card(page, 'Boathouse floodlights')).toBeFocused()
 
   // Within the column, all the way to the end and back up one.
@@ -170,7 +191,9 @@ test('by keyboard alone', async ({ page }) => {
   await expect(page.locator('[data-dragged]')).toBeVisible()
   await arrows(page, ...Array(8).fill('Down'), 'Up')
   await page.keyboard.press('Space')
-  await expect.poll(async () => (await names(page, 'Proposal')).indexOf('Boathouse floodlights')).toBe(6)
+  await expect
+    .poll(async () => (await names(page, 'Proposal')).indexOf('Boathouse floodlights'))
+    .toBe(6)
 
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Boathouse floodlights', level: 1 })).toBeVisible()
@@ -198,7 +221,10 @@ test('two quick drags both save, in order', async ({ page }) => {
   await page.waitForLoadState('networkidle')
   await expect
     .poll(async () => {
-      const deals = (await (await page.request.get('/api/deals')).json()) as { name: string; stage: string }[]
+      const deals = (await (await page.request.get('/api/deals')).json()) as {
+        name: string
+        stage: string
+      }[]
       return deals.find((deal) => deal.name === 'Boathouse floodlights')?.stage
     })
     .toBe('Proposal')

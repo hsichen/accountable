@@ -15,7 +15,9 @@ type FaceProps = {
 const Face = ({ deal, waiting = false }: FaceProps) => (
   <>
     <strong className={styles.name}>{deal.name}</strong>
-    {deal.organization_name && <span className={styles.organization}>{deal.organization_name}</span>}
+    {deal.organization_name && (
+      <span className={styles.organization}>{deal.organization_name}</span>
+    )}
     <span className={styles.foot}>
       <span className={`num ${styles.value}`}>{money(deal.value)}</span>
       {isOpenStage(deal.stage) && <span className="num soft">{percent(deal.probability)}</span>}

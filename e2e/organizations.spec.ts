@@ -34,10 +34,18 @@ test('what is wrong is explained beside each field', async ({ page }) => {
 test('search and sort', async ({ page }) => {
   await page.getByRole('searchbox').fill('LOGISTICS')
   await expect(page.getByRole('row')).toHaveCount(4)
-  expect(await column(page, 'Name')).toEqual(['Marlowe Freight', 'Pallet & Post', 'Vantry Logistics'])
+  expect(await column(page, 'Name')).toEqual([
+    'Marlowe Freight',
+    'Pallet & Post',
+    'Vantry Logistics',
+  ])
   await press(page, 'Open value')
   await press(page, 'Open value')
-  expect(await column(page, 'Name')).toEqual(['Vantry Logistics', 'Marlowe Freight', 'Pallet & Post'])
+  expect(await column(page, 'Name')).toEqual([
+    'Vantry Logistics',
+    'Marlowe Freight',
+    'Pallet & Post',
+  ])
   expect(await column(page, 'Open value')).toEqual(['$182,000', '$85,000', '$29,000'])
 })
 
@@ -53,7 +61,9 @@ test('edit one from its row and from its page', async ({ page }) => {
   await dialog(page).getByLabel('Notes').fill('Quiet hours from 1 to 3.')
   await press(dialog(page), 'Save changes')
   await saved(page)
-  await expect(page.getByRole('region', { name: 'Details' })).toContainText('Quiet hours from 1 to 3.')
+  await expect(page.getByRole('region', { name: 'Details' })).toContainText(
+    'Quiet hours from 1 to 3.',
+  )
 })
 
 test('open one to see and add to its contacts and deals', async ({ page }) => {
@@ -76,7 +86,9 @@ test('deleting one keeps its contacts and deals', async ({ page }) => {
   await press(page, 'Delete Vantry Logistics')
   const asking = page.getByRole('alertdialog')
   await expect(asking).toContainText('Delete Vantry Logistics?')
-  await expect(asking).toContainText(/Its 3 contacts and \d+ deals will be kept, with no organization\./)
+  await expect(asking).toContainText(
+    /Its 3 contacts and \d+ deals will be kept, with no organization\./,
+  )
   await expect(asking.getByRole('button', { name: 'Cancel' })).toBeFocused()
   await press(asking, 'Cancel')
   await expect(row(page, 'Vantry Logistics')).toBeVisible()

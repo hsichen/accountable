@@ -1,3 +1,4 @@
+import itertools
 from datetime import date, datetime, timedelta
 
 import pytest
@@ -8,7 +9,14 @@ TODAY = date(2026, 12, 18)
 THIS_YEAR = datetime(2026, 6, 1, 9)
 
 
-def deal(stage="New", value=100, furthest=None, created=THIS_YEAR, probability=50, close=TODAY):
+def deal(
+    stage="New",
+    value=100,
+    furthest=None,
+    created=THIS_YEAR,
+    probability=50,
+    close=TODAY,
+):
     return {
         "stage": stage,
         "value": value,
@@ -38,13 +46,19 @@ def test_the_funnels_worked_example():
         ("Negotiation", 150, 2, 50, 0),
         ("Won", 100, 1, 0, 0),
     ]
-    assert list(figures.funnel([], TODAY)[0]) == ["stage", "value", "deals", "open", "lost"]
+    assert list(figures.funnel([], TODAY)[0]) == [
+        "stage",
+        "value",
+        "deals",
+        "open",
+        "lost",
+    ]
 
 
 def test_nothing_goes_missing_between_steps():
     stages = [*figures.OPEN_STAGES, "Won", "Lost"]
     every_kind = [
-        deal(stage, 7 ** place + 3, furthest)
+        deal(stage, 7**place + 3, furthest)
         for place, (stage, furthest) in enumerate(
             (stage, furthest)
             for stage in stages
@@ -54,7 +68,7 @@ def test_nothing_goes_missing_between_steps():
     ]
     for deals in (every_kind, every_kind[::2], every_kind[::3], WORKED_EXAMPLE):
         steps = figures.funnel(deals, TODAY)
-        for step, following in zip(steps, steps[1:]):
+        for step, following in itertools.pairwise(steps):
             assert step["value"] == following["value"] + step["open"] + step["lost"]
 
 
@@ -68,7 +82,9 @@ def test_nothing_goes_missing_between_steps():
 )
 def test_the_first_day_that_counts_in_the_funnel(today, first):
     def counted(day):
-        return figures.funnel([deal(created=datetime(day.year, day.month, day.day))], today)[0]["deals"]
+        return figures.funnel([deal(created=datetime(day.year, day.month, day.day))], today)[0][
+            "deals"
+        ]
 
     assert counted(first) == 1
     assert counted(first - timedelta(days=1)) == 0
@@ -136,18 +152,25 @@ def test_follow_ups_in_order():
         }
 
     day = timedelta(days=1)
-    found = figures.follow_ups([
-        activity(1, TODAY + 9 * day),
-        activity(2, TODAY, "Send the quote"),
-        activity(3, TODAY - 4 * day),
-        activity(4, None),
-        activity(5, TODAY - 9 * day),
-        activity(6, TODAY - 5 * day, done=True),
-        activity(7, TODAY + day),
-    ])
+    found = figures.follow_ups(
+        [
+            activity(1, TODAY + 9 * day),
+            activity(2, TODAY, "Send the quote"),
+            activity(3, TODAY - 4 * day),
+            activity(4, None),
+            activity(5, TODAY - 9 * day),
+            activity(6, TODAY - 5 * day, done=True),
+            activity(7, TODAY + day),
+        ]
+    )
     assert [one["activity_id"] for one in found] == [5, 3, 2, 7, 1]
     assert found[1]["text"] == "Description 3"
-    assert found[2] == {"activity_id": 2, "text": "Send the quote", "due": TODAY, "about": {"id": 2}}
+    assert found[2] == {
+        "activity_id": 2,
+        "text": "Send the quote",
+        "due": TODAY,
+        "about": {"id": 2},
+    }
 
 
 def test_with_no_records_every_figure_is_zero():

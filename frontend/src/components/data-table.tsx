@@ -94,11 +94,14 @@ export function DataTable<Row extends { id: number; name: string }>({
     return helper.columns(
       columns.map((column) =>
         // An empty value has to be undefined for the table to put it last.
-        helper.accessor((row) => (column.value(row) === '' ? undefined : (column.value(row) ?? undefined)), {
-          id: column.id,
-          sortUndefined: 'last',
-          sortFn: (a, b, id) => compare(a.getValue(id), b.getValue(id)),
-        }),
+        helper.accessor(
+          (row) => (column.value(row) === '' ? undefined : (column.value(row) ?? undefined)),
+          {
+            id: column.id,
+            sortUndefined: 'last',
+            sortFn: (a, b, id) => compare(a.getValue(id), b.getValue(id)),
+          },
+        ),
       ),
     )
   }, [columns])
@@ -120,7 +123,10 @@ export function DataTable<Row extends { id: number; name: string }>({
       const value = column.value(row.original)
       const shown = column.text?.(row.original) ?? ''
       // A number can be found as it's shown, $64,000, or as it's typed, 64000.
-      const found = typeof value === 'string' || (typeof value === 'number' && column.number) ? String(value) : ''
+      const found =
+        typeof value === 'string' || (typeof value === 'number' && column.number)
+          ? String(value)
+          : ''
       return `${shown}\n${found}`.toLowerCase().includes(typed.toLowerCase())
     },
   })
@@ -176,10 +182,17 @@ export function DataTable<Row extends { id: number; name: string }>({
         {filter && (
           <div role="group" aria-label={filter.label} className={styles.filter}>
             {filter.options.map(({ label, value }) => (
-              <button key={label} type="button" aria-pressed={choice === value} onClick={() => setChoice(value)}>
+              <button
+                key={label}
+                type="button"
+                aria-pressed={choice === value}
+                onClick={() => setChoice(value)}
+              >
                 {label}{' '}
                 <span className="num">
-                  {value === null ? rows.length : rows.filter((row) => filter.value(row) === value).length}
+                  {value === null
+                    ? rows.length
+                    : rows.filter((row) => filter.value(row) === value).length}
                 </span>
               </button>
             ))}
@@ -210,9 +223,14 @@ export function DataTable<Row extends { id: number; name: string }>({
               <tr>
                 {columns.map((column) => {
                   const [first] = sorting
-                  const direction = first?.id !== column.id ? 'none' : first.desc ? 'descending' : 'ascending'
+                  const direction =
+                    first?.id !== column.id ? 'none' : first.desc ? 'descending' : 'ascending'
                   return (
-                    <th key={column.id} aria-sort={direction} className={column.number ? styles.number : ''}>
+                    <th
+                      key={column.id}
+                      aria-sort={direction}
+                      className={column.number ? styles.number : ''}
+                    >
                       <button type="button" onClick={() => sortBy(column.id)}>
                         {column.header}
                         {direction === 'ascending' && <UpIcon size={13} />}
@@ -228,15 +246,27 @@ export function DataTable<Row extends { id: number; name: string }>({
               {visible.map(({ id, original: row }) => {
                 const isSaved = saved?.id === row.id
                 return (
-                  <tr key={id} ref={isSaved ? savedRow : null} className={isSaved ? styles.saved : ''}>
+                  <tr
+                    key={id}
+                    ref={isSaved ? savedRow : null}
+                    className={isSaved ? styles.saved : ''}
+                  >
                     {columns.map((column) => (
                       <td key={column.id} className={column.number ? `num ${styles.number}` : ''}>
                         {cell(column, row)}
                       </td>
                     ))}
                     <td className={styles.actions}>
-                      <IconButton label={`Edit ${row.name}`} icon={<EditIcon />} onClick={() => onEdit(row)} />
-                      <IconButton label={`Delete ${row.name}`} icon={<DeleteIcon />} onClick={() => onDelete(row)} />
+                      <IconButton
+                        label={`Edit ${row.name}`}
+                        icon={<EditIcon />}
+                        onClick={() => onEdit(row)}
+                      />
+                      <IconButton
+                        label={`Delete ${row.name}`}
+                        icon={<DeleteIcon />}
+                        onClick={() => onDelete(row)}
+                      />
                     </td>
                   </tr>
                 )
@@ -244,7 +274,11 @@ export function DataTable<Row extends { id: number; name: string }>({
             </tbody>
           </table>
         ) : (
-          <Notice title={search.trim() ? `No ${many} match '${search.trim()}'` : `No ${many} match this filter`}>
+          <Notice
+            title={
+              search.trim() ? `No ${many} match '${search.trim()}'` : `No ${many} match this filter`
+            }
+          >
             <Button onClick={clear}>{filter ? 'Clear search and filter' : 'Clear search'}</Button>
           </Notice>
         )}

@@ -1,7 +1,10 @@
 import type { Picked } from '../lib/validate'
 
 /** Only the fields that are different from how the form started. */
-export function changedFields<Values extends object>(initial: Values, values: Values): (keyof Values)[] {
+export function changedFields<Values extends object>(
+  initial: Values,
+  values: Values,
+): (keyof Values)[] {
   return (Object.keys(values) as (keyof Values)[]).filter(
     (field) => JSON.stringify(values[field]) !== JSON.stringify(initial[field]),
   )

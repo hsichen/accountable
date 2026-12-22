@@ -41,6 +41,7 @@ export function OrganizationForm({ organization, onSaved, onClose }: Props) {
     >
       {(form) => (
         <>
+          {/* eslint-disable-next-line jsx-a11y/no-autofocus -- a dialog moves focus into itself when it opens */}
           <TextInput label="Name" {...form.field('name')} autoFocus />
           <Pair>
             <TextInput label="Website" {...form.field('website')} />

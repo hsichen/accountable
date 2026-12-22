@@ -2,7 +2,11 @@ import { expect, test } from 'vitest'
 import { goesBelow, labeledMonths } from './charts'
 
 const months = (...revenue: number[]) =>
-  revenue.map((each, place) => ({ month: `2026-${String(place + 1).padStart(2, '0')}`, revenue: each, deals: 1 }))
+  revenue.map((each, place) => ({
+    month: `2026-${String(place + 1).padStart(2, '0')}`,
+    revenue: each,
+    deals: 1,
+  }))
 
 test.each([
   ['the best month and this one', [10, 90, 20, 40], [1, 3]],

@@ -19,14 +19,19 @@ const sideways = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
 for (const path of screens) {
-  test(`with the app stopped, ${path} says so and can try again`, async ({ page, allowConsoleErrors }) => {
+  test(`with the app stopped, ${path} says so and can try again`, async ({
+    page,
+    allowConsoleErrors,
+  }) => {
     allowConsoleErrors(/Failed to load resource/)
     await stop(page)
     await page.goto(path)
     // It keeps trying for a few seconds first, which the clock can skip through.
     await expect(async () => {
       await page.clock.runFor(800)
-      await expect(page.getByRole('alert')).toContainText("Accountable isn't responding", { timeout: 50 })
+      await expect(page.getByRole('alert')).toContainText("Accountable isn't responding", {
+        timeout: 50,
+      })
     }).toPass()
     await start(page)
     await press(page, 'Try again')
@@ -35,7 +40,10 @@ for (const path of screens) {
   })
 }
 
-test('with the app stopped, nothing typed in a form is lost', async ({ page, allowConsoleErrors }) => {
+test('with the app stopped, nothing typed in a form is lost', async ({
+  page,
+  allowConsoleErrors,
+}) => {
   allowConsoleErrors(/Failed to load resource/)
   await page.goto('/organizations')
   await press(page, 'Add organization')
@@ -50,14 +58,19 @@ test('with the app stopped, nothing typed in a form is lost', async ({ page, all
   await expect(row(page, 'Northside Clinic')).toBeVisible()
 })
 
-test('with the app stopped, a tick comes undone and says why', async ({ page, allowConsoleErrors }) => {
+test('with the app stopped, a tick comes undone and says why', async ({
+  page,
+  allowConsoleErrors,
+}) => {
   allowConsoleErrors(/Failed to load resource/)
   await page.goto('/')
   const box = page.getByRole('checkbox', { name: 'Done: Send the revised quote' })
   await expect(box).toBeVisible()
   await stop(page)
   await box.click()
-  await expect(page.getByRole('region', { name: 'Follow-ups' }).getByRole('alert')).toContainText("isn't responding")
+  await expect(page.getByRole('region', { name: 'Follow-ups' }).getByRole('alert')).toContainText(
+    "isn't responding",
+  )
   await expect(box).not.toBeChecked()
 })
 
@@ -82,7 +95,11 @@ test('no matches says what was searched for, and can be cleared', async ({ page 
     await page.goto(`/${kind}`)
     await page.getByRole('searchbox').fill('zebra')
     await expect(page.getByText(`No ${kind} match 'zebra'`)).toBeVisible()
-    await page.getByRole('main').getByRole('button', { name: /^Clear search/ }).last().click()
+    await page
+      .getByRole('main')
+      .getByRole('button', { name: /^Clear search/ })
+      .last()
+      .click()
     await expect(page.getByRole('searchbox')).toHaveValue('')
     await expect(page.locator('tbody tr').first()).toBeVisible()
   }
@@ -113,7 +130,11 @@ test('with no data at all, every screen says what goes there', async ({ page }) 
   await picker(dialog(page), 'Organization').fill('Northside Clinic')
   await page.getByRole('option', { name: "Add 'Northside Clinic'" }).click()
   await dialog(page).getByLabel('Value').fill('5')
-  await dialog(page).getByRole('group', { name: /^Close date/ }).getByRole('spinbutton').first().click()
+  await dialog(page)
+    .getByRole('group', { name: /^Close date/ })
+    .getByRole('spinbutton')
+    .first()
+    .click()
   await page.keyboard.type('01152027')
   await press(dialog(page), 'Add deal')
   await saved(page)
@@ -132,7 +153,12 @@ for (const [what, name] of [
     const send = async (kind: string, data: object) =>
       (await (await page.request.post(`/api/${kind}`, { data })).json()) as { id: number }
     const organization = await send('organizations', { name, industry: name })
-    const contact = await send('contacts', { name, job_title: name, status: 'Lead', organization_id: organization.id })
+    const contact = await send('contacts', {
+      name,
+      job_title: name,
+      status: 'Lead',
+      organization_id: organization.id,
+    })
     const deal = await send('deals', {
       name,
       stage: 'New',
@@ -150,23 +176,36 @@ for (const [what, name] of [
       next_step: name,
     })
     await page.setViewportSize({ width: 1280, height: 900 })
-    for (const path of [...screens, `/organizations/${organization.id}`, `/contacts/${contact.id}`, `/deals/${deal.id}`]) {
+    for (const path of [
+      ...screens,
+      `/organizations/${organization.id}`,
+      `/contacts/${contact.id}`,
+      `/deals/${deal.id}`,
+    ]) {
       await page.goto(path)
       await expect(page.getByRole('main').getByText(name).first()).toBeVisible()
       expect(await sideways(page), path).toBe(0)
       // Everything with the name in it stays inside its panel.
-      const spilled = await page.getByRole('main').getByText(name).evaluateAll((found) =>
-        found.filter((one) => {
-          const inside = one.getBoundingClientRect()
-          const panel = (one.closest('td, section, li, header') ?? document.body).getBoundingClientRect()
-          return inside.right > panel.right + 1 || inside.left < panel.left - 1
-        }).length,
-      )
+      const spilled = await page
+        .getByRole('main')
+        .getByText(name)
+        .evaluateAll(
+          (found) =>
+            found.filter((one) => {
+              const inside = one.getBoundingClientRect()
+              const panel = (
+                one.closest('td, section, li, header') ?? document.body
+              ).getBoundingClientRect()
+              return inside.right > panel.right + 1 || inside.left < panel.left - 1
+            }).length,
+        )
       expect(spilled, path).toBe(0)
     }
     await expect(page.locator('main b')).toHaveCount(0)
     await menu(page, 'Deals').click()
-    await row(page, name).getByRole('button', { name: /^Delete/ }).click()
+    await row(page, name)
+      .getByRole('button', { name: /^Delete/ })
+      .click()
     await expect(page.getByRole('alertdialog')).toContainText(`Delete ${name}?`)
     expect(await sideways(page)).toBe(0)
   })

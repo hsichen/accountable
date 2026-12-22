@@ -35,7 +35,8 @@ export function fillForStage(
   saved: Readonly<StageFields> | null,
   today: string,
 ): StageFields {
-  if (stage === saved?.stage) return { stage, probability: saved.probability, close_date: saved.close_date }
+  if (stage === saved?.stage)
+    return { stage, probability: saved.probability, close_date: saved.close_date }
   const probability = String(usualProbability(stage))
   if (!isOpenStage(stage)) return { stage, probability, close_date: today }
   // Coming back from Won or Lost, today's date no longer means anything.

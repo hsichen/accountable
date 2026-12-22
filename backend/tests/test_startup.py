@@ -16,13 +16,20 @@ def names(api):
 
 def seed():
     """Runs the reset the way npm run seed does, as a separate program."""
-    subprocess.run([sys.executable, "-m", "backend.seed"], check=True, env=os.environ, capture_output=True)
+    subprocess.run(
+        [sys.executable, "-m", "backend.seed"],
+        check=True,
+        env=os.environ,
+        capture_output=True,
+    )
 
 
 def test_a_new_database_is_filled_once_and_never_again(database):
     with TestClient(app, base_url="http://localhost") as client:
         api = Api(client)
-        assert len([deal for deal in api.get("deals") if deal["stage"] not in ("Won", "Lost")]) == 30
+        assert (
+            len([deal for deal in api.get("deals") if deal["stage"] not in ("Won", "Lost")]) == 30
+        )
         assert api.get("dashboard")["open_pipeline"] == 1_270_200
         for kind in KINDS:
             for record in api.get(kind):

@@ -12,7 +12,12 @@ type DialogProps = {
 }
 
 export const Dialog = ({ title, onClose, children, asks = false }: DialogProps) => (
-  <ModalOverlay isOpen isDismissable onOpenChange={(open) => open || onClose()} className={styles.overlay!}>
+  <ModalOverlay
+    isOpen
+    isDismissable
+    onOpenChange={(open) => open || onClose()}
+    className={styles.overlay!}
+  >
     <Modal className={`${styles.modal} ${asks ? styles.small : ''}`}>
       <AriaDialog role={asks ? 'alertdialog' : 'dialog'} className={styles.dialog!}>
         <Heading slot="title" className={styles.title!}>

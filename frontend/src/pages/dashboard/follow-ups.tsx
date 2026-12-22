@@ -17,14 +17,20 @@ const FIRST = 7
  * crossed out, until the page is left, so a mistake can be unticked.
  */
 export function withTicked(listed: FollowUp[], ticked: FollowUp[]): FollowUp[] {
-  const gone = ticked.filter((one) => !listed.some(({ activity_id }) => activity_id === one.activity_id))
+  const gone = ticked.filter(
+    (one) => !listed.some(({ activity_id }) => activity_id === one.activity_id),
+  )
   // The server's order: by day, and then by which was logged first.
-  return [...listed, ...gone].sort((a, b) => a.due.localeCompare(b.due) || a.activity_id - b.activity_id)
+  return [...listed, ...gone].sort(
+    (a, b) => a.due.localeCompare(b.due) || a.activity_id - b.activity_id,
+  )
 }
 
 export function FollowUps({ listed }: { listed: FollowUp[] }) {
   const refresh = useRefresh()
-  const [touched, setTouched] = useState<Map<number, { followUp: FollowUp; done: boolean }>>(new Map())
+  const [touched, setTouched] = useState<Map<number, { followUp: FollowUp; done: boolean }>>(
+    new Map(),
+  )
   const [showAll, setShowAll] = useState(false)
 
   const mark = (followUp: FollowUp, done: boolean) =>
@@ -49,7 +55,10 @@ export function FollowUps({ listed }: { listed: FollowUp[] }) {
       <h2>Follow-ups</h2>
       {error && <Problem>{error.message}</Problem>}
       {all.length === 0 && (
-        <p className="soft">Nothing to follow up. When you log a call, email or note, add a follow-up date and it goes here.</p>
+        <p className="soft">
+          Nothing to follow up. When you log a call, email or note, add a follow-up date and it goes
+          here.
+        </p>
       )}
       <ul>
         {(showAll ? all : all.slice(0, FIRST)).map((followUp) => {
@@ -73,7 +82,11 @@ export function FollowUps({ listed }: { listed: FollowUp[] }) {
         })}
       </ul>
       {all.length > FIRST && (
-        <Button className={styles.more} aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+        <Button
+          className={styles.more}
+          aria-expanded={showAll}
+          onClick={() => setShowAll(!showAll)}
+        >
           {showAll ? `Show the first ${FIRST}` : `Show all ${all.length}`}
         </Button>
       )}

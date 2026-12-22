@@ -7,7 +7,15 @@ import { currentDay } from '../lib/dates'
 import { useContacts, useOrganizations, useRefresh } from '../lib/queries'
 import { STAGES, type Stage, fillForStage, isOpenStage, usualProbability } from '../lib/stages'
 import type { Contact, Deal, OpenedDeal } from '../lib/types'
-import { type DealValues, type Picked, blankDeal, checkDeal, parseMoney, parseProbability, pick } from '../lib/validate'
+import {
+  type DealValues,
+  type Picked,
+  blankDeal,
+  checkDeal,
+  parseMoney,
+  parseProbability,
+  pick,
+} from '../lib/validate'
 import { changedFields, link } from './saving'
 
 export type DealDefaults = { stage?: Stage; organization?: Picked; contact?: Picked }
@@ -53,7 +61,9 @@ function toSend(values: DealValues, initial: DealValues, isNew: boolean) {
     organization: link('organization', values.organization),
     contact: link('contact', values.contact),
   }
-  const send = new Set(isNew ? (Object.keys(fields) as (keyof DealValues)[]) : changedFields(initial, values))
+  const send = new Set(
+    isNew ? (Object.keys(fields) as (keyof DealValues)[]) : changedFields(initial, values),
+  )
   // The form showed what a new stage does to these two, so save exactly what it showed.
   if (send.has('stage')) send.add('probability').add('close_date')
   return Object.assign({}, ...[...send].map((field) => fields[field]))
@@ -61,12 +71,15 @@ function toSend(values: DealValues, initial: DealValues, isNew: boolean) {
 
 /** The contacts to pick from: the organization's own first. */
 const contactChoices = (contacts: Contact[], organization: Picked) => {
-  const own = (contact: Contact) => organization.id !== null && contact.organization_id === organization.id
-  return [...contacts.filter(own), ...contacts.filter((contact) => !own(contact))].map((contact) => ({
-    id: contact.id,
-    name: contact.name,
-    detail: contact.organization_name,
-  }))
+  const own = (contact: Contact) =>
+    organization.id !== null && contact.organization_id === organization.id
+  return [...contacts.filter(own), ...contacts.filter((contact) => !own(contact))].map(
+    (contact) => ({
+      id: contact.id,
+      name: contact.name,
+      detail: contact.organization_name,
+    }),
+  )
 }
 
 export function DealForm({ deal, defaults = {}, onSaved, onClose }: Props) {
@@ -96,12 +109,17 @@ export function DealForm({ deal, defaults = {}, onSaved, onClose }: Props) {
         const reopening = deal && !isOpenStage(deal.stage) && open
         return (
           <>
+            {/* eslint-disable-next-line jsx-a11y/no-autofocus -- a dialog moves focus into itself when it opens */}
             <TextInput label="Name" {...field('name')} autoFocus />
             <Pair>
               <RecordPicker
                 label="Organization"
                 {...field('organization')}
-                choices={organizations.map(({ id, name, industry }) => ({ id, name, detail: industry }))}
+                choices={organizations.map(({ id, name, industry }) => ({
+                  id,
+                  name,
+                  detail: industry,
+                }))}
               />
               <RecordPicker
                 label="Main contact"
@@ -111,7 +129,9 @@ export function DealForm({ deal, defaults = {}, onSaved, onClose }: Props) {
                   const fill = theirs?.organization_id && !values.organization.text.trim()
                   change({
                     contact,
-                    ...(fill && { organization: pick(theirs.organization_id, theirs.organization_name) }),
+                    ...(fill && {
+                      organization: pick(theirs.organization_id, theirs.organization_name),
+                    }),
                   })
                 }}
                 choices={contactChoices(contacts, values.organization)}
@@ -124,7 +144,9 @@ export function DealForm({ deal, defaults = {}, onSaved, onClose }: Props) {
                 choices={STAGES}
                 show={(stage) => <StageLabel stage={stage} />}
                 onChange={(stage) =>
-                  change(fillForStage(stage, values, deal ? initial : null, currentDay().toString()))
+                  change(
+                    fillForStage(stage, values, deal ? initial : null, currentDay().toString()),
+                  )
                 }
               />
               <TextInput label="Value" {...field('value')} prefix="$" number />
@@ -135,7 +157,13 @@ export function DealForm({ deal, defaults = {}, onSaved, onClose }: Props) {
                 {...field('close_date')}
                 hint={reopening ? 'New date to reopen' : open ? 'Expected' : 'Actual'}
               />
-              <TextInput label="Probability" {...field('probability')} hint="%" number disabled={!open} />
+              <TextInput
+                label="Probability"
+                {...field('probability')}
+                hint="%"
+                number
+                disabled={!open}
+              />
             </Pair>
           </>
         )

@@ -13,7 +13,9 @@ def dashboard(connection: Reading):
     today = settings.today()
     all_deals = [dict(row) for row in connection.execute(select(deals)).mappings()]
     waiting = list_activities(
-        connection, activities.c.follow_up_date.is_not(None), activities.c.done.is_(False)
+        connection,
+        activities.c.follow_up_date.is_not(None),
+        activities.c.done.is_(False),
     )
     return {
         "open_pipeline": figures.open_pipeline(all_deals),

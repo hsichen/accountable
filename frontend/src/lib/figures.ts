@@ -14,7 +14,9 @@ export const openPipeline = (deals: Deal[]) => total(deals.filter(isOpen))
  * The dashboard does the same sum in backend/figures.py, so the two must match.
  */
 export function expectedRevenue(deals: Deal[]): number {
-  const percents = deals.filter(isOpen).reduce((sum, deal) => sum + deal.value * deal.probability, 0)
+  const percents = deals
+    .filter(isOpen)
+    .reduce((sum, deal) => sum + deal.value * deal.probability, 0)
   return Math.floor((percents + 50) / 100)
 }
 

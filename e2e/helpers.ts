@@ -18,9 +18,11 @@ export async function column(page: Page, heading: string) {
 export const dialog = (page: Page) => page.getByRole('dialog')
 
 /** A box to pick a record in, as opposed to the button that opens its list. */
-export const picker = (within: Page | Locator, name: string) => within.getByRole('combobox', { name })
+export const picker = (within: Page | Locator, name: string) =>
+  within.getByRole('combobox', { name })
 
-export const press = (within: Page | Locator, name: string) => within.getByRole('button', { name, exact: true }).click()
+export const press = (within: Page | Locator, name: string) =>
+  within.getByRole('button', { name, exact: true }).click()
 
 /** Types a day into a date box, as in "12/22/2026". */
 export async function fillDay(within: Page | Locator, label: string, day: string) {
@@ -36,7 +38,8 @@ export async function choose(within: Page | Locator, label: string, choice: stri
 }
 
 /** The timeline's entries as text, newest first. */
-export const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' }).getByRole('listitem')
+export const timeline = (page: Page) =>
+  page.getByRole('region', { name: 'Timeline' }).getByRole('listitem')
 
 /** Waits for a dialog to close, which is how a form says it saved. */
 export const saved = (page: Page) => expect(page.getByRole('dialog')).toHaveCount(0)

@@ -22,7 +22,14 @@ def deal(stage="New", furthest=None, close=SPRING, probability=None):
 
 @pytest.mark.parametrize(
     ("stage", "probability"),
-    [("New", 10), ("Qualified", 25), ("Proposal", 50), ("Negotiation", 75), ("Won", 100), ("Lost", 0)],
+    [
+        ("New", 10),
+        ("Qualified", 25),
+        ("Proposal", 50),
+        ("Negotiation", 75),
+        ("Won", 100),
+        ("Lost", 0),
+    ],
 )
 def test_a_new_deal_takes_its_stages_usual_probability(stage, probability):
     assert start_deal(stage, None, TODAY, TODAY)["probability"] == probability
@@ -68,7 +75,10 @@ def test_a_probability_set_by_hand_is_kept_until_the_stage_changes():
 
 
 def test_a_form_can_change_the_stage_and_the_probability_together():
-    assert change_deal(deal("New"), {"stage": "Qualified", "probability": 60}, TODAY)["probability"] == 60
+    assert (
+        change_deal(deal("New"), {"stage": "Qualified", "probability": 60}, TODAY)["probability"]
+        == 60
+    )
 
 
 def test_moving_to_won_and_then_to_lost():
@@ -120,7 +130,10 @@ def test_a_closed_deals_close_date_cannot_be_in_the_future(stage):
         start_deal(stage, None, TOMORROW, TODAY)
     with pytest.raises(Refused):
         change_deal(deal("New"), {"stage": stage, "close_date": TOMORROW}, TODAY)
-    assert change_deal(deal(stage, close=TODAY), {"close_date": YESTERDAY}, TODAY)["close_date"] == YESTERDAY
+    assert (
+        change_deal(deal(stage, close=TODAY), {"close_date": YESTERDAY}, TODAY)["close_date"]
+        == YESTERDAY
+    )
 
 
 def test_a_closed_deals_probability_cannot_change():

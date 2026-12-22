@@ -11,9 +11,17 @@ export const StageLabel = ({ stage }: { stage: Stage }) => (
 )
 
 /** A deal's close date, and how late it is when it's late. */
-export const CloseDate = ({ deal, brief = false }: { deal: Pick<Deal, 'stage' | 'close_date'>; brief?: boolean }) => {
+export const CloseDate = ({
+  deal,
+  brief = false,
+}: {
+  deal: Pick<Deal, 'stage' | 'close_date'>
+  brief?: boolean
+}) => {
   const today = currentDay()
-  const late = isLate(deal, today) && <span className={styles.late}>{lateLabel(deal.close_date, today)}</span>
+  const late = isLate(deal, today) && (
+    <span className={styles.late}>{lateLabel(deal.close_date, today)}</span>
+  )
   if (brief && late) return late
   return (
     <span className={styles.date}>
@@ -27,5 +35,7 @@ export const CloseDate = ({ deal, brief = false }: { deal: Pick<Deal, 'stage' | 
 export const DueLabel = ({ day, done = false }: { day: string; done?: boolean }) => {
   const today = currentDay()
   if (done) return <span className={styles.date}>{shortDate(day, today)}</span>
-  return <span className={isPast(day, today) ? styles.late : styles.date}>{dueLabel(day, today)}</span>
+  return (
+    <span className={isPast(day, today) ? styles.late : styles.date}>{dueLabel(day, today)}</span>
+  )
 }

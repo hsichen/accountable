@@ -19,6 +19,7 @@ function show(save: (values: Values) => Promise<unknown>) {
     >
       {(form) => (
         <>
+          {/* eslint-disable-next-line jsx-a11y/no-autofocus -- a dialog moves focus into itself when it opens */}
           <TextInput label="Name" {...form.field('name')} autoFocus />
           <TextInput label="Website" {...form.field('website')} />
         </>
@@ -63,9 +64,17 @@ test('Enter saves and closes', async () => {
 })
 
 test("the server's messages show beside their fields", async () => {
-  show(vi.fn().mockRejectedValue(new ApiError(422, { website: 'Enter a web address, such as example.com' })))
+  show(
+    vi
+      .fn()
+      .mockRejectedValue(
+        new ApiError(422, { website: 'Enter a web address, such as example.com' }),
+      ),
+  )
   await userEvent.type(name(), 'A{Enter}')
-  await waitFor(() => expect(problemWith(website())).toBe('Enter a web address, such as example.com'))
+  await waitFor(() =>
+    expect(problemWith(website())).toBe('Enter a web address, such as example.com'),
+  )
 })
 
 test('a failed save keeps what was typed', async () => {
@@ -77,7 +86,7 @@ test('a failed save keeps what was typed', async () => {
 })
 
 test('pressing Save twice sends one request', async () => {
-  let finish = (_: unknown) => {}
+  let finish: (saved: unknown) => void = () => {}
   const save = vi.fn(() => new Promise((resolve) => (finish = resolve)))
   const onClose = show(save)
   await userEvent.type(name(), 'A')

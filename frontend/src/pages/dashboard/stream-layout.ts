@@ -76,7 +76,13 @@ export function streamLayout(funnel: FunnelStep[], width: number) {
       })
     }
     if (step.open) {
-      branches.push({ step, kind: 'open', from: { x: edge, y }, to: { x: branchEnd, y: OPEN_TOP }, height: open })
+      branches.push({
+        step,
+        kind: 'open',
+        from: { x: edge, y },
+        to: { x: branchEnd, y: OPEN_TOP },
+        height: open,
+      })
       labels.push(branchLabel(step, 'open', { x: branchEnd, y: OPEN_TOP - 10 }))
     }
     if (step.lost) {

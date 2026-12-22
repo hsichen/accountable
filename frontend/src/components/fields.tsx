@@ -1,5 +1,18 @@
-import { type CalendarDate, type CalendarDateTime, parseDate, parseDateTime } from '@internationalized/date'
-import { type KeyboardEvent, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  type CalendarDate,
+  type CalendarDateTime,
+  parseDate,
+  parseDateTime,
+} from '@internationalized/date'
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {
   Button,
   Calendar,
@@ -42,7 +55,13 @@ export type FieldProps<Value> = {
   autoFocus?: boolean
 }
 
-export const FieldLabel = ({ children, hint }: { children: ReactNode; hint?: string | undefined }) => (
+export const FieldLabel = ({
+  children,
+  hint,
+}: {
+  children: ReactNode
+  hint?: string | undefined
+}) => (
   <Label className={styles.label!}>
     {children}
     {hint && <span className={styles.hint}> {hint}</span>}
@@ -78,7 +97,11 @@ export const TextInput = ({
     <FieldLabel hint={props.hint}>{props.label}</FieldLabel>
     <div className={`${styles.box} ${number ? 'num' : ''}`}>
       {prefix && <span className={styles.prefix}>{prefix}</span>}
-      <Input className={styles.input!} inputMode={number ? 'numeric' : undefined} autoComplete="off" />
+      <Input
+        className={styles.input!}
+        inputMode={number ? 'numeric' : undefined}
+        autoComplete="off"
+      />
     </div>
     <FieldProblem>{props.error}</FieldProblem>
   </TextField>
@@ -139,7 +162,13 @@ export function saveOnEnter(event: KeyboardEvent<HTMLElement>) {
 }
 
 /** Free text that suggests what's been used before. */
-export function SuggestInput({ label, value, onChange, error, suggestions }: FieldProps<string> & { suggestions: string[] }) {
+export function SuggestInput({
+  label,
+  value,
+  onChange,
+  error,
+  suggestions,
+}: FieldProps<string> & { suggestions: string[] }) {
   const typed = value.trim().toLowerCase()
   // What's already there in full isn't worth suggesting. It would be highlighted, and so take Enter.
   const matches = suggestions.filter((text) => text !== value && text.toLowerCase().includes(typed))
@@ -203,6 +232,7 @@ function DateBox({
       onChange={(picked) => onChange(picked?.toString().slice(0, withTime ? 16 : 10) ?? '')}
       granularity={withTime ? 'minute' : 'day'}
       placeholderValue={currentDay()}
+      // eslint-disable-next-line jsx-a11y/no-autofocus -- only set by the dialogs that hold these fields
       autoFocus={autoFocus && round === 0}
       isInvalid={Boolean(error)}
       className={styles.field!}
@@ -229,7 +259,12 @@ function DateBox({
           </DateInput>
         </div>
         {canClear && value && (
-          <button type="button" className={styles.small} aria-label={`Clear ${label.toLowerCase()}`} onClick={() => onChange('')}>
+          <button
+            type="button"
+            className={styles.small}
+            aria-label={`Clear ${label.toLowerCase()}`}
+            onClick={() => onChange('')}
+          >
             <CloseIcon size={14} />
           </button>
         )}
@@ -252,9 +287,13 @@ function DateBox({
             </header>
             <CalendarGrid>
               <CalendarGridHeader>
-                {(day) => <CalendarHeaderCell className={styles.weekday!}>{day}</CalendarHeaderCell>}
+                {(day) => (
+                  <CalendarHeaderCell className={styles.weekday!}>{day}</CalendarHeaderCell>
+                )}
               </CalendarGridHeader>
-              <CalendarGridBody>{(date) => <CalendarCell date={date} className={styles.day!} />}</CalendarGridBody>
+              <CalendarGridBody>
+                {(date) => <CalendarCell date={date} className={styles.day!} />}
+              </CalendarGridBody>
             </CalendarGrid>
           </Calendar>
         </Dialog>
@@ -300,12 +339,17 @@ function progress({ segments, value }: DateFieldState) {
   const missing = parts.filter(({ isPlaceholder }) => isPlaceholder).length
   if (missing === parts.length) return 'empty'
   // February 30 has all its parts, but it stands for no day until the box is left and corrects it.
-  const same = (type: 'year' | 'month' | 'day') => parts.find((part) => part.type === type)?.value === value?.[type]
+  const same = (type: 'year' | 'month' | 'day') =>
+    parts.find((part) => part.type === type)?.value === value?.[type]
   return !missing && same('year') && same('month') && same('day') ? 'whole' : 'unfinished'
 }
 
 /** A day, as "2026-12-18", or nothing, or UNFINISHED. */
-export const DayInput = (props: FieldProps<string> & { canClear?: boolean }) => <DateBox {...props} parse={parseDate} />
+export const DayInput = (props: FieldProps<string> & { canClear?: boolean }) => (
+  <DateBox {...props} parse={parseDate} />
+)
 
 /** A day and time, as "2026-12-18T10:45", or nothing, or UNFINISHED. */
-export const MomentInput = (props: FieldProps<string>) => <DateBox {...props} parse={parseDateTime} withTime />
+export const MomentInput = (props: FieldProps<string>) => (
+  <DateBox {...props} parse={parseDateTime} withTime />
+)

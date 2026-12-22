@@ -17,7 +17,9 @@ test('add a lead at a new organization', async ({ page }) => {
   await expect(row(page, 'Northside Clinic')).toBeVisible()
 })
 
-test('a new contact shows at once, even when the search and filter would hide it', async ({ page }) => {
+test('a new contact shows at once, even when the search and filter would hide it', async ({
+  page,
+}) => {
   await page.getByRole('button', { name: /^Customers/ }).click()
   await page.getByRole('searchbox').fill('dana')
   await press(page, 'Add contact')
@@ -44,7 +46,9 @@ test('edit, open and delete one', async ({ page }) => {
 
   await press(page, 'Delete')
   const asking = page.getByRole('alertdialog')
-  await expect(asking).toContainText(/Their 2 activities will be deleted\. Their \d+ deals will be kept, with no main contact\./)
+  await expect(asking).toContainText(
+    /Their 2 activities will be deleted\. Their \d+ deals will be kept, with no main contact\./,
+  )
   await press(asking, 'Delete contact')
   await expect(page).toHaveURL('/contacts')
   await expect(row(page, 'Hugo Lindgren')).toBeVisible()
@@ -64,8 +68,14 @@ test('filter by status', async ({ page }) => {
 test('coming back finds the table as it was, by the menu and by Back', async ({ page }) => {
   const asItWas = async () => {
     await expect(page.getByRole('searchbox')).toHaveValue('manager')
-    await expect(page.getByRole('button', { name: /^Customers/ })).toHaveAttribute('aria-pressed', 'true')
-    await expect(page.getByRole('columnheader', { name: 'Organization' })).toHaveAttribute('aria-sort', 'descending')
+    await expect(page.getByRole('button', { name: /^Customers/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expect(page.getByRole('columnheader', { name: 'Organization' })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    )
     expect(await column(page, 'Name')).toEqual(names)
   }
   await page.getByRole('button', { name: /^Customers/ }).click()

@@ -31,7 +31,12 @@ function cardsIn(stage: Stage, boxes: Boxes, dragged: UniqueIdentifier): [number
   return [...boxes]
     .filter((entry): entry is [number, Box] => {
       const [id, box] = entry
-      return typeof id === 'number' && id !== dragged && box.left >= column.left - 1 && box.right <= column.right + 1
+      return (
+        typeof id === 'number' &&
+        id !== dragged &&
+        box.left >= column.left - 1 &&
+        box.right <= column.right + 1
+      )
     })
     .sort(([, a], [, b]) => a.top - b.top)
 }
@@ -56,7 +61,12 @@ const placeOfCard = ({ top, left, width }: Rect, boxes: Boxes, dragged: UniqueId
   placeAt(left + width / 2, top + 4, boxes, dragged)
 
 /** Finds the place under the pointer or, when moving by keyboard, at the top of the card. */
-export const findPlace: CollisionDetection = ({ active, collisionRect, droppableRects, pointerCoordinates }) => {
+export const findPlace: CollisionDetection = ({
+  active,
+  collisionRect,
+  droppableRects,
+  pointerCoordinates,
+}) => {
   const found = pointerCoordinates
     ? placeAt(pointerCoordinates.x, pointerCoordinates.y, droppableRects, active.id)
     : placeOfCard(collisionRect, droppableRects, active.id)
@@ -89,7 +99,11 @@ const nextPlace: KeyboardCoordinateGetter = (event, { active: dragged, context }
   }
   const column = STAGES[STAGES.indexOf(stage) + step]
   if (!column) return
-  const beside = placeOfCard({ top: topOf(stage, here.place), left: boxes.get(column)!.left, width: 2 }, boxes, dragged)
+  const beside = placeOfCard(
+    { top: topOf(stage, here.place), left: boxes.get(column)!.left, width: 2 },
+    boxes,
+    dragged,
+  )
   return go(column, beside?.place ?? column)
 }
 
@@ -97,7 +111,8 @@ const nextPlace: KeyboardCoordinateGetter = (event, { active: dragged, context }
  * Where a card would land now. dnd-kit's own "over" is a moment behind, so a quick arrow key
  * and Space would drop the card one place short.
  */
-export const landingPlace = ({ collisions }: Pick<DragOverEvent, 'collisions'>) => (collisions?.[0]?.id ?? null) as Place | null
+export const landingPlace = ({ collisions }: Pick<DragOverEvent, 'collisions'>) =>
+  (collisions?.[0]?.id ?? null) as Place | null
 
 export const useBoardSensors = () =>
   useSensors(

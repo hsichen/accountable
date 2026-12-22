@@ -14,8 +14,11 @@ let now: Picked
 
 function Picker({ initial = noPick, choices: given = choices }) {
   const [value, setValue] = useState<Picked>(initial)
-  now = value
-  return <RecordPicker label="Organization" value={value} onChange={setValue} choices={given} />
+  const change = (picked: Picked) => {
+    now = picked
+    setValue(picked)
+  }
+  return <RecordPicker label="Organization" value={value} onChange={change} choices={given} />
 }
 
 const box = () => screen.getByRole('combobox', { name: 'Organization' }) as HTMLInputElement

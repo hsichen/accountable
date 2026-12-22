@@ -1,5 +1,6 @@
 import pytest
 import sqlalchemy
+import sqlalchemy.exc
 from sqlalchemy import insert
 
 from backend.db import activities, contacts, deals, organizations, stage_changes
@@ -9,7 +10,12 @@ from backend.settings import now
 NEW = {
     "organizations": {"name": "Vantry Logistics"},
     "contacts": {"name": "Joel Friedman"},
-    "deals": {"name": "Lighting controls", "stage": "New", "value": 64000, "close_date": "2027-01-08"},
+    "deals": {
+        "name": "Lighting controls",
+        "stage": "New",
+        "value": 64000,
+        "close_date": "2027-01-08",
+    },
 }
 KINDS = list(NEW)
 
@@ -58,7 +64,9 @@ def test_a_new_record_never_takes_a_deleted_records_id(api, kind):
 
 
 def test_what_an_organization_returns(api):
-    assert api.organization(website="vantry.example.com", industry="Logistics", notes="Call first") == {
+    assert api.organization(
+        website="vantry.example.com", industry="Logistics", notes="Call first"
+    ) == {
         "id": 1,
         "name": "Vantry Logistics",
         "website": "https://vantry.example.com",
@@ -163,7 +171,12 @@ def test_missing_required_fields_are_refused_together(api):
 @pytest.mark.parametrize("blank", ["", "  "])
 def test_a_blank_description_is_refused(api, blank):
     contact = api.contact()["id"]
-    body = {"type": "Note", "contact_id": contact, "happened_at": "2026-12-18T09:00", "description": blank}
+    body = {
+        "type": "Note",
+        "contact_id": contact,
+        "happened_at": "2026-12-18T09:00",
+        "description": blank,
+    }
     assert api.refused("POST", "activities", body) == {"description": "Enter a description"}
 
 
@@ -204,7 +217,10 @@ def test_an_activity_is_about_exactly_one_thing(api):
     body = {"type": "Note", "description": "Hello", "happened_at": "2026-12-18T09:00"}
     message = {"about": "Choose one contact or one deal"}
     assert api.refused("POST", "activities", body) == message
-    assert api.refused("POST", "activities", {**body, "contact_id": contact, "deal_id": deal}) == message
+    assert (
+        api.refused("POST", "activities", {**body, "contact_id": contact, "deal_id": deal})
+        == message
+    )
     assert api.refused("POST", "activities", {**body, "contact_id": 99}) == {
         "contact_id": "This contact no longer exists"
     }
@@ -219,7 +235,10 @@ def test_an_activity_cannot_have_happened_in_the_future(api):
     message = {"happened_at": "This can't be in the future"}
     assert api.refused("POST", "activities", {**body, "happened_at": "2026-12-18T10:05"}) == message
     logged = api.post("activities", {**body, "happened_at": "2026-12-18T10:00"})
-    assert api.refused("PATCH", f"activities/{logged['id']}", {"happened_at": "2026-12-19T09:00"}) == message
+    assert (
+        api.refused("PATCH", f"activities/{logged['id']}", {"happened_at": "2026-12-19T09:00"})
+        == message
+    )
 
 
 def test_long_text_is_refused(api):
@@ -231,7 +250,11 @@ def test_long_text_is_refused(api):
 
 def test_spaces_are_trimmed_and_blank_optional_fields_are_empty(api):
     contact = api.contact("  Joel Friedman ", email=" joel@example.com ", phone="  ")
-    assert (contact["name"], contact["email"], contact["phone"]) == ("Joel Friedman", "joel@example.com", None)
+    assert (contact["name"], contact["email"], contact["phone"]) == (
+        "Joel Friedman",
+        "joel@example.com",
+        None,
+    )
 
 
 def test_names_are_kept_exactly_as_typed(api):
@@ -254,22 +277,35 @@ def test_websites_that_are_accepted(api, typed, saved):
 
 @pytest.mark.parametrize(
     "typed",
-    ["javascript:alert(1)", "javascript://example.com/%0Aalert(1)", "ftp://example.com", "vantry", "two words.com",
-     "https://", "https://user@example.com", "data:text/html,hi", "example.com:port"],
+    [
+        "javascript:alert(1)",
+        "javascript://example.com/%0Aalert(1)",
+        "ftp://example.com",
+        "vantry",
+        "two words.com",
+        "https://",
+        "https://user@example.com",
+        "data:text/html,hi",
+        "example.com:port",
+    ],
 )
 def test_websites_that_are_refused(api, typed):
     message = {"website": "Enter a web address, such as example.com"}
     assert api.refused("POST", "organizations", {"name": "A", "website": typed}) == message
 
 
-@pytest.mark.parametrize("typed", ["joel", "joel@", "@example.com", "joel@example", "a b@example.com"])
+@pytest.mark.parametrize(
+    "typed", ["joel", "joel@", "@example.com", "joel@example", "a b@example.com"]
+)
 def test_emails_that_are_refused(api, typed):
     message = {"email": "Enter an email address, such as name@example.com"}
     assert api.refused("POST", "contacts", {"name": "A", "email": typed}) == message
 
 
 def test_a_body_that_is_not_json_is_refused_in_plain_words(api):
-    response = api.client.post("/api/deals", content="{", headers={"content-type": "application/json"})
+    response = api.client.post(
+        "/api/deals", content="{", headers={"content-type": "application/json"}
+    )
     assert response.status_code == 422
     assert list(response.json()) == ["errors"]
 
@@ -280,7 +316,11 @@ def test_a_body_that_is_not_json_is_refused_in_plain_words(api):
 def test_a_change_touches_only_the_fields_sent(api):
     contact = api.contact(email="joel@example.com", phone="555 0100")
     changed = api.patch(f"contacts/{contact['id']}", {"phone": None, "status": "Customer"})
-    assert (changed["email"], changed["phone"], changed["status"]) == ("joel@example.com", None, "Customer")
+    assert (changed["email"], changed["phone"], changed["status"]) == (
+        "joel@example.com",
+        None,
+        "Customer",
+    )
 
 
 def test_changing_a_deals_stage_applies_the_rules(api):
@@ -300,9 +340,15 @@ def test_changing_a_deals_stage_applies_the_rules(api):
 
 def test_a_deal_can_bring_a_new_organization_and_contact(api):
     deal = api.deal(new_organization_name=" Northside Clinic ", new_contact_name="Ada Reyes")
-    assert (deal["organization_name"], deal["contact_name"]) == ("Northside Clinic", "Ada Reyes")
+    assert (deal["organization_name"], deal["contact_name"]) == (
+        "Northside Clinic",
+        "Ada Reyes",
+    )
     contact = api.get("contacts")[0]
-    assert (contact["organization_id"], contact["status"]) == (deal["organization_id"], "Lead")
+    assert (contact["organization_id"], contact["status"]) == (
+        deal["organization_id"],
+        "Lead",
+    )
 
 
 def test_a_new_contact_joins_the_deals_existing_organization(api):
@@ -320,7 +366,10 @@ def test_a_contact_can_bring_a_new_organization(api):
     assert changed["organization_name"] == "Southside Clinic"
 
 
-@pytest.mark.parametrize("problem", [{"value": -1}, {"close_date": "2027-01-08", "stage": "Won"}, {"contact_id": 99}])
+@pytest.mark.parametrize(
+    "problem",
+    [{"value": -1}, {"close_date": "2027-01-08", "stage": "Won"}, {"contact_id": 99}],
+)
 def test_a_refused_deal_leaves_nothing_behind(api, problem):
     new = {"new_organization_name": "Northside Clinic"}
     if "contact_id" not in problem:
@@ -367,7 +416,10 @@ def test_deleting_a_deal_deletes_its_activities_and_stage_changes(api):
         api.activity(deal_id=one)
         api.patch(f"deals/{one}", {"stage": "Qualified"})
     api.activity(contact_id=contact)
-    assert {one["id"]: one["activity_count"] for one in api.get("deals")} == {deal: 1, other: 1}
+    assert {one["id"]: one["activity_count"] for one in api.get("deals")} == {
+        deal: 1,
+        other: 1,
+    }
 
     api.delete(f"deals/{deal}")
     assert [row["deal_id"] for row in rows(stage_changes)] == [other]
@@ -394,9 +446,22 @@ def test_deleting_a_deal_deletes_its_activities_and_stage_changes(api):
 def test_the_database_refuses_what_should_never_be_saved(api, table, changes):
     good = {
         contacts: {"name": "A", "status": "Lead"},
-        deals: {"name": "A", "stage": "New", "furthest_stage": "New", "value": 1, "probability": 1,
-                "close_date": now().date(), "position": 0},
-        activities: {"type": "Note", "description": "A", "happened_at": now(), "contact_id": 1, "done": False},
+        deals: {
+            "name": "A",
+            "stage": "New",
+            "furthest_stage": "New",
+            "value": 1,
+            "probability": 1,
+            "close_date": now().date(),
+            "position": 0,
+        },
+        activities: {
+            "type": "Note",
+            "description": "A",
+            "happened_at": now(),
+            "contact_id": 1,
+            "done": False,
+        },
     }[table]
     with app.state.engine.connect() as connection:
         connection.execute(insert(table).values(created_at=now(), **good))

@@ -2,7 +2,15 @@ from fastapi import APIRouter
 from sqlalchemy import Connection, delete, update
 
 from backend.db import Reading, Writing, contacts, deals, organizations
-from backend.records import RecordId, add, find, list_contacts, list_deals, list_organizations, only
+from backend.records import (
+    RecordId,
+    add,
+    find,
+    list_contacts,
+    list_deals,
+    list_organizations,
+    only,
+)
 from backend.schemas import NewOrganization, OrganizationChanges
 
 router = APIRouter(prefix="/api/organizations")

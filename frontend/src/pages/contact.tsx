@@ -22,7 +22,10 @@ export function ContactPage() {
         <>
           <RecordHead
             name={contact.name}
-            about={[contact.job_title, contact.organization_name].filter(Boolean).join(', ') || contact.status}
+            about={
+              [contact.job_title, contact.organization_name].filter(Boolean).join(', ') ||
+              contact.status
+            }
             kind="contacts"
             id={contact.id}
             words={deleteWords('contact', contact)}
@@ -37,7 +40,10 @@ export function ContactPage() {
                     [
                       'Organization',
                       contact.organization_id && (
-                        <Link to={`/organizations/${contact.organization_id}`} className={linkStyles.quiet}>
+                        <Link
+                          to={`/organizations/${contact.organization_id}`}
+                          className={linkStyles.quiet}
+                        >
                           {contact.organization_name}
                         </Link>
                       ),
@@ -66,7 +72,11 @@ export function ContactPage() {
                 <DealList deals={contact.deals} empty="No deals here yet." />
               </Panel>
             </Side>
-            <Timeline key={contact.id} entries={contact.timeline} about={{ contact_id: contact.id }} />
+            <Timeline
+              key={contact.id}
+              entries={contact.timeline}
+              about={{ contact_id: contact.id }}
+            />
           </Columns>
           {editing && <ContactForm contact={contact} onClose={() => setEditing(false)} />}
         </>

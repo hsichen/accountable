@@ -20,7 +20,12 @@ export type FormOptions<Values> = {
 
 export type Form<Values extends object> = ReturnType<typeof useForm<Values>>
 
-export function useForm<Values extends object>({ initial, check, save, onSaved }: FormOptions<Values>) {
+export function useForm<Values extends object>({
+  initial,
+  check,
+  save,
+  onSaved,
+}: FormOptions<Values>) {
   const [started, setStarted] = useState(initial)
   const [values, setValues] = useState(initial)
   const [errors, setErrors] = useState<Errors<Values>>({})
@@ -108,7 +113,8 @@ export function useForm<Values extends object>({ initial, check, save, onSaved }
       onSubmit: submit,
       onKeyDown(event: KeyboardEvent) {
         // Date boxes are made of small parts that don't submit a form by themselves.
-        if (event.key === 'Enter' && (event.target as HTMLElement).role === 'spinbutton') submit(event)
+        if (event.key === 'Enter' && (event.target as HTMLElement).role === 'spinbutton')
+          submit(event)
       },
     },
   }

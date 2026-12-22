@@ -50,10 +50,22 @@ export function RecordHead({ name, about, kind, id, words, onEdit, children }: H
   )
 }
 
-export const Columns = ({ children }: { children: ReactNode }) => <div className={styles.columns}>{children}</div>
-export const Side = ({ children }: { children: ReactNode }) => <div className={styles.side}>{children}</div>
+export const Columns = ({ children }: { children: ReactNode }) => (
+  <div className={styles.columns}>{children}</div>
+)
+export const Side = ({ children }: { children: ReactNode }) => (
+  <div className={styles.side}>{children}</div>
+)
 
-export const Panel = ({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) => (
+export const Panel = ({
+  title,
+  action,
+  children,
+}: {
+  title: string
+  action?: ReactNode
+  children: ReactNode
+}) => (
   <section className={styles.panel} aria-label={title}>
     <div className={styles.panelHead}>
       <h2>{title}</h2>
@@ -75,7 +87,15 @@ export const Details = ({ rows }: { rows: [label: string, value: ReactNode][] })
   </dl>
 )
 
-export const DealList = ({ deals, empty, showOrganization = false }: { deals: Deal[]; empty: string; showOrganization?: boolean }) =>
+export const DealList = ({
+  deals,
+  empty,
+  showOrganization = false,
+}: {
+  deals: Deal[]
+  empty: string
+  showOrganization?: boolean
+}) =>
   deals.length ? (
     <ul className={styles.list}>
       {inUsefulOrder(deals).map((deal) => (
@@ -86,7 +106,9 @@ export const DealList = ({ deals, empty, showOrganization = false }: { deals: De
           <span className="num">{money(deal.value)}</span>
           <span className={styles.dealStage}>
             <StageLabel stage={deal.stage} />
-            {showOrganization && deal.organization_name && <span className="soft">{deal.organization_name}</span>}
+            {showOrganization && deal.organization_name && (
+              <span className="soft">{deal.organization_name}</span>
+            )}
           </span>
           <span className="soft">
             <CloseDate deal={deal} brief />

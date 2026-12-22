@@ -17,10 +17,19 @@ export function useUnsaved(unsaved: boolean) {
   }, [report, id, unsaved])
 }
 
-export const AskBeforeLosing = ({ leave, onLeave, onStay }: { leave: string; onLeave: () => void; onStay: () => void }) => (
+export const AskBeforeLosing = ({
+  leave,
+  onLeave,
+  onStay,
+}: {
+  leave: string
+  onLeave: () => void
+  onStay: () => void
+}) => (
   <Dialog title="Leave without saving?" asks onClose={onStay}>
     <p style={{ marginTop: 10 }}>What you've typed will be lost.</p>
     <DialogButtons>
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus -- a dialog moves focus into itself when it opens */}
       <Button autoFocus onClick={onStay}>
         Keep editing
       </Button>
@@ -64,7 +73,11 @@ export function UnsavedGuard({ children }: { children: ReactNode }) {
     <UnsavedContext value={report}>
       {children}
       {blocker.state === 'blocked' && (
-        <AskBeforeLosing leave="Leave" onLeave={() => blocker.proceed()} onStay={() => blocker.reset()} />
+        <AskBeforeLosing
+          leave="Leave"
+          onLeave={() => blocker.proceed()}
+          onStay={() => blocker.reset()}
+        />
       )}
     </UnsavedContext>
   )

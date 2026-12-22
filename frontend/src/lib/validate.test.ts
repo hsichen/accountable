@@ -47,11 +47,15 @@ describe('money', () => {
 describe('an organization', () => {
   test('needs only a name', () => {
     expect(checkOrganization({ ...blankOrganization, name: 'A' })).toEqual({})
-    expect(checkOrganization({ ...blankOrganization, name: '  ' })).toEqual({ name: 'Enter a name' })
+    expect(checkOrganization({ ...blankOrganization, name: '  ' })).toEqual({
+      name: 'Enter a name',
+    })
   })
 
   test('has limits', () => {
-    expect(checkOrganization({ ...blankOrganization, name: 'x'.repeat(201), notes: 'x'.repeat(5001) })).toEqual({
+    expect(
+      checkOrganization({ ...blankOrganization, name: 'x'.repeat(201), notes: 'x'.repeat(5001) }),
+    ).toEqual({
       name: 'Use 200 characters or fewer',
       notes: 'Use 5,000 characters or fewer',
     })
@@ -65,14 +69,18 @@ describe('an organization', () => {
     },
   )
 
-  test.each(['javascript:alert(1)', 'javascript://example.com/%0Aalert(1)', 'ftp://example.com', 'vantry', 'two words.com', 'example.com:port'])(
-    'refuses the website %j',
-    (website) => {
-      expect(checkOrganization({ ...blankOrganization, name: 'A', website })).toEqual({
-        website: 'Enter a web address, such as example.com',
-      })
-    },
-  )
+  test.each([
+    'javascript:alert(1)',
+    'javascript://example.com/%0Aalert(1)',
+    'ftp://example.com',
+    'vantry',
+    'two words.com',
+    'example.com:port',
+  ])('refuses the website %j', (website) => {
+    expect(checkOrganization({ ...blankOrganization, name: 'A', website })).toEqual({
+      website: 'Enter a web address, such as example.com',
+    })
+  })
 })
 
 describe('a contact', () => {
@@ -93,7 +101,9 @@ describe('a contact', () => {
     expect(checkContact({ ...blankContact, name: 'A', organization: typed })).toEqual({
       organization: `Choose one from the list. If it's new, choose "Add 'Northside Clinic'"`,
     })
-    expect(checkContact({ ...blankContact, name: 'A', organization: { ...typed, isNew: true } })).toEqual({})
+    expect(
+      checkContact({ ...blankContact, name: 'A', organization: { ...typed, isNew: true } }),
+    ).toEqual({})
   })
 })
 
@@ -110,9 +120,12 @@ describe('a deal', () => {
   })
 
   test('has a probability from 0 to 100', () => {
-    for (const probability of ['0', '100', '40', '40%']) expect(checkDeal({ ...good, probability })).toEqual({})
+    for (const probability of ['0', '100', '40', '40%'])
+      expect(checkDeal({ ...good, probability })).toEqual({})
     for (const probability of ['', '101', '-1', '12.5', 'x']) {
-      expect(checkDeal({ ...good, probability })).toEqual({ probability: 'Enter a probability from 0 to 100' })
+      expect(checkDeal({ ...good, probability })).toEqual({
+        probability: 'Enter a probability from 0 to 100',
+      })
     }
   })
 
@@ -125,8 +138,12 @@ describe('a deal', () => {
   })
 
   test('is reopened with a date of today or later', () => {
-    expect(checkDeal({ ...good, close_date: '' }, 'Won')).toEqual({ close_date: 'Choose a new expected close date' })
-    expect(checkDeal({ ...good, close_date: '2026-12-17' }, 'Won')).toEqual({ close_date: 'Choose today or a later date' })
+    expect(checkDeal({ ...good, close_date: '' }, 'Won')).toEqual({
+      close_date: 'Choose a new expected close date',
+    })
+    expect(checkDeal({ ...good, close_date: '2026-12-17' }, 'Won')).toEqual({
+      close_date: 'Choose today or a later date',
+    })
     expect(checkDeal({ ...good, close_date: '2026-12-18' }, 'Won')).toEqual({})
     expect(checkDeal({ ...good, close_date: '2026-12-17' }, 'New')).toEqual({})
   })
@@ -144,20 +161,30 @@ test('a date that is only partly filled in is explained wherever there is one', 
   expect(closeDate(UNFINISHED, 'Won')).toBe(problem)
   expect(closeDate(UNFINISHED, 'New', 'Won')).toBe(problem)
   const activity = { ...blankActivity(), description: 'Hello' }
-  expect(checkActivity({ ...activity, follow_up_date: UNFINISHED })).toEqual({ follow_up_date: problem })
-  expect(checkActivity({ ...activity, happened_at: UNFINISHED })).toEqual({ happened_at: 'Enter the whole date and time' })
+  expect(checkActivity({ ...activity, follow_up_date: UNFINISHED })).toEqual({
+    follow_up_date: problem,
+  })
+  expect(checkActivity({ ...activity, happened_at: UNFINISHED })).toEqual({
+    happened_at: 'Enter the whole date and time',
+  })
 })
 
 describe('an activity', () => {
   test('needs a description', () => {
-    expect(checkActivity({ ...blankActivity(), description: ' ' })).toEqual({ description: 'Enter a description' })
+    expect(checkActivity({ ...blankActivity(), description: ' ' })).toEqual({
+      description: 'Enter a description',
+    })
     expect(checkActivity({ ...blankActivity(), description: 'Hello' })).toEqual({})
   })
 
   test("can't have happened in the future", () => {
     const logged = { ...blankActivity(), description: 'Hello' }
     expect(checkActivity({ ...logged, happened_at: '2026-12-18T10:00' })).toEqual({})
-    expect(checkActivity({ ...logged, happened_at: '2026-12-18T10:01' })).toEqual({ happened_at: "This can't be in the future" })
-    expect(checkActivity({ ...logged, happened_at: '' })).toEqual({ happened_at: 'Choose when it happened' })
+    expect(checkActivity({ ...logged, happened_at: '2026-12-18T10:01' })).toEqual({
+      happened_at: "This can't be in the future",
+    })
+    expect(checkActivity({ ...logged, happened_at: '' })).toEqual({
+      happened_at: 'Choose when it happened',
+    })
   })
 })

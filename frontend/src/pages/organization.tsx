@@ -19,7 +19,10 @@ export function OrganizationPage() {
   const close = () => setForm(null)
 
   return (
-    <Loaded query={query} record={{ kind: 'organization', table: 'Organizations', path: '/organizations' }}>
+    <Loaded
+      query={query}
+      record={{ kind: 'organization', table: 'Organizations', path: '/organizations' }}
+    >
       {(organization) => (
         <>
           <RecordHead
@@ -41,19 +44,29 @@ export function OrganizationPage() {
                 <Details
                   rows={[
                     ['Industry', organization.industry],
-                    ['Website', organization.website && <WebsiteLink address={organization.website} />],
+                    [
+                      'Website',
+                      organization.website && <WebsiteLink address={organization.website} />,
+                    ],
                     ['Notes', organization.notes],
                   ]}
                 />
               </Panel>
-              <Panel title="Contacts" action={<Button onClick={() => setForm('contact')}>Add contact</Button>}>
+              <Panel
+                title="Contacts"
+                action={<Button onClick={() => setForm('contact')}>Add contact</Button>}
+              >
                 <ContactList contacts={organization.contacts} />
               </Panel>
             </Side>
             <Panel
               title="Deals"
               action={
-                <Button onClick={() => addDeal({ organization: pick(organization.id, organization.name) })}>
+                <Button
+                  onClick={() =>
+                    addDeal({ organization: pick(organization.id, organization.name) })
+                  }
+                >
                   Add deal here
                 </Button>
               }

@@ -52,9 +52,17 @@ def test_moving_to_another_column(api, column):
 
 def test_a_move_applies_the_rules_and_adds_one_entry(api, column):
     moved = move(api, column[0], "Won")
-    assert (moved["stage"], moved["probability"], moved["close_date"]) == ("Won", 100, "2026-12-18")
+    assert (moved["stage"], moved["probability"], moved["close_date"]) == (
+        "Won",
+        100,
+        "2026-12-18",
+    )
     [entry] = stage_changes(api, column[0])
-    assert (entry["from_stage"], entry["to_stage"], entry["at"]) == ("New", "Won", "2026-12-18T10:00")
+    assert (entry["from_stage"], entry["to_stage"], entry["at"]) == (
+        "New",
+        "Won",
+        "2026-12-18T10:00",
+    )
 
 
 def test_a_probability_set_by_hand_survives_a_move_within_the_column(api, column):
@@ -66,7 +74,9 @@ def test_reopening_by_a_move_needs_a_date(api, column):
     deal = column[0]
     move(api, deal, "Lost")
     body = {"stage": "Qualified", "before_id": None}
-    assert api.refused("POST", f"deals/{deal}/move", body) == {"close_date": "Choose a new expected close date"}
+    assert api.refused("POST", f"deals/{deal}/move", body) == {
+        "close_date": "Choose a new expected close date"
+    }
     assert api.get(f"deals/{deal}")["stage"] == "Lost"
     reopened = move(api, deal, "Qualified", close_date="2026-12-18")
     assert (reopened["probability"], reopened["close_date"]) == (25, "2026-12-18")
@@ -104,7 +114,9 @@ def test_moving_a_missing_deal(api):
 
 
 def test_an_unknown_stage(api, column):
-    assert api.refused("POST", f"deals/{column[0]}/move", {"stage": "Maybe"}) == {"stage": "Choose a stage"}
+    assert api.refused("POST", f"deals/{column[0]}/move", {"stage": "Maybe"}) == {
+        "stage": "Choose a stage"
+    }
 
 
 def test_a_move_numbers_the_column_from_0(api, column):

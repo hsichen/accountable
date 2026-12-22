@@ -2,6 +2,8 @@
 
 The MVP is built. All seven phases of its plan, `docs/changes/mvp/plan.md`, are done, and it does everything in `docs/spec.md`. It has been reviewed against `docs/REVIEW.md`, and "Review" below lists what was found.
 
+The repo has `npm run check`, which runs every check: formatting, lint, types, a secret scan and the tests with coverage. See "Check" below.
+
 The docs are now set up for later changes. `docs/spec.md` describes the whole product, and each change keeps its intent and plan in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`.
 
 ## Set up, once
@@ -47,6 +49,26 @@ npm test
 This runs the type check, the frontend and backend unit tests, and then the end-to-end tests. The end-to-end tests need Google Chrome. They use their own ports (5281 and 8281) and a temporary database, so they never touch your data, and they can run while Accountable is running.
 
 To run one part: `npm run typecheck`, `npm run test:unit`, or `npm run test:e2e -- pipeline` for a single area.
+
+## Check
+
+```
+npm run check
+```
+
+This runs every check, and fails if any of them fails:
+
+- **Formatting:** Prettier for the frontend and the end-to-end tests, ruff format for the backend. `npm run format` fixes it.
+- **Lint:** ESLint with the recommended TypeScript, React Hooks and accessibility rules, and ruff. Both allow a cyclomatic complexity of at most 15 a function.
+- **Types:** tsc for the frontend and the end-to-end tests, ty for the backend.
+- **Secrets:** gitleaks, across every commit on every branch and the files in the folder. It allows the git-ignored `.env` and nothing else. Install it once with `brew install gitleaks` (Mac) or `winget install -e --id Gitleaks.Gitleaks` (Windows).
+- **Tests:** `npm test`. The unit tests must cover at least 80% of the frontend's code, and 80% of the backend's.
+
+`npm run check:quick` runs the same checks without the end-to-end tests. To run one part: `npm run format:check`, `npm run lint`, `npm run typecheck` or `npm run secrets`.
+
+ESLint needs TypeScript 6, because typescript-eslint doesn't support TypeScript 7 yet. So TypeScript 6 is at the root for ESLint, and the frontend keeps TypeScript 7, which runs every type check.
+
+The frontend's unit tests render the whole app with the API stubbed, using `renderApp` in `frontend/src/test-app.tsx`.
 
 ## Good to know when changing the code
 

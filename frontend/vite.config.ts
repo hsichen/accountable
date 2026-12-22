@@ -20,5 +20,14 @@ export default defineConfig({
     env: { TZ: 'America/Los_Angeles' },
     setupFiles: ['src/test-setup.ts'],
     restoreMocks: true,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      // main.tsx only mounts the app, which the end-to-end tests cover.
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test-*.{ts,tsx}', 'src/main.tsx'],
+      reporter: ['text-summary', 'text'],
+      skipFull: true,
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
   },
 })

@@ -1,6 +1,13 @@
 def test_an_empty_dashboard(api):
     dashboard = api.get("dashboard")
-    assert list(dashboard) == ["open_pipeline", "expected_revenue", "months", "funnel", "follow_ups", "recent"]
+    assert list(dashboard) == [
+        "open_pipeline",
+        "expected_revenue",
+        "months",
+        "funnel",
+        "follow_ups",
+        "recent",
+    ]
     assert dashboard["open_pipeline"] == dashboard["expected_revenue"] == 0
     assert (len(dashboard["months"]), len(dashboard["funnel"])) == (12, 5)
     assert dashboard["follow_ups"] == dashboard["recent"] == []
@@ -14,13 +21,21 @@ def test_the_dashboard_follows_the_records(api):
     assert (dashboard["open_pipeline"], dashboard["expected_revenue"]) == (5, 3)
     [follow_up] = dashboard["follow_ups"]
     assert (follow_up["text"], follow_up["due"], follow_up["about"]["name"]) == (
-        "Send the quote", "2026-12-14", "Joel Friedman",
+        "Send the quote",
+        "2026-12-14",
+        "Joel Friedman",
     )
 
     api.patch(f"deals/{deal}", {"stage": "Won"})
     dashboard = api.get("dashboard")
     assert (dashboard["open_pipeline"], dashboard["months"][-1]["revenue"]) == (0, 5)
-    assert dashboard["funnel"][-1] == {"stage": "Won", "value": 5, "deals": 1, "open": 0, "lost": 0}
+    assert dashboard["funnel"][-1] == {
+        "stage": "Won",
+        "value": 5,
+        "deals": 1,
+        "open": 0,
+        "lost": 0,
+    }
     assert dashboard["recent"][0]["to_stage"] == "Won"
 
 

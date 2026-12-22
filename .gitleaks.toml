@@ -1,0 +1,8 @@
+# The default rules, plus one exception.
+[extend]
+useDefault = true
+
+# .env holds this computer's own keys. Git ignores it, so it never leaves this computer.
+[[allowlists]]
+description = "The git-ignored .env"
+paths = ['''^\.env$''']

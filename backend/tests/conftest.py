@@ -12,7 +12,13 @@ class Api:
     def __init__(self, client: TestClient):
         self.client = client
 
-    def call(self, method: str, path: str, body: dict | None = None, expect: int | None = None):
+    def call(
+        self,
+        method: str,
+        path: str,
+        body: dict | None = None,
+        expect: int | None = None,
+    ):
         response = self.client.request(method, f"/api/{path}", json=body)
         if expect is None:
             assert response.is_success, response.text
@@ -44,11 +50,22 @@ class Api:
         return self.post("contacts", {"name": name, **fields})
 
     def deal(self, name="Lighting controls", stage="New", **fields):
-        body = {"name": name, "stage": stage, "value": 1000, "close_date": "2026-12-01", **fields}
+        body = {
+            "name": name,
+            "stage": stage,
+            "value": 1000,
+            "close_date": "2026-12-01",
+            **fields,
+        }
         return self.post("deals", body)
 
     def activity(self, description="Left a message", type="Call", **fields):
-        body = {"type": type, "description": description, "happened_at": "2026-12-17T09:00", **fields}
+        body = {
+            "type": type,
+            "description": description,
+            "happened_at": "2026-12-17T09:00",
+            **fields,
+        }
         return self.post("activities", body)
 
 

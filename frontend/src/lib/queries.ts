@@ -33,7 +33,8 @@ export const useDashboard = () => useLoad<Dashboard>('dashboard')
 export const useOrganizations = () => useLoad<Organization[]>('organizations')
 export const useContacts = () => useLoad<Contact[]>('contacts')
 export const useDeals = () => useLoad<Deal[]>('deals')
-export const useOrganization = (id: number | string) => useLoad<OpenedOrganization>('organizations', id)
+export const useOrganization = (id: number | string) =>
+  useLoad<OpenedOrganization>('organizations', id)
 export const useContact = (id: number | string) => useLoad<OpenedContact>('contacts', id)
 export const useDeal = (id: number | string) => useLoad<OpenedDeal>('deals', id)
 

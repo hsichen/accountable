@@ -16,22 +16,39 @@ function funnel(open: number[], lost: number[], won: number): FunnelStep[] {
 }
 
 const cases: Record<string, FunnelStep[]> = {
-  'the sample data': funnel([259_300, 320_400, 338_500, 352_000], [112_000, 131_000, 150_000, 83_000], 787_000),
+  'the sample data': funnel(
+    [259_300, 320_400, 338_500, 352_000],
+    [112_000, 131_000, 150_000, 83_000],
+    787_000,
+  ),
   'no wins': funnel([50_000, 40_000, 30_000, 20_000], [10_000, 10_000, 10_000, 10_000], 0),
   'nothing lost': funnel([50_000, 40_000, 30_000, 20_000], [], 90_000),
   'one open deal': funnel([12_000], [], 0),
   'one won deal': funnel([], [], 12_000),
   'one lost deal': funnel([], [0, 0, 12_000], 0),
-  'one huge open deal': funnel([10_000, 10_000, 1_000_000, 10_000], [10_000, 10_000, 10_000, 10_000], 10_000),
-  'one huge lost deal': funnel([10_000, 10_000, 10_000, 10_000], [10_000, 10_000, 1_000_000, 10_000], 10_000),
-  'one huge won deal': funnel([10_000, 10_000, 10_000, 10_000], [10_000, 10_000, 10_000, 10_000], 1_000_000),
+  'one huge open deal': funnel(
+    [10_000, 10_000, 1_000_000, 10_000],
+    [10_000, 10_000, 10_000, 10_000],
+    10_000,
+  ),
+  'one huge lost deal': funnel(
+    [10_000, 10_000, 10_000, 10_000],
+    [10_000, 10_000, 1_000_000, 10_000],
+    10_000,
+  ),
+  'one huge won deal': funnel(
+    [10_000, 10_000, 10_000, 10_000],
+    [10_000, 10_000, 10_000, 10_000],
+    1_000_000,
+  ),
   'nearly all lost at once': funnel([10], [950_000_000], 90_000_000),
   'an open deal beside a won one of the same size': funnel([800_000], [], 200_000),
   'deals worth nothing': funnel([], [], 0),
 }
 
 type Box = { left: number; top: number; right: number; bottom: number }
-const overlap = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+const overlap = (a: Box, b: Box) =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
 
 describe.each(Object.entries(cases))('%s', (_, steps) => {
   describe.each([1136, 1296, 1776])('at %d wide', (width) => {
@@ -41,7 +58,8 @@ describe.each(Object.entries(cases))('%s', (_, steps) => {
       blocks.forEach((block, place) => {
         expect(Number.isFinite(block.height)).toBe(true)
         const tallest = Math.max(...blocks.map(({ height }) => height))
-        if (steps[0]!.value) expect(block.height / tallest).toBeCloseTo(steps[place]!.value / steps[0]!.value)
+        if (steps[0]!.value)
+          expect(block.height / tallest).toBeCloseTo(steps[place]!.value / steps[0]!.value)
         if (place === 4) return
         const leaving = [...bands, ...branches].filter(({ step }) => step === block.step)
         expect(leaving.reduce((sum, { height }) => sum + height, 0)).toBeCloseTo(block.height)
@@ -73,7 +91,10 @@ describe.each(Object.entries(cases))('%s', (_, steps) => {
         expect(branch.to.y).toBeGreaterThanOrEqual(0)
         expect(branch.to.y + branch.height).toBeLessThanOrEqual(HEIGHT)
         if (!band) continue
-        const clear = branch.kind === 'open' ? band.to.y - (branch.to.y + branch.height) : branch.to.y - (band.to.y + band.height)
+        const clear =
+          branch.kind === 'open'
+            ? band.to.y - (branch.to.y + branch.height)
+            : branch.to.y - (band.to.y + band.height)
         expect(clear).toBeGreaterThan(0)
       }
     })
@@ -96,7 +117,12 @@ describe.each(Object.entries(cases))('%s', (_, steps) => {
         const block = blocks.find(({ step }) => step === label.step)!
         // Nothing got this far, so there's no block to be clear of.
         if (!block.height) continue
-        const edges = { left: block.x, top: block.y, right: block.x + block.width, bottom: block.y + block.height }
+        const edges = {
+          left: block.x,
+          top: block.y,
+          right: block.x + block.width,
+          bottom: block.y + block.height,
+        }
         if (label.inside) {
           expect(label.box.top).toBeGreaterThanOrEqual(edges.top)
           expect(label.box.bottom).toBeLessThanOrEqual(edges.bottom)

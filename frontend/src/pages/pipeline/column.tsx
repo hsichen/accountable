@@ -39,7 +39,10 @@ export function Column({ stage, deals, landing, waiting }: ColumnProps) {
               onClick={() => addDeal({ stage })}
             />
           </div>
-          <p className={`num ${styles.total}`} style={{ '--letters': total.length } as React.CSSProperties}>
+          <p
+            className={`num ${styles.total}`}
+            style={{ '--letters': total.length } as React.CSSProperties}
+          >
             {total}
           </p>
           <p className={styles.expected}>
@@ -53,9 +56,17 @@ export function Column({ stage, deals, landing, waiting }: ColumnProps) {
           </p>
         </header>
       </div>
-      <ol ref={setNodeRef} className={`${styles.cards} ${landing === stage ? styles.markedEnd : ''}`}>
+      <ol
+        ref={setNodeRef}
+        className={`${styles.cards} ${landing === stage ? styles.markedEnd : ''}`}
+      >
         {deals.map((deal) => (
-          <Card key={deal.id} deal={deal} marked={landing === deal.id} waiting={waiting === deal.id} />
+          <Card
+            key={deal.id}
+            deal={deal}
+            marked={landing === deal.id}
+            waiting={waiting === deal.id}
+          />
         ))}
       </ol>
     </section>

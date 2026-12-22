@@ -6,6 +6,8 @@ import { folder, realDatabase } from './environment'
 // A little behind is safe. Ahead would make "now" look like the future to the server.
 export default function setup() {
   process.env.E2E_READY_AT = String(Date.now())
-  process.env.E2E_REAL_DATABASE = existsSync(realDatabase) ? String(statSync(realDatabase).mtimeMs) : ''
+  process.env.E2E_REAL_DATABASE = existsSync(realDatabase)
+    ? String(statSync(realDatabase).mtimeMs)
+    : ''
   return () => rm(folder, { recursive: true, force: true })
 }

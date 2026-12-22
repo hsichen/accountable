@@ -24,14 +24,17 @@ def expected_revenue(deals: list[dict]) -> int:
 def months(deals: list[dict], today: date) -> list[dict]:
     """Revenue and deals won in this calendar month and the 11 before it, oldest first."""
     this_month = today.year * 12 + today.month - 1
-    names = [f"{month // 12}-{month % 12 + 1:02}" for month in range(this_month - 11, this_month + 1)]
+    names = [
+        f"{month // 12}-{month % 12 + 1:02}" for month in range(this_month - 11, this_month + 1)
+    ]
     won: dict[str, list[int]] = {name: [] for name in names}
     for deal in deals:
         name = f"{deal['close_date']:%Y-%m}"
         if deal["stage"] == "Won" and name in won:
             won[name].append(deal["value"])
     return [
-        {"month": name, "revenue": sum(values), "deals": len(values)} for name, values in won.items()
+        {"month": name, "revenue": sum(values), "deals": len(values)}
+        for name, values in won.items()
     ]
 
 
