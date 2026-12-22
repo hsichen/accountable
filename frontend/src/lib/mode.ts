@@ -44,8 +44,8 @@ function followComputer(onChange: () => void) {
 // A browser that reports no setting answers "no" to dark, so light is the default.
 const computerMode = (): Mode => (matchMedia(darkSetting).matches ? 'dark' : 'light')
 
-// The mode last asked for. A fade puts its mode on the page a moment later, and quick switches can
-// finish out of order, so each one puts on whatever was asked for last.
+// The mode last asked for. A fade puts its mode on the page a moment later, after a quick switch
+// back may already have, so it puts on whatever was asked for last.
 let wanted: Mode
 
 /**

@@ -28,6 +28,7 @@ Everything is changed unless marked new. The backend doesn't change.
 | `src/components/button.module.css`, `toast.module.css`, `messages.module.css`, `fields.module.css`, `data-table.module.css`, `dialog.module.css` | Colors named directly become tokens |
 | `src/pages/deal.module.css`, `pipeline/pipeline.module.css`, `dashboard/tip.module.css`, `dashboard/stream.module.css`, `records/activity-form.module.css` | The same |
 | `src/pages/dashboard/charts.tsx` | The chart cursor uses a token, not `--sea-mist` |
+| `vite.config.ts` | Not part of dark mode, but found while building it. The dev server's proxy to the API opens a new connection for each request, because reusing one the API is closing lost about one request in ten runs of `problems.spec.ts`, which then timed out. It was there before this change |
 | `src/test-setup.ts` | A `matchMedia` stub, light by default, because jsdom has none. Clears `localStorage` after each test |
 | `src/lib/mode.test.ts`, `src/components/mode-toggle.test.tsx`, `src/styles/tokens.test.ts` (new) | See Proof |
 
@@ -211,7 +212,7 @@ The existing unit tests all pass unchanged.
 |---|---|
 | Click the toggle, then reload | Dark straight away, and still dark after the reload. The toggle is pressed |
 | Tab to the toggle and press Space | Switches mode |
-| Every section, and the Add deal dialog, a date picker and a chart tooltip, in dark mode | The page is `#04232E`, and panels, dialogs and popovers are black |
+| Every section, and the Add deal dialog, a date picker and a chart tooltip, in dark mode | The page is `#04232E`, panels and dialogs are black, and popovers are `#0B2D39`, a little lighter than the dialog they open over, so their edge shows |
 | Computer set to dark, nothing saved | Opens dark, with the toggle pressed |
 | Computer changes from light to dark, then back, while the app is open | Follows each change without a reload |
 | Computer light: click to dark, click back to light, then set the computer to dark | Goes dark with the computer, because the choice was forgotten. Still dark after a reload |

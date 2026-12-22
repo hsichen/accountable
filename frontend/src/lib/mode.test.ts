@@ -145,9 +145,9 @@ describe('switching fades', () => {
     expect(document.documentElement.dataset.mode).toBe('dark')
   })
 
-  test('quick switches end on the last one, whatever order their fades finish in', () => {
-    const updates: (() => void)[] = []
-    Object.assign(document, { startViewTransition: (update: () => void) => updates.push(update) })
+  test('a quick switch back is not undone when the fade before it finishes', () => {
+    const fades: (() => void)[] = []
+    Object.assign(document, { startViewTransition: (update: () => void) => fades.push(update) })
     onTestFinished(() => void Reflect.deleteProperty(document, 'startViewTransition'))
     computerIn('light')
     document.documentElement.dataset.mode = 'light'
@@ -155,7 +155,9 @@ describe('switching fades', () => {
     app.click()
     app.click()
     expect(app.mode()).toBe('light')
-    for (const update of updates.reverse()) update()
+    // The fade to dark is still under way, after the page went back to light.
+    expect(fades).toHaveLength(1)
+    fades[0]!()
     expect(document.documentElement.dataset.mode).toBe('light')
   })
 
