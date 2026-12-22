@@ -23,7 +23,7 @@
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "concurrently --group --names types,vitest,pytest \"npm run --silent typecheck\" \"npm run --silent test --workspace frontend -- --coverage\" \"uv run pytest --cov\"",
     "test:e2e": "playwright test --forbid-only",
-    "typecheck": "npm run --silent typecheck --workspace frontend && npm exec --workspace frontend -- tsc --project ../e2e/tsconfig.json && uv run ty check backend --error-on-warning",
+    "typecheck": "npm run --silent typecheck --workspace frontend && npm exec --workspace frontend -- tsc --project ../e2e/tsconfig.json && uv run ty check backend --no-progress --error-on-warning",
     "prepare": "lefthook install"
   },
   "devDependencies": {
