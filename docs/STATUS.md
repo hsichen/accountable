@@ -70,6 +70,12 @@ ESLint needs TypeScript 6, because typescript-eslint doesn't support TypeScript 
 
 The frontend's unit tests render the whole app with the API stubbed, using `renderApp` in `frontend/src/test-app.tsx`.
 
+## Hooks
+
+- **Before each commit,** lefthook formats the staged files, then runs lint, types and gitleaks (`lefthook.yml`). It leaves out the tests so that committing stays quick. `npm install` sets it up.
+- **When a coding agent finishes a turn** with uncommitted changes, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick` and sends any failure back to it. It blocks only once in a row, so it can't loop.
+- **`.env` is the person's own:** `.claude/hooks/protect-env.mjs` stops a coding agent changing `.env` or `.env.*`, apart from `.env.example`, and running any shell command that names one.
+
 ## Good to know when changing the code
 
 - Changes to the frontend show at once. After changing the backend, stop and start `npm run dev`.

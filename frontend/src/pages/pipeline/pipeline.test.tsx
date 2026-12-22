@@ -45,8 +45,12 @@ beforeEach(() => {
   Element.prototype.animate = animate
 })
 
-afterEach(() => {
+afterEach(async () => {
   vi.useRealTimers()
+  // After a pointer drag, dnd-kit stops the click that ends it with a listener on the document,
+  // and takes it off 50ms after the drop. The listener is one shared function, so taking it off
+  // late would take off the next test's too, and its drop would open the deal. Wait it out.
+  await new Promise((resolve) => setTimeout(resolve, 60))
 })
 
 // New holds Lobby lights, Car park and Stairwells. Qualified holds Brewhouse. Won holds Atrium.

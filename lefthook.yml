@@ -1,0 +1,26 @@
+# Before each commit: format the staged files, then lint, types and a secret scan.
+# The tests are left to npm run check, so that committing stays quick.
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob: '*.{ts,tsx,js,json,css,html}'
+            run: npx prettier --write --ignore-unknown --log-level warn {staged_files}
+            stage_fixed: true
+          - name: ruff
+            glob: 'backend/**/*.py'
+            run: uv run ruff format --quiet {staged_files}
+            stage_fixed: true
+    - name: lint
+      run: npm run --silent lint
+    - name: types
+      run: npm run --silent typecheck
+    - name: secrets
+      run: >-
+        command -v gitleaks >/dev/null 2>&1 || {
+        echo "gitleaks isn't installed. Mac: brew install gitleaks. Windows: winget install -e --id Gitleaks.Gitleaks";
+        exit 1; } && gitleaks git --pre-commit --staged --redact --no-banner --log-level warn

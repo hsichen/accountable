@@ -25,3 +25,9 @@ Read only the current change's folder, the one named after the current branch (`
 `npm run check` runs every check and fails if any of them fails: formatting (Prettier, ruff format), lint (ESLint, ruff, with a cyclomatic complexity of at most 15 a function), types (tsc, ty), a secret scan (gitleaks), and `npm test`, the unit tests with at least 80% coverage and the end-to-end tests. It needs Google Chrome and gitleaks, and takes about two minutes. Run it before you call a piece of work done, and fix the cause of a failure instead of skipping a test, loosening a rule or lowering the coverage. If a rule doesn't suit the code, ask first.
 
 `npm run check:quick` runs the same checks without the end-to-end tests. `npm run format` fixes the formatting. `docs/STATUS.md` says how to run one part.
+
+## Hooks
+
+- When you finish a turn with uncommitted changes, a hook in `.claude/settings.json` runs `npm run check:quick` and sends any failure back to you. Fix the cause. It blocks once, so on the next turn you can stop even if it still fails; say so if it does.
+- Another hook refuses any change to `.env` or `.env.*` (but not `.env.example`), and any shell command that names one. The person edits `.env` themselves. Never ask them to paste its values.
+- A git pre-commit hook (lefthook) formats the staged files, then runs lint, types and gitleaks. Don't skip it with `--no-verify`.

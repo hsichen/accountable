@@ -4,6 +4,10 @@
 !frontend/**
 !e2e/
 !e2e/**
+!.claude/
+.claude/*
+!.claude/hooks/
+!.claude/hooks/**
 !*.ts
 !*.js
 !*.json
