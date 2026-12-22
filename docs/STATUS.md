@@ -86,7 +86,7 @@ The frontend's unit tests render the whole app with the API stubbed, using `rend
 - `backend/records.py` holds the queries that several routes share. It isn't in the plan's list of files.
 - **CI runs on Linux, so a test can pass on a Mac and fail there.** Headless Chrome on Linux hides its scrollbars, and a slower machine shows timing races that a fast one hides.
 - **The end-to-end tests fake the clock** (`page.clock.install` in `e2e/fixtures.ts`), and that includes `requestAnimationFrame`. A test that waits on it isn't waiting for the screen to redraw. The `arrows` helper in `e2e/pipeline.spec.ts` shows how to wait for real frames, and for dnd-kit to stop scrolling the page.
-- **The `watch` helpers in `e2e/pipeline.spec.ts` and `e2e/timeline.spec.ts` still sample with `requestAnimationFrame`** under the fake clock, the same trap that made a keyboard test flaky. They haven't failed yet. Look there first if one starts to.
+- **The `watch` helpers in `e2e/pipeline.spec.ts` and `e2e/timeline.spec.ts` sample with `requestAnimationFrame`** under the fake clock, so they look on a timer rather than as the screen redraws. That makes them more likely to catch a state that lasts only a moment, not less, so when one fails, suspect the app first. The timeline's caught a real bug in CI: see "Review".
 - **After a pointer drag, dnd-kit stops the next click for 50ms,** with a listener shared by every test. A unit test file that drags with the pointer needs the `afterEach` wait in `frontend/src/pages/pipeline/pipeline.test.tsx`, or the next test's drop opens a deal.
 
 ## Review
@@ -95,7 +95,7 @@ The branch was reviewed on December 21, 2026. These were found and fixed, each w
 
 - **A half-filled date was ignored.** A follow-up typed without its year was dropped, and a date with a part deleted kept its old value, both without a message. The form now refuses it.
 - **Deleting a record with something typed in its log** asked "Leave without saving?" after the record had already gone.
-- **Two quick ticks in a timeline** made each other come undone for a moment.
+- **Two quick ticks in a timeline** made each other come undone for a moment. That fix left a gap, found by CI on December 22: a saved tick was dropped before the refreshed timeline arrived, so for a moment the box showed unticked, even after a single tick. A saved tick now stays until the timeline changes.
 - **The record picker's message** told you to choose "Add 'Vantry Logistics'" when that organization already existed, so the list didn't offer it.
 - **The API answered to any host name,** so a website could in theory have pointed its own name at this computer and read the data. It now answers only to `localhost` and `127.0.0.1`.
 - **The checkboxes in the plan** were never ticked.

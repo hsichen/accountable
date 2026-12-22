@@ -20,6 +20,8 @@ Each change has its own folder, `docs/changes/<branch name>/`, named after the g
 
 Read only the current change's folder, the one named after the current branch (`git branch --show-current`). The other folders are past changes, so don't read them unless you're asked to. If the current branch has no folder, work from `docs/spec.md`.
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md` to improve the harness.
+
 ## Checks
 
 `npm run check` runs every check and fails if any of them fails: formatting (Prettier, ruff format), lint (ESLint, ruff, with a cyclomatic complexity of at most 15 a function), types (tsc, ty), a secret scan (gitleaks), and `npm test`, the unit tests with at least 80% coverage and the end-to-end tests. It needs Google Chrome and gitleaks, and takes about two minutes. Run it before you call a piece of work done, and fix the cause of a failure instead of skipping a test, loosening a rule or lowering the coverage. If a rule doesn't suit the code, ask first.
