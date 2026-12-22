@@ -8,6 +8,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands today: th
 
 - `docs/spec.md`: the product
 - `docs/TECH_STACK.md`: the stack
+- `docs/STANDARDS.md`: how code is written in this repo. Follow it whenever you write or change code
 - `docs/STATUS.md`: what's done so far, and how to run it
 - `docs/REVIEW.md`: how changes are reviewed
 
