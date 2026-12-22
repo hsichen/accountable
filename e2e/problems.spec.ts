@@ -17,7 +17,8 @@ async function deleteEverything(page: Page) {
 
 // How far the page scrolls sideways: above 0 means it does. It can be below 0 where Chrome hides
 // its scrollbars, as on Linux without a screen: the page leaves room for one (scrollbar-gutter),
-// but the window's width doesn't lose it.
+// but the window's width doesn't lose it. So the tests below expect at most 0 rather than exactly
+// 0, a looser check that the person agreed to on December 22, 2026.
 const sideways = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 

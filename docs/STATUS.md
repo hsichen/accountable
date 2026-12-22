@@ -2,7 +2,7 @@
 
 The MVP is built. All seven phases of its plan, `docs/changes/mvp/plan.md`, are done, and it does everything in `docs/spec.md`. It has been reviewed against `docs/REVIEW.md`, and "Review" below lists what was found.
 
-The repo has `npm run check`, which runs every check: formatting, lint, types, a secret scan and the tests with coverage. See "Check" below.
+The repo has `npm run check`, which runs every check: formatting, lint, types, a secret scan and the tests with coverage. A git hook runs the quick checks before each commit, and GitHub Actions runs `npm run check` on every push. See "Check" and "Hooks and CI" below.
 
 The docs are now set up for later changes. `docs/spec.md` describes the whole product, and each change keeps its intent and plan in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`.
 
@@ -70,7 +70,7 @@ ESLint needs TypeScript 6, because typescript-eslint doesn't support TypeScript 
 
 The frontend's unit tests render the whole app with the API stubbed, using `renderApp` in `frontend/src/test-app.tsx`.
 
-## Hooks
+## Hooks and CI
 
 - **Before each commit,** lefthook formats the staged files, then runs lint, types and gitleaks (`lefthook.yml`). It leaves out the tests so that committing stays quick. `npm install` sets it up.
 - **When a coding agent finishes a turn** with uncommitted changes, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick` and sends any failure back to it. It blocks only once in a row, so it can't loop.
@@ -84,6 +84,10 @@ The frontend's unit tests render the whole app with the API stubbed, using `rend
 - All code gets the time from `backend/settings.py`. Tests set the clock with `ACCOUNTABLE_NOW`.
 - A date field that's only partly filled in holds `UNFINISHED`, from `frontend/src/lib/validate.ts`, so a form can refuse it. Any new check on a date has to allow for it.
 - `backend/records.py` holds the queries that several routes share. It isn't in the plan's list of files.
+- **CI runs on Linux, so a test can pass on a Mac and fail there.** Headless Chrome on Linux hides its scrollbars, and a slower machine shows timing races that a fast one hides.
+- **The end-to-end tests fake the clock** (`page.clock.install` in `e2e/fixtures.ts`), and that includes `requestAnimationFrame`. A test that waits on it isn't waiting for the screen to redraw. The `arrows` helper in `e2e/pipeline.spec.ts` shows how to wait for real frames, and for dnd-kit to stop scrolling the page.
+- **The `watch` helpers in `e2e/pipeline.spec.ts` and `e2e/timeline.spec.ts` still sample with `requestAnimationFrame`** under the fake clock, the same trap that made a keyboard test flaky. They haven't failed yet. Look there first if one starts to.
+- **After a pointer drag, dnd-kit stops the next click for 50ms,** with a listener shared by every test. A unit test file that drags with the pointer needs the `afterEach` wait in `frontend/src/pages/pipeline/pipeline.test.tsx`, or the next test's drop opens a deal.
 
 ## Review
 
@@ -114,5 +118,5 @@ These are small, and still there:
 
 ## Not checked
 
-- Windows. The commands avoid anything that only works on Mac or Linux, but nobody has run them there.
+- Windows. The commands avoid anything that only works on Mac or Linux, but nobody has run them there. (Mac is checked by hand, and Linux by CI on every push.)
 - Browsers other than Chrome.

@@ -26,6 +26,8 @@ Read only the current change's folder, the one named after the current branch (`
 
 `npm run check:quick` runs the same checks without the end-to-end tests. `npm run format` fixes the formatting. `docs/STATUS.md` says how to run one part.
 
+CI (`.github/workflows/ci.yml`) runs `npm run check` on Linux on every push, so a failure there may not show on a Mac. `gh run view <run id> --log-failed` shows what failed, and a failed run has the Playwright report attached, with traces. `docs/STATUS.md` lists the test traps that have failed there before.
+
 ## Hooks
 
 - When you finish a turn with uncommitted changes, a hook in `.claude/settings.json` runs `npm run check:quick` and sends any failure back to you. Fix the cause. It blocks once, so on the next turn you can stop even if it still fails; say so if it does.
