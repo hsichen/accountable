@@ -50,13 +50,34 @@ async function drag(page: Page, name: string, target: Target) {
 /**
  * Presses arrow keys, letting the screen redraw after each one. When a card has to scroll, the
  * browser reports it on the next frame, and nobody can press a second key that fast.
+ *
+ * The test clock fakes requestAnimationFrame on a timer, so it can't tell when the screen has
+ * redrawn. An IntersectionObserver reports as the browser draws a frame, so it waits for real ones.
+ * Near the bottom of the window, dnd-kit also scrolls the page on a timer, which the test clock
+ * runs in bursts, so it then waits until the page stops scrolling.
  */
 async function arrows(page: Page, ...keys: ('Up' | 'Down' | 'Left' | 'Right')[]) {
   for (const key of keys) {
     await page.keyboard.press(`Arrow${key}`)
-    await page.evaluate(
-      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-    )
+    await page.evaluate(async () => {
+      const frame = () =>
+        new Promise<void>((done) => {
+          const observer = new IntersectionObserver(() => {
+            observer.disconnect()
+            done()
+          })
+          observer.observe(document.body)
+        })
+      await frame()
+      await frame()
+    })
+    let before: number | null = null
+    let now = await page.evaluate(() => scrollY)
+    while (now !== before) {
+      before = now
+      await page.waitForTimeout(50)
+      now = await page.evaluate(() => scrollY)
+    }
   }
 }
 

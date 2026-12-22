@@ -15,6 +15,9 @@ async function deleteEverything(page: Page) {
   }
 }
 
+// How far the page scrolls sideways: above 0 means it does. It can be below 0 where Chrome hides
+// its scrollbars, as on Linux without a screen: the page leaves room for one (scrollbar-gutter),
+// but the window's width doesn't lose it.
 const sideways = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
@@ -184,7 +187,7 @@ for (const [what, name] of [
     ]) {
       await page.goto(path)
       await expect(page.getByRole('main').getByText(name).first()).toBeVisible()
-      expect(await sideways(page), path).toBe(0)
+      expect(await sideways(page), path).toBeLessThanOrEqual(0)
       // Everything with the name in it stays inside its panel.
       const spilled = await page
         .getByRole('main')
@@ -207,6 +210,6 @@ for (const [what, name] of [
       .getByRole('button', { name: /^Delete/ })
       .click()
     await expect(page.getByRole('alertdialog')).toContainText(`Delete ${name}?`)
-    expect(await sideways(page)).toBe(0)
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
   })
 }
