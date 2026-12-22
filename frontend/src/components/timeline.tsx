@@ -20,7 +20,7 @@ type TimelineProps = {
   about: { contact_id: number } | { deal_id: number }
 }
 
-type Tick = { id: number; done: boolean }
+type Tick = { id: number; done: boolean; saved?: boolean }
 
 export function Timeline({ entries, about }: TimelineProps) {
   const refresh = useRefresh()
@@ -30,13 +30,25 @@ export function Timeline({ entries, about }: TimelineProps) {
   const [problem, setProblem] = useState<string | null>(null)
   // Shows each tick at once, while it's being saved. The latest for an entry comes last.
   const [ticking, setTicking] = useState<Tick[]>([])
+  // A saved tick stays until the entries change. The refreshed entries reach this component a
+  // moment after the save ends, and until then the old ones would show the box unticked.
+  const [entriesBefore, setEntriesBefore] = useState(entries)
+  if (entries !== entriesBefore) {
+    setEntriesBefore(entries)
+    setTicking((ticks) => ticks.filter((each) => !each.saved))
+  }
   const { mutate } = useMutation({
     // One at a time, so ticking and unticking quickly ends up as shown.
     scope: { id: 'ticks' },
     mutationFn: ({ id, done }: Tick) => api.patch(`activities/${id}`, { done }),
-    onSuccess: refresh,
-    onError: (error) => setProblem(error.message),
-    onSettled: (_, __, tick) => setTicking((ticks) => ticks.filter((each) => each !== tick)),
+    onSuccess: async (_, tick) => {
+      await refresh()
+      setTicking((ticks) => ticks.map((each) => (each === tick ? { ...each, saved: true } : each)))
+    },
+    onError: (error, tick) => {
+      setProblem(error.message)
+      setTicking((ticks) => ticks.filter((each) => each !== tick))
+    },
   })
 
   function tick(id: number, done: boolean) {

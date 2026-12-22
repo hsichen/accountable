@@ -167,6 +167,36 @@ test('ticking a follow-up shows at once, saves it and refreshes the page', async
   expect(followUp(/Send the revised quote/).checked).toBe(true)
 })
 
+test('a saved tick stays ticked while the page refreshes', async () => {
+  // Notes each time a box is ticked or unticked, so one that comes undone for a moment is seen.
+  // React keeps the setter it finds when a box appears, so this has to come before the page.
+  const checked = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked')!
+  const shown: boolean[] = []
+  vi.spyOn(HTMLInputElement.prototype, 'checked', 'set').mockImplementation(function (
+    this: HTMLInputElement,
+    value: boolean,
+  ) {
+    if (this.type === 'checkbox') shown.push(value)
+    checked.set!.call(this, value)
+  })
+  let saved = false
+  const { requests } = dealPage([], {
+    'GET deals/3': () => ({ ...makeDeal({ id: 3 }), timeline: [{ ...call, done: saved }] }),
+    'PATCH activities/4': () => {
+      saved = true
+      return undefined
+    },
+  })
+  await timeline()
+  shown.length = 0
+  await userEvent.click(followUp(/Send the revised quote/))
+  await waitFor(() => expect(requests.filter(({ path }) => path === 'deals/3')).toHaveLength(2))
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  vi.restoreAllMocks()
+  expect(shown).not.toContain(false)
+  expect(followUp(/Send the revised quote/).checked).toBe(true)
+})
+
 test('a tick that fails says so, and the box goes back', async () => {
   let up = false
   dealPage([call], { 'PATCH activities/4': () => (up ? {} : new Reply(500)) })
