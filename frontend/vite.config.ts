@@ -1,3 +1,4 @@
+import { Agent } from 'node:http'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
@@ -12,7 +13,14 @@ export default defineConfig({
     host: 'localhost',
     port,
     strictPort: true,
-    proxy: { '/api': `http://127.0.0.1:${apiPort}` },
+    proxy: {
+      '/api': {
+        target: `http://127.0.0.1:${apiPort}`,
+        // A new connection for each request. Node keeps connections open to reuse them, and
+        // reusing one the API server is closing loses the request, which then never answers.
+        agent: new Agent({ keepAlive: false }),
+      },
+    },
   },
   test: {
     environment: 'jsdom',
