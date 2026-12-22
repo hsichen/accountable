@@ -1,6 +1,8 @@
 # Status
 
-The MVP is built. All seven phases of `docs/plan.md` are done, and it does everything in `docs/spec.md`. It has been reviewed against `docs/REVIEW.md`, and "Review" below lists what was found.
+The MVP is built. All seven phases of its plan, `docs/changes/mvp/plan.md`, are done, and it does everything in `docs/spec.md`. It has been reviewed against `docs/REVIEW.md`, and "Review" below lists what was found.
+
+The docs are now set up for later changes. `docs/spec.md` describes the whole product, and each change keeps its intent and plan in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`.
 
 ## Set up, once
 
@@ -63,7 +65,7 @@ The branch was reviewed on December 21, 2026. These were found and fixed, each w
 - **Two quick ticks in a timeline** made each other come undone for a moment.
 - **The record picker's message** told you to choose "Add 'Vantry Logistics'" when that organization already existed, so the list didn't offer it.
 - **The API answered to any host name,** so a website could in theory have pointed its own name at this computer and read the data. It now answers only to `localhost` and `127.0.0.1`.
-- **The checkboxes in `docs/plan.md`** were never ticked.
+- **The checkboxes in the plan** were never ticked.
 
 These are small, and still there:
 
