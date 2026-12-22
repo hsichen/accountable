@@ -143,6 +143,10 @@ These are small, and still there:
 
   This is optional, and best done as one piece of work covering the form, the API and existing deals.
 
+- **Rethink the menu's top right, on every screen.** On Deals and Pipeline, the menu's Add deal sits right above the page's own Add deal, which looks clumsy, and on other screens it sits above a different main button.
+- **A sample mode, chosen by a flag when Accountable starts:** fresh sample data on every start, or the data kept as it is today, building on `npm run seed`.
+- **A guided tour for someone new,** such as a new salesperson: the page dims around one part at a time, and a small bubble pointing at it explains the section or button, with Next and Back.
+
 ## Not checked
 
 - Windows. The commands avoid anything that only works on Mac or Linux, but nobody has run them there. (Mac is checked by hand, and Linux by CI on every push.)
