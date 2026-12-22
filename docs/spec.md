@@ -136,7 +136,7 @@ To do this, each deal keeps its furthest open stage. It starts as the stage the 
 | Deals, and one deal | `/deals`, `/deals/12` |
 | Pipeline | `/pipeline` |
 
-Every screen has a menu with the five sections in that order, the current one marked, and an **Add deal** button. The browser's Back button works everywhere.
+Every screen has a menu with the five sections in that order, the current one marked, a dark mode toggle and an **Add deal** button. The browser's Back button works everywhere.
 
 ### Dashboard
 
@@ -215,29 +215,42 @@ Parts that don't apply are left out, and "1 deal" isn't "1 deals". A contact's m
 
 ## Look
 
-The brand skill comes first, then this section. Accountable is light mode only.
+The brand skill comes first, then this section. Accountable has a light mode and a dark mode. It follows the computer's own light or dark setting until the salesperson picks a mode, and uses light mode when the computer has no setting.
 
 ### Color
 
-| Use | Color |
-|---|---|
-| New | Sea Green `#06D6A0`, Midnight text |
-| Qualified | Marigold `#FFC145`, Midnight text |
-| Proposal | Coral `#F78C6B`, Midnight text |
-| Negotiation | Cerulean `#118AB2`, white text |
-| Won, and all figures about won deals | Midnight `#073B4C`, white text |
-| Lost | Sea Mist `#CDD8DB`, Midnight text |
-| Late and overdue | Dark Raspberry `#C22950` on pale Raspberry `#FDE7EC` |
-| Page, panels and cards | `#F0F4F5`, white |
-| Main and secondary text | Midnight `#073B4C`, `#4C6B77` |
-| Chart lines | `#E1E9EB` |
-| Main button | Sea Green, Midnight text |
+| Use | Light mode | Dark mode |
+|---|---|---|
+| New | Sea Green `#06D6A0`, Midnight text | The same |
+| Qualified | Marigold `#FFC145`, Midnight text | The same |
+| Proposal | Coral `#F78C6B`, Midnight text | The same |
+| Negotiation | Cerulean `#118AB2`, white text | The same |
+| Won, and all figures about won deals | Midnight `#073B4C`, white text | Its own color, described in "Dark mode" |
+| Lost | Sea Mist `#CDD8DB`, Midnight text | The same |
+| Late and overdue | Dark Raspberry `#C22950` on pale Raspberry `#FDE7EC` | The same |
+| Page, panels and cards | `#F0F4F5`, white | `#04232E`, black |
+| Main and secondary text | Midnight `#073B4C`, `#4C6B77` | Sea Mist `#CDD8DB`, and a dimmer secondary ink |
+| Chart lines | `#E1E9EB` | A faint line that shows on black |
+| Main button | Sea Green, Midnight text | The same |
 
-- **Bright color means a stage.** The one exception is the main button. A stage has the same color on every screen.
+- **Bright color means a stage.** The one exception is the main button. A stage has the same color on every screen within a mode.
 - **Raspberry means late, and nothing else.** The brand also offers it as the fifth color in a set, which is why Won is Midnight and Lost is Sea Mist.
 - **A stage is always named in words too.** Marigold and Coral look close side by side, and Sea Green and Marigold are faint on white, so color is never the only clue. Touching blocks of color have a gap of at least 2 px.
 - **Small text stays readable.** "Late" is dark Raspberry on pale Raspberry, a contrast of 4.8 to 1, because white on Raspberry is only 3.6. The brand's white on Cerulean is 4.0, under the usual 4.5 for small text, so it's kept but always semibold and at least 14 px.
 - Fills are flat, with no gradients. Panels have no outline.
+
+### Dark mode
+
+- **The toggle** is a round icon button in the menu bar, just left of Add deal, with a moon and sun icon. Screen readers and its tooltip call it "Dark mode". It works by keyboard like every other button.
+- **It starts from the computer's setting.** With no choice saved, Accountable uses the computer's light or dark setting, and the toggle shows which mode is on. If the computer changes setting while Accountable is open, it switches at once. If the browser doesn't report a setting, it uses light mode.
+- **A choice is remembered** only when it differs from the computer's setting, so a reload or the next visit opens in that mode, whatever the computer is set to. Clicking the toggle back to match the computer forgets the choice, and Accountable follows the computer again.
+- **No flash on opening:** Accountable opens in the right mode, without showing the other one first.
+- **Switching fades briefly,** whether by the toggle or because the computer changed setting. The fade is off for people who ask their computer for less motion.
+- **Everything follows the mode:** every screen and section, the menu, charts and their tooltips, dialogs, pickers and messages.
+- **Surfaces and ink** are the brand's dark ones: a `#04232E` page, black panels and cards, and Sea Mist text.
+- **Won has its own color in dark mode**, because Midnight almost disappears on the dark page and panels. It's used wherever Won's color is, including its column heading, its stream block and the won charts. It stands out on the dark page and panels, and differs clearly from Lost's Sea Mist.
+- **Text meets the same contrast rules as light mode**: at least 4.5 to 1 for small text, with the same exception for white on Cerulean.
+- **Colors are tokens**, each defined once with a value for each mode. Nothing else in the code names a color, so a new screen gets both modes for free.
 
 ### Type and numbers
 
@@ -263,11 +276,11 @@ The look is Flow, `docs/mockups/1-flow.html`, chosen on December 20, 2026, from 
 
 **What it costs:** the stream has to be drawn with our own code, because the chart library's version doesn't look like this. The other charts use the library.
 
-The app should match `1-flow-dashboard.png` and `1-flow-pipeline.png`. Copy the look and not the code, which is throwaway. Where the mockup and this spec differ, the spec is right.
+The app should match `1-flow-dashboard.png` and `1-flow-pipeline.png`. Copy the look and not the code, which is throwaway. Where the mockup and this spec differ, the spec is right. The mockups are in light mode. Dark mode is the same layout in the colors from "Dark mode".
 
 **Every screen**
 
-- The menu runs across the top: the name Accountable, the five sections with the current one in a Midnight pill, and Add deal on the right.
+- The menu runs across the top: the name Accountable, the five sections with the current one in a Midnight pill, and the dark mode toggle and Add deal on the right.
 - Panels are white with 24 px corners, cards have 14 px corners, and buttons are pills.
 
 **Dashboard, from the top**
@@ -374,7 +387,7 @@ Dates are set relative to the day the data is loaded, and nothing that has alrea
 
 - Sign-in, user accounts, several people sharing the same data, and a record of who did what.
 - Using Accountable from anywhere but the computer it runs on.
-- A dark mode, or a layout for phones.
+- A layout for phones.
 - AI features, and email, calendar or phone integrations.
 - Currencies other than US dollars.
 - Reports beyond the dashboard, a search across all sections, and a separate page for follow-ups.
