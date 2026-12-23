@@ -246,6 +246,24 @@ These are small, and still there:
 - **A sample mode, chosen by a flag when Accountable starts:** fresh sample data on every start, or the data kept as it is today, building on `npm run seed`.
 - **A guided tour for someone new,** such as a new salesperson: the page dims around one part at a time, and a small bubble pointing at it explains the section or button, with Next and Back.
 
+- **A smaller first download, so a cold start shows something sooner.** The built app is one 1.4 MB file (430 kB compressed), and Vite warns about anything over 500 kB on every build. Nothing is split today: `app.tsx` imports every page. Splitting by address, so `/pipeline`'s drag and drop and the dashboard's charts load only when they're opened, would shrink what the sign-in screen and a first visit wait for. It matters most on Render's free plan, where the first visit after a sleep already waits about a minute.
+
+- **A settings page, for each person, starting with a display name.** Today the name shown comes from Supabase's `user_metadata` (`display_name`, then `full_name`, then `name`), then the part of the email before the @, and nobody has confirmed the first of these works (see "Not checked"). Many teams want people to choose how their name appears, so this makes it a feature of Accountable's own:
+  - A settings table in Supabase's Postgres, one row a person, keyed by the `users` id. Every setting optional, with a migration that turns on row-level security, as `test_postgres.py` requires.
+  - A Settings page, opened from the user menu, that shows and saves the person's own settings and nobody else's.
+  - For a start, one setting: a display name. When it's set, it wins over the name from Supabase everywhere a name shows: the user menu, "Added by", the timelines and recent activity.
+  - It sets up the pattern for the ideas below that are per person. The theme, saved in the browser today, could move there later, so it follows the person to another computer.
+
+- **The app in other languages,** chosen by each person, perhaps on the Settings page. Every piece of text on screen is written in English in the components today, so this starts with moving it into one place per language. Dates, money and numbers would follow the language too. The sample data would stay in English.
+
+- **A dashboard each person arranges,** saved with their settings: add a widget, remove one, and move or resize them. The four parts of today's dashboard (the stage flow, follow-ups, revenue and deals won each month, recent activity) would become the first widgets, and the default layout would be today's.
+
+- **A better view on a phone or tablet.** The menu bar, the tables and the board are laid out for a computer screen. On a phone, the sections could fold into a menu, a table could become a list of cards, and the board could show one stage at a time. The dashboard's widgets would stack.
+
+- **A small chat with an AI assistant,** in a panel that opens over any page, for questions about the team's own records: "Which deals in Proposal haven't moved in a month?", "What's overdue for Marlowe Freight?", "Draft a follow-up note for this deal". It would run on the server, through Anthropic's API, so the API key is never in the browser, and it would see only what the signed-in person can see, through the same API the pages use. Whether it can change records, or only read them and suggest, is a choice to make first.
+
+- **A background job, to learn how Render runs more than one service.** Today Accountable is one web service. A second piece, such as a nightly job that emails each person their overdue follow-ups, would show how separate services share one Supabase database and their settings, how Render runs a scheduled job next to a web service, and how both are described in the same `render.yaml`. Render's free plan may not include scheduled jobs or background workers, so check its pricing before choosing the job.
+
 ## Not checked
 
 - Whether a person's display name in Supabase shows. So far the name shown has matched the start of the person's email, which is what shows without one. Giving someone a display name unlike their email in Supabase, then checking it after their next request, would settle it.
