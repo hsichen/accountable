@@ -31,6 +31,8 @@ At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 
 `npm run check` runs every check and fails if any of them fails: formatting (Prettier, ruff format), lint (ESLint, ruff, with a cyclomatic complexity of at most 15 a function), types (tsc, ty), a secret scan (gitleaks), and `npm test`, the unit tests with at least 80% coverage and the end-to-end tests. It needs Google Chrome and gitleaks, and takes about two minutes. Run it before you call a piece of work done, and fix the cause of a failure instead of skipping a test, loosening a rule or lowering the coverage. If a rule doesn't suit the code, ask first.
 
+A test or check written to catch a mistake has to be seen catching it: switch off the fix, or give it the bad case, and watch it fail for the reason it names. A refusal can come from somewhere else, so match its message, not only that something failed. And a guard that patches one route, such as Python's sockets, covers only that route. Say what it covers.
+
 `npm run check:quick` runs the same checks without the end-to-end tests. `npm run format` fixes the formatting. `docs/STATUS.md` says how to run one part.
 
 CI (`.github/workflows/ci.yml`) runs `npm run check:quick` on Linux on every push, so a failure there may not show on a Mac. It leaves out the end-to-end tests, so run `npm run check` before you push. `gh run view <run id> --log-failed` shows what failed.

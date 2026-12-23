@@ -212,10 +212,10 @@ Phases 2 and 3 were built side by side, each by its own agent in a git worktree 
 - **`test_startup.py` and `seed`:**
   - The existing fill-once tests pass through `prepare`.
   - `seed` refuses, and changes nothing, when `DATABASE_URL` is Postgres. The URL is never connected to, because the check runs first.
+  - Allowed hosts include `RENDER_EXTERNAL_HOSTNAME` only when it's set.
 - **`test_serving.py`:** with a stand-in `dist` folder, `/` and `/deals/12` give `index.html`, an asset gives itself, and `/api/nope` is still a 404 from the API. Without a `dist` folder, nothing is served outside `/api`.
 - **`test_settings.py`:**
   - `database_url()` with and without `DATABASE_URL`, including turning `postgresql://` into `postgresql+psycopg://`.
-  - Allowed hosts include `RENDER_EXTERNAL_HOSTNAME` only when it's set.
 - **`test_postgres.py`,** on a throwaway Postgres named by `ACCOUNTABLE_TEST_POSTGRES`, with roles set up like Supabase's: the app owns the tables, and `anon` and `authenticated` are granted every new table and id counter. Skipped without one, except in CI, where it fails. It must be a Postgres you can lose, since it erases the `public` schema and makes or changes the server's roles. So it refuses an address not on this computer, a host, `hostaddr` or service in the address's query string, and a database not named `accountable_test`.
   - A new database is filled at its first start and matches `db.metadata`.
   - A row can be added after the sample data.

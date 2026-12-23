@@ -185,7 +185,7 @@ What each change's review found, so that `docs/IMPROVE.md` can tell when a mista
 
 ### Sign-in, search and the user menu
 
-Reviewed on December 22, 2026, by the reviewer and by ui-check on every page in both modes. The reviewer's second round found two Important findings, the Data API and the stand-in on Render below, both fixed before the merge. Phases 2 and 3 were built side by side by two agents, each in a git worktree, and brought together by hand. These were found and fixed:
+Reviewed on December 22, 2026, by the reviewer and by ui-check on every page in both modes. The reviewer's second round found two Important findings, the Data API and the stand-in on Render below, both fixed before the merge. Its third, of the Postgres check and the network block added at Deploy, found nothing Important. Phases 2 and 3 were built side by side by two agents, each in a git worktree, and brought together by hand. These were found and fixed:
 
 - **Postgres handed out ids the sample data already used,** so the first change on Supabase failed. Rows inserted with their own id don't move Postgres's id counter, and the unit tests run only on SQLite, so none could see it. Migration 0003 and `advance_ids` fix it.
 - **The search box said "Nothing matches" before it had anything to search,** while its lists were still loading or when one failed. It now says "Loading", or that Accountable isn't responding.
@@ -198,12 +198,15 @@ Reviewed on December 22, 2026, by the reviewer and by ui-check on every page in 
 - **The stand-in could have switched on in the deployed app.** With all three settings left blank in Render's dashboard, the app started in local mode, where anyone can sign in as Local user. `auth.py` now refuses to start when `RENDER` is set without them.
 - **Twice in this change, Postgres behaved in a way the SQLite tests couldn't see:** the id counters, then the Data API. So `test_postgres.py` now checks a new database on a real Postgres in CI, with roles set up like Supabase's. It fails on either mistake: with migration 0004 or `advance_ids` switched off, 6 of its 8 tests fail.
 - **The tests' network block didn't cover Postgres,** and the test the plan said checks the block had never been written. psycopg connects through libpq, in C, past the Python sockets the block patched, so a test given a Supabase address would have reached it. The block now refuses any synchronous psycopg connection to a Postgres not on this computer, and it's in place for the whole session, before any fixture. `test_no_network.py` checks it: without the Postgres guard, 8 of its 13 tests fail.
+- **A check by hand passed for the wrong reason.** The first check of migration 0004, on a throwaway Postgres, said `anon` couldn't add a row. It was refused on the id counter, not by row-level security, because the setup granted `anon` the tables but not the id counters, as Supabase does. `test_postgres.py` grants both, and checks that the refusal names row-level security.
+- **`test_postgres.py` could have erased a database worth keeping.** It checked only that the host was this computer's, so a local dev database, or a tunnel to a remote one, would have been wiped, and a host in the address's query string would have overridden the check. It now needs a database named `accountable_test` and refuses such a host. And `STATUS.md`'s `docker run` published the test Postgres, password `postgres`, on every network, where it's now on `127.0.0.1` only.
 
 These are small, and still there:
 
 - **Phone numbers in the Contacts table are in Instrument Sans.** `look.md` puts amounts, counts and percentages in JetBrains Mono, but doesn't say whether that covers phone numbers.
 - **A person removed or banned in Supabase stays signed in until their token runs out,** about an hour, because the server checks a token's signature and never asks Supabase. That follows from the plan's choice, and roles aren't in this change.
 - **`data/local-secret` is made on first use with no lock and the default file permissions,** so two first requests at once could each write a different secret, and one sign-in would fail. It's on this computer only.
+- **With `CI` set in a shell on this computer, `test_postgres.py` fails rather than skips** when no Postgres is named. That's on purpose, so CI can't skip it, and its docstring says so.
 
 ### Dark mode
 
@@ -246,5 +249,6 @@ These are small, and still there:
 ## Not checked
 
 - Deploying to Render. `render.yaml` is written and the build it runs works on this computer, but no service has been made from it yet.
+- CI's Postgres service. The branch that added it, `multi-user`, hadn't been pushed by Deploy, so `test_postgres.py` has run only on this computer. The first push is its first run on GitHub.
 - Windows. The commands avoid anything that only works on Mac or Linux, but nobody has run them there. (Mac is checked by hand. CI runs the quick checks on Linux on every push, but not the end-to-end tests.)
 - Browsers other than Chrome.
