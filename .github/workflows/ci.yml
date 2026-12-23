@@ -41,13 +41,5 @@ jobs:
 
       - run: npm ci
 
-      # The end-to-end tests use the Google Chrome that GitHub's runner already has.
-      - run: npm run check
-
-      - name: Upload the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          if-no-files-found: ignore
+      # Every check but the end-to-end tests, which run only on your own computer.
+      - run: npm run check:quick

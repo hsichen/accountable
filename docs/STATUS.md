@@ -2,7 +2,7 @@
 
 The MVP is built. All seven phases of its plan, `docs/changes/mvp/plan.md`, are done, and it does everything in `docs/spec.md`. It has been reviewed against `docs/REVIEW.md`, and "Review" below lists what was found.
 
-The repo has `npm run check`, which runs every check: formatting, lint, types, a secret scan and the tests with coverage. A git hook runs the quick checks before each commit, and GitHub Actions runs `npm run check` on every push. See "Check" and "Hooks and CI" below.
+The repo has `npm run check`, which runs every check: formatting, lint, types, a secret scan and the tests with coverage. A git hook runs the quick checks before each commit, and GitHub Actions runs `npm run check:quick`, every check but the end-to-end tests, on every push. See "Check" and "Hooks and CI" below.
 
 Dark mode is built, following `docs/changes/dark-mode/plan.md`. It follows the computer's setting until the toggle in the menu picks a mode, remembers a choice that differs from the computer, opens without a flash and fades when it switches. Light mode looks exactly as it did before, checked pixel for pixel on every screen. See "Dark mode" below.
 
@@ -89,7 +89,7 @@ The frontend's unit tests render the whole app with the API stubbed, using `rend
 
 - **Before each commit,** lefthook formats the staged files, then runs lint, types and gitleaks (`lefthook.yml`). It leaves out the tests so that committing stays quick. `npm install` sets it up.
 - **When a coding agent finishes a turn** with uncommitted changes, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick` and sends any failure back to it. It blocks only once in a row, so it can't loop.
-- **On every push to any branch,** GitHub Actions runs `.github/workflows/ci.yml`. It scans for secrets first, so a leak fails the run at once, then runs `npm run check` with the Chrome on GitHub's runner. If that fails, the Playwright report is attached to the run, with the traces of the tests that failed. It needs no secrets.
+- **On every push to any branch,** GitHub Actions runs `.github/workflows/ci.yml`. It scans for secrets first, so a leak fails the run at once, then runs `npm run check:quick`. It leaves out the end-to-end tests, so they run only on your own computer, with `npm run check`. It needs no secrets.
 - **`.env` is the person's own:** `.claude/hooks/protect-env.mjs` stops a coding agent changing `.env` or `.env.*`, apart from `.env.example`, and running any shell command that names one.
 
 ## Subagents
@@ -106,7 +106,7 @@ Two project subagents, in `.claude/agents/`, both on Sonnet. A coding agent load
 - All code gets the time from `backend/settings.py`. Tests set the clock with `ACCOUNTABLE_NOW`.
 - A date field that's only partly filled in holds `UNFINISHED`, from `frontend/src/lib/validate.ts`, so a form can refuse it. Any new check on a date has to allow for it.
 - `backend/records.py` holds the queries that several routes share. It isn't in the plan's list of files.
-- **CI runs on Linux, so a test can pass on a Mac and fail there.** Headless Chrome on Linux hides its scrollbars, and a slower machine shows timing races that a fast one hides.
+- **CI no longer runs the end-to-end tests, so nothing runs them on Linux.** When it did, some passed on a Mac and failed there: headless Chrome on Linux hides its scrollbars, and a slower machine shows timing races that a fast one hides. The unit tests still run on Linux in CI.
 - **The end-to-end tests fake the clock** (`page.clock.install` in `e2e/fixtures.ts`), and that includes `requestAnimationFrame`. A test that waits on it isn't waiting for the screen to redraw. The `arrows` helper in `e2e/pipeline.spec.ts` shows how to wait for real frames, and for dnd-kit to stop scrolling the page.
 - **The `watch` helpers in `e2e/pipeline.spec.ts` and `e2e/timeline.spec.ts` sample with `requestAnimationFrame`** under the fake clock, so they look on a timer rather than as the screen redraws. That makes them more likely to catch a state that lasts only a moment, not less, so when one fails, suspect the app first. The timeline's caught a real bug in CI: see "Review".
 - **Vite's proxy to the API opens a new connection for each request** (`frontend/vite.config.ts`). With Node's default of reusing connections, about one run in ten of a test that sends many requests in a row lost one, which never answered, so the test timed out. Found on December 22, 2026, in `problems.spec.ts`, and it was there before dark mode.
@@ -156,5 +156,5 @@ These are small, and still there:
 
 ## Not checked
 
-- Windows. The commands avoid anything that only works on Mac or Linux, but nobody has run them there. (Mac is checked by hand, and Linux by CI on every push.)
+- Windows. The commands avoid anything that only works on Mac or Linux, but nobody has run them there. (Mac is checked by hand. CI runs the quick checks on Linux on every push, but not the end-to-end tests.)
 - Browsers other than Chrome.

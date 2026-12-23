@@ -30,7 +30,7 @@ At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 
 `npm run check:quick` runs the same checks without the end-to-end tests. `npm run format` fixes the formatting. `docs/STATUS.md` says how to run one part.
 
-CI (`.github/workflows/ci.yml`) runs `npm run check` on Linux on every push, so a failure there may not show on a Mac. `gh run view <run id> --log-failed` shows what failed, and a failed run has the Playwright report attached, with traces. `docs/STATUS.md` lists the test traps that have failed there before.
+CI (`.github/workflows/ci.yml`) runs `npm run check:quick` on Linux on every push, so a failure there may not show on a Mac. It leaves out the end-to-end tests, so run `npm run check` before you push. `gh run view <run id> --log-failed` shows what failed.
 
 ## Hooks
 
