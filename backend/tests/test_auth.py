@@ -94,6 +94,15 @@ def test_the_stand_in_is_never_used_with_a_postgres_database(monkeypatch):
         auth.read_settings()
 
 
+def test_the_stand_in_is_never_used_on_render(monkeypatch):
+    # Render's settings can be left blank in its dashboard, which would otherwise be local mode.
+    monkeypatch.setenv("RENDER", "true")
+    with pytest.raises(SettingsProblem) as problem:
+        auth.read_settings()
+    for name in auth.SETTINGS:
+        assert name in str(problem.value)
+
+
 def test_the_database_must_be_postgres(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "sqlite:///somewhere.db")
     monkeypatch.setenv("SUPABASE_URL", SUPABASE_URL)

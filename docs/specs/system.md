@@ -77,7 +77,8 @@ On this computer without the Supabase settings, FastAPI uses the SQLite file `da
 
 - **The browser signs in with Supabase Auth**, by email and password, holding only the publishable key. Supabase gives it a token, which it sends with every request to the API and renews before it runs out.
 - **The server checks the token on every request** against Supabase's signing keys, and takes the person from it, never from anything else in the request.
-- **The stand-in Local user** is used only when none of the Supabase settings are set, or by `npm run dev:local`. It's never used when DATABASE_URL points at Postgres, so it can't be switched on in the deployed app.
+- **The stand-in Local user** is used only when none of the Supabase settings are set, or by `npm run dev:local`. It's never used when DATABASE_URL points at Postgres, or on Render, where the app won't start without all three settings, so it can't be switched on in the deployed app.
+- **Supabase's Data API can't reach the tables.** Supabase serves the `public` schema over HTTP to anyone with the publishable key. Every table there has row-level security on with no policies, so that way gives no rows and changes nothing. The server connects as the tables' owner, which row-level security doesn't bind. A new table needs it turned on in its migration too.
 - **The tests always use their own SQLite database and the stand-in**, whatever `.env` holds, so they never touch Supabase, run without the internet, and CI needs no secrets.
 
 ## Settings

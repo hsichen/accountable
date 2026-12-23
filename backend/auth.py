@@ -51,6 +51,12 @@ def read_settings() -> SignIn:
     given = {name: os.environ.get(name, "").strip() for name in SETTINGS}
     missing = [name for name, value in given.items() if not value]
     if len(missing) == len(SETTINGS):
+        # Render sets RENDER on every service, so a deploy with the settings left blank stops
+        # here rather than letting anyone on the internet sign in as Local user.
+        if os.environ.get("RENDER"):
+            raise SettingsProblem(
+                f"Accountable on Render needs all three Supabase settings: {', '.join(SETTINGS)}"
+            )
         return SignIn("local")
     if missing:
         raise SettingsProblem(

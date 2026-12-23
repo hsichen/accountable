@@ -95,7 +95,7 @@ class Api:
 @pytest.fixture(autouse=True)
 def no_supabase(monkeypatch):
     """Whatever the shell or .env holds, tests run locally and can't reach the internet."""
-    for name in (*auth.SETTINGS, "RENDER_EXTERNAL_HOSTNAME", "ACCOUNTABLE_FRONTEND"):
+    for name in (*auth.SETTINGS, "RENDER", "RENDER_EXTERNAL_HOSTNAME", "ACCOUNTABLE_FRONTEND"):
         monkeypatch.delenv(name, raising=False)
 
     def refuse(*_, **__):
