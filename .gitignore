@@ -45,7 +45,8 @@ htmlcov/
 coverage.xml
 coverage/
 
-# Local databases
+# Local databases, and the secret that signs Local user's sign-ins beside them
+local-secret
 *.db
 *.sqlite
 *.sqlite3

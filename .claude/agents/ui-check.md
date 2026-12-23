@@ -17,7 +17,7 @@ You check how Accountable looks and behaves in the browser. You report what you 
    - The area file for each page you check: `dashboard.md`, `pipeline.md`, `organizations.md`, `contacts.md` or `deals.md`. Add `activities.md` for the timeline on a contact or deal page, and `figures.md` wherever figures show.
 3. Find the pages to check: the "Screens" table in `docs/specs/common.md` and the routes in `frontend/src/app.tsx`. If the caller names pages, check only those.
 
-Check the app at http://localhost:5281, the copy that `npm run dev:local` starts. It signs in the stand-in Local user and uses the local SQLite file, whatever `.env` holds, so you never need a real password and never touch Supabase. Don't use `npm run dev` at port 5280, which may be signed in to the team's real data. Don't start the app yourself. If it doesn't load, stop and report that `npm run dev:local` isn't running.
+Check the app at http://localhost:5270, the copy that `npm run dev:local` starts. It signs in the stand-in Local user and uses the local SQLite file, whatever `.env` holds, so you never need a real password and never touch Supabase. Don't use `npm run dev` at port 5280, which may be signed in to the team's real data. Don't start the app yourself. If it doesn't load, stop and report that `npm run dev:local` isn't running.
 
 ## Don't change the data
 
@@ -30,7 +30,7 @@ Every change in the app is kept, so look but don't touch:
 
 ## Sign in first
 
-Start signed out: open http://localhost:5281 and check the sign-in screen in light and dark mode, the way you check a page below. Name its screenshots `sign-in-light.png` and `sign-in-dark.png`. Then press **Sign in as Local user** and wait for the dashboard.
+Start signed out: open http://localhost:5270 and check the sign-in screen in light and dark mode, the way you check a page below. Name its screenshots `sign-in-light.png` and `sign-in-dark.png`. Then press **Sign in as Local user** and wait for the dashboard.
 
 ## For each page
 

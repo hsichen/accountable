@@ -1,10 +1,12 @@
 from fastapi import APIRouter
 from sqlalchemy import Connection, delete, update
 
+from backend.auth import Author
 from backend.db import Reading, Writing, contacts, deals, organizations
 from backend.records import (
     RecordId,
     add,
+    changed,
     find,
     list_contacts,
     list_deals,
@@ -35,16 +37,20 @@ def open_one(connection: Reading, organization_id: RecordId):
 
 
 @router.post("", status_code=201)
-def add_one(connection: Writing, new: NewOrganization):
-    return opened(connection, add(connection, organizations, new.model_dump()))
+def add_one(connection: Writing, by: Author, new: NewOrganization):
+    return opened(connection, add(connection, organizations, new.model_dump(), by=by))
 
 
 @router.patch("/{organization_id}")
-def change(connection: Writing, organization_id: RecordId, changes: OrganizationChanges):
+def change(
+    connection: Writing, by: Author, organization_id: RecordId, changes: OrganizationChanges
+):
     find(connection, organizations, organization_id)
     if fields := changes.sent():
         connection.execute(
-            update(organizations).where(organizations.c.id == organization_id).values(fields)
+            update(organizations)
+            .where(organizations.c.id == organization_id)
+            .values({**fields, **changed(by)})
         )
     return opened(connection, organization_id)
 

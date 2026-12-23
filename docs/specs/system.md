@@ -23,8 +23,12 @@ On this computer without the Supabase settings, FastAPI uses the SQLite file `da
 | Dragging, by mouse and keyboard | dnd-kit |
 | Dialogs, pickers and menus | React Aria Components, which come unstyled, so the look is all ours |
 | Fonts | Fontsource packages, so they ship with the app and work offline |
-| Database | SQLAlchemy Core |
+| Database | SQLAlchemy Core, with psycopg to reach Postgres |
+| Bringing the tables up to date | Alembic |
 | Checking what the API receives | Pydantic, which comes with FastAPI |
+| Checking a sign-in | PyJWT, against Supabase's published keys |
+| Time zones by name, on every system including Windows | tzdata |
+| Signing in from the browser | `@supabase/auth-js` |
 
 `package-lock.json` and `uv.lock` fix the versions.
 
@@ -58,10 +62,13 @@ On this computer without the Supabase settings, FastAPI uses the SQLite file `da
 | The same for `/api/contacts` and `/api/deals` | One contact or deal comes with its links and its timeline |
 | `POST /api/deals/{id}/move` | Moves a deal to a stage, before a given deal or at the end. Takes the new close date when reopening |
 | `POST /api/activities`, `PATCH`, `DELETE /api/activities/{id}` | Logs, changes or deletes an activity, including marking it done |
+| `GET /api/config` | How to sign in: with Supabase, giving its address and publishable key, or as the stand-in Local user. Needs no sign-in |
+| `POST /api/local-sign-in` | Signs in the stand-in Local user, only on this computer without the Supabase settings. Needs no sign-in |
+| `GET /api/me` | The person signed in: their id, name and email |
 
-- **Every request needs a sign-in**, as "Sign-in" below says. Without one, the API answers 401 and reads and changes nothing.
+- **Every request needs a sign-in**, as "Sign-in" below says. Without one, the API answers 401 and reads and changes nothing. The only exceptions are the two that signing in itself needs: `GET /api/config` and, on this computer, `POST /api/local-sign-in`.
 - **The server applies every rule** in "Records and rules", so the board, the forms and any later client behave the same. It also fills in who added and who changed a record, from the sign-in, and ignores any such field sent with the request. Reopening a deal without a new close date is refused.
-- Lists return every record. Each table's search, sorting and filtering happen in the browser, which is instant at a few hundred records.
+- Lists return every record. Each table's search, sorting and filtering happen in the browser, which is instant at a few hundred records. So does the search box in the menu bar, on the same three lists, which makes it the same on SQLite and Postgres.
 - The board works out its own figures from the deals it has, so they change as a card lands. It then refreshes from the server.
 - A refused request returns a message for each field, which the form shows. A missing record returns 404, including one someone else has just deleted.
 - Any address that doesn't start with `/api` returns the built React app, so a reload or a shared link to `/deals/12` works.
@@ -91,8 +98,8 @@ On this computer without the Supabase settings, FastAPI uses the SQLite file `da
 - **`npm run dev`** starts everything and prints the address to open, `http://localhost:5280`. If that address is taken, it says so and stops.
   - **Without the settings**, it uses the local SQLite file and the stand-in Local user, and works offline as it did before sign-in.
   - **With the settings**, it uses Supabase and real sign-in. That's the team's real data, the same as on Render.
-- **`npm run dev:local`** starts a second copy at `http://localhost:5281`, with the local SQLite file and the stand-in Local user, ignoring the Supabase settings in `.env`. It can run beside `npm run dev`. ui-check uses it, so checking the screens never needs a real password or touches Supabase. If its address is taken, it says so and stops.
-- **The built app** runs the way Render runs it, with `npm run build` then `npm start`: one server for the app and the API, the tables brought up to date first, and the settings from `.env`.
+- **`npm run dev:local`** starts a second copy at `http://localhost:5270`, with the local SQLite file and the stand-in Local user, ignoring the Supabase settings in `.env`. It can run beside `npm run dev`. ui-check uses it, so checking the screens never needs a real password or touches Supabase. If its address is taken, it says so and stops.
+- **The built app** runs the way Render runs it, with `npm run build` then `npm start`, at `http://localhost:8260`: one server for the app and the API, the tables brought up to date first, and the settings from `.env`.
 - Every change is kept: it's still there after a browser refresh and after a restart.
 - **`npm run seed`** erases every change in the local SQLite file without asking and puts the sample data back. It works while the app is running, and `docs/STATUS.md` warns what it does. When DATABASE_URL points at Postgres it refuses and changes nothing, so nobody wipes the team's data by mistake.
 - The database is created and filled with the sample data the first time the app starts on an empty one, SQLite or Postgres. After that it's never refilled by itself, even if every record is deleted.

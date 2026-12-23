@@ -128,7 +128,7 @@ describe('on the dashboard', () => {
     await screen.findByRole('region', { name: 'Follow-ups' })
     await userEvent.click(box('Send the revised quote'))
     expect((await within(panel()).findByRole('alert')).textContent).toBe(
-      "Accountable isn't responding. Check that it's still running, then try again",
+      "Accountable isn't responding. Check your internet connection, then try again",
     )
     expect(box('Send the revised quote').matches(':checked')).toBe(false)
   })

@@ -1,8 +1,9 @@
 from fastapi import APIRouter
 from sqlalchemy import Connection, delete, update
 
+from backend.auth import Author
 from backend.db import Writing, activities, contacts, deals
-from backend.records import RecordId, add, check_link, find
+from backend.records import RecordId, add, changed, check_link, find
 from backend.rules import Refused
 from backend.schemas import ActivityChanges, NewActivity
 from backend.timeline import list_activities
@@ -16,18 +17,18 @@ def opened(connection: Connection, activity_id: int) -> dict:
 
 
 @router.post("", status_code=201)
-def log(connection: Writing, new: NewActivity):
+def log(connection: Writing, by: Author, new: NewActivity):
     if (new.contact_id is None) == (new.deal_id is None):
         raise Refused(about="Choose one contact or one deal")
     check_link(connection, contacts, "contact_id", new.contact_id)
     check_link(connection, deals, "deal_id", new.deal_id)
-    return opened(connection, add(connection, activities, _tidy(new.model_dump())))
+    return opened(connection, add(connection, activities, _tidy(new.model_dump()), by=by))
 
 
 @router.patch("/{activity_id}")
-def change(connection: Writing, activity_id: RecordId, changes: ActivityChanges):
+def change(connection: Writing, by: Author, activity_id: RecordId, changes: ActivityChanges):
     activity = find(connection, activities, activity_id)
-    fields = _tidy({**activity, **changes.sent()})
+    fields = {**_tidy({**activity, **changes.sent()}), **changed(by)}
     connection.execute(update(activities).where(activities.c.id == activity_id).values(fields))
     return opened(connection, activity_id)
 

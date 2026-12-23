@@ -61,6 +61,7 @@ def test_what_each_entry_returns(api):
         "follow_up_date": "2026-12-21",
         "next_step": "Send the quote",
         "done": False,
+        "created_by_name": "Local user",
         "about": about,
     }
     api.patch(f"deals/{deal}", {"stage": "Qualified"})

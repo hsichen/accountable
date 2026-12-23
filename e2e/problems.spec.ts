@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { dialog, menu, picker, press, row, saved } from './helpers'
 
@@ -8,10 +8,10 @@ const stop = (page: Page) => page.route('**/api/**', (route) => route.abort())
 const start = (page: Page) => page.unroute('**/api/**')
 
 /** Deletes every record of every kind. */
-async function deleteEverything(page: Page) {
+async function deleteEverything(api: APIRequestContext) {
   for (const kind of ['deals', 'contacts', 'organizations']) {
-    const records = (await (await page.request.get(`/api/${kind}`)).json()) as { id: number }[]
-    for (const { id } of records) await page.request.delete(`/api/${kind}/${id}`)
+    const records = (await (await api.get(`/api/${kind}`)).json()) as { id: number }[]
+    for (const { id } of records) await api.delete(`/api/${kind}/${id}`)
   }
 }
 
@@ -109,8 +109,8 @@ test('no matches says what was searched for, and can be cleared', async ({ page 
   }
 })
 
-test('with no data at all, every screen says what goes there', async ({ page }) => {
-  await deleteEverything(page)
+test('with no data at all, every screen says what goes there', async ({ page, api }) => {
+  await deleteEverything(api)
   const messages = {
     '/organizations': 'The companies you do business with go here',
     '/contacts': 'The people you deal with go here',
@@ -153,9 +153,9 @@ for (const [what, name] of [
   ['a 200-character word', word],
   ['a name with symbols', odd],
 ] as const) {
-  test(`${what} is shown as typed, and breaks no screen`, async ({ page }) => {
+  test(`${what} is shown as typed, and breaks no screen`, async ({ page, api }) => {
     const send = async (kind: string, data: object) =>
-      (await (await page.request.post(`/api/${kind}`, { data })).json()) as { id: number }
+      (await (await api.post(`/api/${kind}`, { data })).json()) as { id: number }
     const organization = await send('organizations', { name, industry: name })
     const contact = await send('contacts', {
       name,

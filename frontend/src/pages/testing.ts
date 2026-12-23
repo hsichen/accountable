@@ -1,4 +1,4 @@
-import { makeDeal } from '../lib/testing'
+import { addedByDana, makeDeal } from '../lib/testing'
 import type {
   Activity,
   Contact,
@@ -22,6 +22,7 @@ export function makeOrganization(fields: Partial<Organization> = {}): Organizati
     deal_count: 0,
     open_deal_count: 0,
     open_value: 0,
+    ...addedByDana,
     ...fields,
   }
 }
@@ -38,6 +39,7 @@ export function makeContact(fields: Partial<Contact> = {}): Contact {
     organization_name: 'Harbor & Pine Hotels',
     activity_count: 0,
     deal_count: 0,
+    ...addedByDana,
     ...fields,
   }
 }
@@ -69,6 +71,7 @@ export function makeActivity(fields: Partial<Activity> = {}): Activity {
     follow_up_date: null,
     next_step: null,
     done: false,
+    created_by_name: 'Dana Reyes',
     about: { kind: 'contact', id: 1, name: 'Maya Okafor', organization_name: null },
     ...fields,
   }

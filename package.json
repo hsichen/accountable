@@ -11,8 +11,11 @@
   },
   "scripts": {
     "dev": "concurrently --kill-others --names backend,frontend \"npm run --silent dev:backend\" \"npm run --silent dev:frontend\"",
-    "dev:backend": "uv run uvicorn backend.main:app --host 127.0.0.1 --port 8280 --log-level warning",
+    "dev:backend": "node scripts/backend.mjs",
     "dev:frontend": "npm run --silent dev --workspace frontend",
+    "dev:local": "node scripts/dev-local.mjs",
+    "build": "npm run --silent build --workspace frontend",
+    "start": "node scripts/backend.mjs --serve",
     "seed": "uv run python -m backend.seed",
     "check": "npm run check:quick && npm run test:e2e",
     "check:quick": "concurrently --group --names format,lint,secrets,unit \"npm run --silent format:check\" \"npm run --silent lint\" \"npm run --silent secrets\" \"npm run --silent test:unit\"",

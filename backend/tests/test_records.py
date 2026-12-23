@@ -76,6 +76,10 @@ def test_what_an_organization_returns(api):
         "deal_count": 0,
         "open_deal_count": 0,
         "open_value": 0,
+        "created_at": "2026-12-18T10:00",
+        "created_by_name": "Local user",
+        "updated_at": None,
+        "updated_by_name": None,
         "contacts": [],
         "deals": [],
     }
@@ -93,6 +97,10 @@ def test_what_a_contact_returns(api):
         "organization_name": "Vantry Logistics",
         "activity_count": 0,
         "deal_count": 0,
+        "created_at": "2026-12-18T10:00",
+        "created_by_name": "Local user",
+        "updated_at": None,
+        "updated_by_name": None,
         "deals": [],
         "timeline": [],
     }
@@ -114,8 +122,11 @@ def test_what_a_deal_returns(api):
         "probability": 15,
         "close_date": "2026-12-01",
         "position": 0,
-        "created_at": "2026-12-18T10:00",
         "activity_count": 0,
+        "created_at": "2026-12-18T10:00",
+        "created_by_name": "Local user",
+        "updated_at": None,
+        "updated_by_name": None,
         "timeline": [],
     }
 

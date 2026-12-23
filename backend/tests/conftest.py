@@ -1,16 +1,39 @@
+import socket
+
 import pytest
 from fastapi.testclient import TestClient
 
-from backend import settings
-from backend.db import metadata, open_database
+from backend import auth, settings
+from backend.auth import Person
+from backend.db import open_database
 from backend.main import app
+from backend.migrate import create_current
+
+DANA = Person(id="dana", email="dana.reyes@example.com", name="Dana Reyes")
+SAM = Person(id="sam", email="sam.ortiz@example.com", name="Sam Ortiz")
 
 
 class Api:
-    """Calls the API the way the browser does, and expects success unless told otherwise."""
+    """Calls the API the way the browser does, and expects success unless told otherwise.
+
+    It starts signed in as Local user, the stand-in, with no time zone, which the API reads as UTC.
+    """
 
     def __init__(self, client: TestClient):
         self.client = client
+        self.as_person(auth.LOCAL_USER)
+
+    def as_person(self, person: Person) -> "Api":
+        self.client.headers["Authorization"] = f"Bearer {auth.local_token(person)}"
+        return self
+
+    def signed_out(self) -> "Api":
+        self.client.headers.pop("Authorization", None)
+        return self
+
+    def in_time_zone(self, zone: str) -> "Api":
+        self.client.headers["X-Time-Zone"] = zone
+        return self
 
     def call(
         self,
@@ -69,9 +92,22 @@ class Api:
         return self.post("activities", body)
 
 
+@pytest.fixture(autouse=True)
+def no_supabase(monkeypatch):
+    """Whatever the shell or .env holds, tests run locally and can't reach the internet."""
+    for name in (*auth.SETTINGS, "RENDER_EXTERNAL_HOSTNAME", "ACCOUNTABLE_FRONTEND"):
+        monkeypatch.delenv(name, raising=False)
+
+    def refuse(*_, **__):
+        raise OSError("Tests don't connect to anything outside this computer")
+
+    monkeypatch.setattr(socket, "create_connection", refuse)
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+
+
 @pytest.fixture
 def clock(monkeypatch):
-    """Sets the time. Friday, December 18, 2026 at 10:00 unless a test moves it."""
+    """Sets the time in UTC. Friday, December 18, 2026 at 10:00 unless a test moves it."""
 
     def move(moment: str) -> None:
         monkeypatch.setenv("ACCOUNTABLE_NOW", moment)
@@ -92,9 +128,9 @@ def database(tmp_path, monkeypatch, clock):
 @pytest.fixture
 def api(database):
     """The app with empty tables. It fills only a new database, so these stay empty."""
-    engine = open_database(database)
+    engine = open_database(settings.sqlite_url(database))
     with engine.begin() as connection:
-        metadata.create_all(connection)
+        create_current(connection)
     engine.dispose()
     with TestClient(app, base_url="http://localhost") as client:
         yield Api(client)

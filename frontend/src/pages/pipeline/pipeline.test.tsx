@@ -269,7 +269,7 @@ test('a move that fails to save goes back, slides there, and says why', async ()
 
   const problem = await screen.findByText(/^Couldn't move Car park/)
   expect(problem.textContent).toBe(
-    "Couldn't move Car park, so it went back. Accountable isn't responding. Check that it's still running, then try again.",
+    "Couldn't move Car park, so it went back. Accountable isn't responding. Check your internet connection, then try again.",
   )
   expect(cardsIn('New')).toEqual(['Lobby lights', 'Car park', 'Stairwells'])
   expect(cardsIn('Qualified')).toEqual(['Brewhouse'])

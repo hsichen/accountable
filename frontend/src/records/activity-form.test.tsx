@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { makeDeal } from '../lib/testing'
+import { addedByDana, makeDeal } from '../lib/testing'
 import type { Activity, OpenedContact } from '../lib/types'
 import { Reply, renderApp } from '../test-app'
 
@@ -27,6 +27,7 @@ const activity = (fields: Partial<Activity>): Activity => ({
   next_step: null,
   done: false,
   about: { kind: 'deal', id: 6, name: 'Lighting controls', organization_name: null },
+  created_by_name: 'Dana Reyes',
   ...fields,
 })
 
@@ -149,6 +150,7 @@ test("logging on a contact's page logs it about them", async () => {
     organization_name: null,
     activity_count: 0,
     deal_count: 0,
+    ...addedByDana,
     deals: [],
     timeline: [],
   }

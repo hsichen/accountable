@@ -2,7 +2,7 @@
 
 from sqlalchemy import Connection, select
 
-from backend.db import activities, contacts, deals, organizations, stage_changes
+from backend.db import activities, contacts, deals, organizations, stage_changes, users
 from backend.records import to_minute
 
 _contact_organization = organizations.alias("contact_organization")
@@ -64,7 +64,8 @@ def list_activities(connection: Connection, *where) -> list[dict]:
 
 def _when_added(added_at, row, happened_at=None):
     # Times are shown to the minute. Within the same minute, the one added last comes first.
-    return to_minute(happened_at or added_at), added_at, row["id"]
+    shown = (happened_at or added_at).replace(second=0, microsecond=0)
+    return shown, added_at, row["id"]
 
 
 def _find_activities(connection: Connection, *where, limit: int | None = None):
@@ -74,9 +75,11 @@ def _find_activities(connection: Connection, *where, limit: int | None = None):
             contacts.c.name.label("contact_name"),
             _contact_organization.c.name.label("contact_organization_name"),
             *_about_deal,
+            users.c.name.label("created_by_name"),
         )
         .select_from(
             activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id)
+            .outerjoin(users, activities.c.created_by == users.c.id)
             .outerjoin(deals, activities.c.deal_id == deals.c.id)
             .outerjoin(
                 _contact_organization,
@@ -106,6 +109,7 @@ def _activity(row) -> dict:
         "follow_up_date": row["follow_up_date"],
         "next_step": row["next_step"],
         "done": row["done"],
+        "created_by_name": row["created_by_name"],
         "about": _about(row, kind),
     }
 

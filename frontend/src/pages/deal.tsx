@@ -26,6 +26,7 @@ export function DealPage() {
         <>
           <RecordHead
             name={deal.name}
+            record={deal}
             about={[deal.organization_name, deal.contact_name].filter(Boolean).join(', ')}
             kind="deals"
             id={deal.id}
@@ -71,7 +72,6 @@ export function DealPage() {
                         </Link>
                       ),
                     ],
-                    ['Created', shortDate(deal.created_at.slice(0, 10))],
                   ]}
                 />
               </Panel>

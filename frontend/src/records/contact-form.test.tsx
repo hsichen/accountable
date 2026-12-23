@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import type { Contact, OpenedOrganization, Organization } from '../lib/types'
+import { addedByDana } from '../lib/testing'
 import { Reply, renderApp } from '../test-app'
 
 const organization = (fields: Partial<Organization>): Organization => ({
@@ -14,6 +15,7 @@ const organization = (fields: Partial<Organization>): Organization => ({
   deal_count: 0,
   open_deal_count: 0,
   open_value: 0,
+  ...addedByDana,
   ...fields,
 })
 
@@ -28,6 +30,7 @@ const contact = (fields: Partial<Contact>): Contact => ({
   organization_name: null,
   activity_count: 0,
   deal_count: 0,
+  ...addedByDana,
   ...fields,
 })
 

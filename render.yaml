@@ -1,0 +1,24 @@
+# Render's blueprint for Accountable: one free web service that serves the built app and its API.
+# The three settings are entered in Render's dashboard, never here. docs/STATUS.md says how.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    # The build needs the Python libraries and Node, for the frontend. The dev libraries are the
+    # tests', and the start command's `uv run` would install them anyway, so they're kept.
+    buildCommand: pip install uv && uv sync --frozen && npm ci && npm run build
+    # Brings the tables up to date, then serves on Render's PORT.
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: PYTHON_VERSION
+        value: '3.12'
+      - key: NODE_VERSION
+        value: '24'
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

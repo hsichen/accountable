@@ -6,6 +6,8 @@ import { RouterProvider } from 'react-router/dom'
 import { vi } from 'vitest'
 import { routes } from './app'
 import { createQueryClient } from './lib/queries'
+import { Session, SessionProvider } from './lib/session'
+import type { Person } from './lib/types'
 
 /** A reply with its own status, such as `new Reply(422, { errors: { name: 'Enter a name' } })`. */
 export class Reply {
@@ -54,11 +56,18 @@ export function stubApi(answers: Answers) {
   return { requests, unanswered }
 }
 
+export const LOCAL_USER: Person = { id: 'local', name: 'Local user', email: 'local@example.com' }
+
 /**
  * Renders the whole app at an address, as a person would see it, with the API answered by
- * `answers`. Failed loads aren't retried, so a test sees a failure at once.
+ * `answers`. It's signed in as Local user unless `session` says otherwise. Failed loads aren't
+ * retried, so a test sees a failure at once.
  */
-export function renderApp(address: string, answers: Answers) {
+export function renderApp(
+  address: string,
+  answers: Answers,
+  { session = Session.signedInAs(LOCAL_USER) }: { session?: Session } = {},
+) {
   const api = stubApi(answers)
   const client = createQueryClient()
   client.setDefaultOptions({
@@ -68,10 +77,12 @@ export function renderApp(address: string, answers: Answers) {
   const router = createMemoryRouter(routes, { initialEntries: [address] })
   const view = render(
     <I18nProvider locale="en-US">
-      <QueryClientProvider client={client}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
+      <SessionProvider session={session}>
+        <QueryClientProvider client={client}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </SessionProvider>
     </I18nProvider>,
   )
-  return { ...view, ...api, router, client }
+  return { ...view, ...api, router, client, session }
 }

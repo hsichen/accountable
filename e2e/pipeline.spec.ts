@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { dialog, fillDay, menu, press, row, saved, timeline } from './helpers'
 
@@ -82,13 +82,12 @@ async function arrows(page: Page, ...keys: ('Up' | 'Down' | 'Left' | 'Right')[])
 }
 
 /** Deletes every deal in a stage, so its column is empty. */
-async function emptyColumn(page: Page, stage: string) {
-  const deals = (await (await page.request.get('/api/deals')).json()) as {
+async function emptyColumn(api: APIRequestContext, stage: string) {
+  const deals = (await (await api.get('/api/deals')).json()) as {
     id: number
     stage: string
   }[]
-  for (const deal of deals)
-    if (deal.stage === stage) await page.request.delete(`/api/deals/${deal.id}`)
+  for (const deal of deals) if (deal.stage === stage) await api.delete(`/api/deals/${deal.id}`)
 }
 
 /** Notes a card's place on every frame, so a test can tell sliding from jumping. */
@@ -164,8 +163,8 @@ test('dragging within a column, up, down and to the end', async ({ page }) => {
   expect(await names(page, 'Negotiation')).toEqual(end)
 })
 
-test('dragging into an empty column, and into a long one', async ({ page }) => {
-  await emptyColumn(page, 'Proposal')
+test('dragging into an empty column, and into a long one', async ({ page, api }) => {
+  await emptyColumn(api, 'Proposal')
   await page.reload()
   await expect(heading(page, 'Proposal')).toContainText('$0')
   await drag(page, 'Boathouse floodlights', { endOf: 'Proposal' })
@@ -231,7 +230,7 @@ test('by keyboard into a column longer than the window', async ({ page }) => {
   await expect(column(page, 'Won').locator('[data-deal]').last()).toBeInViewport({ ratio: 0.95 })
 })
 
-test('two quick drags both save, in order', async ({ page }) => {
+test('two quick drags both save, in order', async ({ page, api }) => {
   await page.route('**/move', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 400))
     await route.continue()
@@ -242,7 +241,7 @@ test('two quick drags both save, in order', async ({ page }) => {
   await page.waitForLoadState('networkidle')
   await expect
     .poll(async () => {
-      const deals = (await (await page.request.get('/api/deals')).json()) as {
+      const deals = (await (await api.get('/api/deals')).json()) as {
         name: string
         stage: string
       }[]

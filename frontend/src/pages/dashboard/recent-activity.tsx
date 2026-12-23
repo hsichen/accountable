@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { moment } from '../../lib/dates'
+import { addedBy } from '../../lib/people'
 import { stageColors } from '../../lib/stages'
 import type { TimelineEntry } from '../../lib/types'
 import { aboutPath, aboutText } from './about'
@@ -28,7 +29,7 @@ export const RecentActivity = ({ entries }: { entries: TimelineEntry[] }) => (
                 <strong>{entry.description}</strong>
                 <span className="soft">
                   {entry.type} {entry.about.kind === 'contact' ? 'with' : 'about'}{' '}
-                  {aboutText(entry.about)}
+                  {aboutText(entry.about)}, added by {addedBy(entry.created_by_name)}
                 </span>
               </>
             )}

@@ -48,6 +48,7 @@ test('each entry says what happened, to whom, and when, and links to them', asyn
         follow_up_date: null,
         next_step: null,
         done: false,
+        created_by_name: 'Dana Reyes',
         about: { kind: 'contact', id: 9, name: 'Joel Friedman', organization_name: null },
       },
       {
@@ -59,6 +60,7 @@ test('each entry says what happened, to whom, and when, and links to them', asyn
         follow_up_date: null,
         next_step: null,
         done: false,
+        created_by_name: null,
         about: { kind: 'deal', id: 4, name: 'Brewhouse', organization_name: 'Copperline Brewing' },
       },
     ]),
@@ -66,8 +68,8 @@ test('each entry says what happened, to whom, and when, and links to them', asyn
   await screen.findByRole('region', { name: 'Recent activity' })
   expect(lines()).toEqual([
     'Moved from Proposal to NegotiationBrewhouse, Copperline Brewing9:05 AM today',
-    'Talked through the quoteCall with Joel Friedman2:30 PM today',
-    'Wants sealed fixturesNote about Brewhouse, Copperline BrewingDec 14',
+    'Talked through the quoteCall with Joel Friedman, added by Dana Reyes2:30 PM today',
+    'Wants sealed fixturesNote about Brewhouse, Copperline Brewing, added by Sample dataDec 14',
   ])
   expect(
     within(panel())

@@ -15,26 +15,24 @@ Everything under `backend/`, and the Python dependencies.
 | `pyproject.toml`, `uv.lock` | Add `alembic`, `psycopg[binary]`, `pyjwt[crypto]` and `tzdata`. The case for each is under "New dependencies" |
 | `backend/settings.py` | `database_url()`: `DATABASE_URL`, with `postgresql://` turned into `postgresql+psycopg://`, or the SQLite file as today. `now()` returns UTC. A context variable holds the viewer's time zone for the request: `today()` is the viewer's date, and `to_viewer()` and `from_viewer()` convert a stored UTC time. `ACCOUNTABLE_NOW` becomes a UTC moment |
 | `backend/db.py` | `open_database(url)` for SQLite or Postgres, with SQLite's `autocommit` setting only on SQLite. New `users` table. `created_by`, `updated_at` and `updated_by` on `organizations`, `contacts`, `deals` and `activities`, as `system.md` says |
-| `backend/migrate.py` (new) | `prepare(engine)`: runs the migrations, then fills a database that was empty with the sample data. An old SQLite file with tables but no migration record is marked as being at the first migration, then brought up to date. Called when the app starts and by `seed.py` |
+| `backend/migrate.py` (new) | `prepare(engine)`: runs the migrations, then fills a database that was empty with the sample data. An old SQLite file with tables but no migration record is marked as being at the first migration, then brought up to date. Called when the app starts. `bring_up_to_date` (the migrations alone) and `fill` (the sample data, generated in Los Angeles time and stored in UTC) live here too, so `seed.py` and `prepare` share them without importing each other. `create_current` makes a new database at the latest migration in one step, for the tests |
 | `backend/migrations/env.py`, `backend/migrations/script.py.mako` (new) | Alembic's setup, configured from Python, so there's no `alembic.ini`. SQLite uses batch mode, because it can't alter a column in place |
 | `backend/migrations/versions/0001_first_tables.py` (new) | The five tables as they are on `main` |
 | `backend/migrations/versions/0002_people_and_utc.py` (new) | `users`, the new columns, and every stored time in an existing SQLite file moved from the computer's local time to UTC. A new database has nothing to move |
 | `backend/auth.py` (new) | `sign_in_mode()`: Supabase when all three settings are set, local when none are. Fails at start-up, naming what's missing, when only some are, and refuses local whenever `DATABASE_URL` points at Postgres. `signed_in`, a dependency that reads the `Authorization` header. It checks a Supabase token against the project's keys, with audience `authenticated` and issuer `<SUPABASE_URL>/auth/v1`, or a local token against the local secret, and gives a `Person` (id, email, name). `remember(connection, person)` keeps the `users` row current, writing only when the row is new or has changed. The name comes from `user_metadata.display_name`, then `full_name`, then `name`, then the email before the @ |
 | `backend/routes/session.py` (new) | `GET /api/config`, open to anyone: `{"sign_in": "local"}` or `{"sign_in": "supabase", "supabase_url", "publishable_key"}`. `POST /api/local-sign-in`, local mode only and a 404 otherwise: a token for Local user, signed with a secret kept in `data/local-secret`, which is made on first use. `GET /api/me`: the person, after `remember` |
-| `backend/main.py` | Lifespan: `open_database(settings.database_url())`, then `migrate.prepare`. Every router except `session`'s open routes depends on `signed_in`. Middleware reads `X-Time-Zone` into the context variable, using UTC when it's missing or unknown. Allowed hosts are localhost, plus `RENDER_EXTERNAL_HOSTNAME` when Render sets it. When `frontend/dist` exists (or `ACCOUNTABLE_FRONTEND` names another folder), the app serves its files, and any path not under `/api` gets `index.html` |
+| `backend/main.py` | Lifespan: `auth.read_settings()` first, so a bad mix stops the start, then `open_database(settings.database_url())`, then `migrate.prepare`. Every router except `session`'s open routes depends on `signed_in`. A plain ASGI middleware, `ViewerTimeZone`, reads `X-Time-Zone` into the context variable, using UTC when it's missing or unknown. Allowed hosts are localhost, plus `RENDER_EXTERNAL_HOSTNAME` when Render sets it. When `frontend/dist` exists (or `ACCOUNTABLE_FRONTEND` names another folder), the app serves its files, and any path not under `/api` gets `index.html` |
 | `backend/records.py` | `add()` takes the person and fills `created_by`. A new `changed()` fills `updated_at` and `updated_by`. The lists and opened records add `created_by_name`, `created_at`, `updated_by_name` and `updated_at`, by joining `users` twice. `to_minute()` turns a UTC time into the viewer's local minute |
 | `backend/timeline.py` | Activities carry `created_by_name`. Times go out through `to_minute()` |
 | `backend/schemas.py` | `happened_at` is read in the viewer's time zone and kept in UTC. "Can't be in the future" compares UTC with UTC |
 | `backend/routes/organizations.py`, `contacts.py`, `deals.py`, `activities.py` | Take the person from `signed_in`, add with `created_by` and change with `changed()`. In a move, only the moved deal is marked changed, not the deals that shift around it. A record deleted by someone else is still a 404 |
-| `backend/routes/dashboard.py` | `today()` is the viewer's |
-| `backend/seed.py` | Refuses when `DATABASE_URL` points at Postgres, and says why. Otherwise `prepare`, then replace everything with the sample data. No more `create_all` |
-| `backend/sample_data.py` | Times of day are written for America/Los_Angeles and stored in UTC, so the made-up team's day looks like a working day. `created_by` is empty |
+| `backend/seed.py` | Refuses when `DATABASE_URL` points at Postgres, and says why, before connecting. Otherwise `migrate.bring_up_to_date`, then `migrate.fill`. No more `create_all` |
 | `backend/tests/conftest.py` | Autouse: removes the three settings from the environment, and blocks outgoing network connections. `Api` signs in as Local user by default. New helpers: `api.as_person(id, name, email)`, `api.signed_out()` and `api.in_time_zone(zone)` |
 | `backend/tests/test_auth.py` (new) | See "Proof" |
 | `backend/tests/test_migrations.py` (new) | See "Proof" |
 | `backend/tests/test_people.py` (new) | See "Proof" |
 | `backend/tests/test_serving.py` (new) | See "Proof" |
-| `backend/tests/test_settings.py`, `test_startup.py`, `test_records.py`, `test_timeline.py`, `test_dashboard.py`, `test_moves.py`, `test_sample_data.py` | Updated for sign-in, UTC and who added a record |
+| `backend/tests/test_settings.py`, `test_startup.py`, `test_records.py`, `test_timeline.py` | Updated for sign-in, UTC and who added a record. `routes/dashboard.py`, `sample_data.py` and the other tests needed no change: `today()` became the viewer's inside `settings.py`, and `migrate.fill` moves the sample times to UTC |
 
 **Uses:** nothing from the other parts.
 
@@ -43,22 +41,25 @@ Everything under `backend/`, and the Python dependencies.
 | File | Change |
 |---|---|
 | `frontend/package.json`, `package-lock.json` | Add `@supabase/auth-js`. Add a `build` script, `vite build` |
-| `frontend/src/lib/session.ts` (new) | Reads `/api/config` once, then gives one interface either way: `useSession()` returns `{ state: 'loading' \| 'signed-out' \| 'signed-in', person, signIn, signInLocally, signOut }`, plus `currentToken()` for `api.ts`. Supabase mode uses `@supabase/auth-js`, which keeps the session in `localStorage` and renews it. Local mode keeps the token from `/api/local-sign-in` in `localStorage` |
-| `frontend/src/lib/api.ts` | Sends `Authorization: Bearer <token>` and `X-Time-Zone` on every request. A 401 tells `session.ts` the sign-in has ended. `NOT_RESPONDING` becomes "Accountable isn't responding. Check your internet connection, then try again" |
+| `frontend/src/lib/session.ts` (new) | Reads `/api/config` once, then gives one interface either way: A `Session` class, given to the app by `SessionProvider`. `useSession()` returns `{ view, tryAgain, signIn, signInLocally, signOut }`, where `view.status` is `'loading' \| 'unreachable' \| 'signed-out' \| 'signed-in'`, with `local` and `person`. `SessionProvider` connects the session's `currentToken()` and `ended()` to `api.ts`. `start()` called twice at once, as strict mode does, asks once. `Session.signedInAs(person)` is for tests. Supabase mode uses `@supabase/auth-js`, which keeps the session in `localStorage` and renews it. Local mode keeps the token from `/api/local-sign-in` in `localStorage` |
+| `frontend/src/lib/api.ts` | Sends `Authorization: Bearer <token>` and `X-Time-Zone` on every request. A 401 tells `session.ts` the sign-in has ended, through `connectSession({ currentToken, ended })`. `NOT_RESPONDING` becomes "Accountable isn't responding. Check your internet connection, then try again" |
 | `frontend/src/lib/people.ts` (new) | `initials(name)` and `addedBy(name)`, which gives "Sample data" for an empty name |
-| `frontend/src/lib/types.ts` | `created_by_name`, `created_at`, `updated_by_name` and `updated_at` on records, and `created_by_name` on timeline activities. `Person` |
+| `frontend/src/lib/types.ts` | `Authored`: `created_by_name`, `created_at`, `updated_by_name` and `updated_at`, on organizations, contacts and deals, and `created_by_name` on timeline activities. `Person` |
+| `frontend/src/lib/queries.ts` | A load refused with a 401 isn't tried again, since the sign-in screen is already showing |
+| `frontend/src/components/fields.tsx` | `TextInput` takes `signIn: 'email' \| 'password'`, which sets the field's type and what browsers and password managers may fill in |
+| `frontend/src/components/messages.tsx` | `Loading` is exported, for `SignedIn` to use while it finds out who is signed in |
 | `frontend/src/pages/sign-in.tsx`, `sign-in.module.css` (new) | The sign-in screen in `sign-in.md`, in both modes, with the local variant |
-| `frontend/src/components/signed-in.tsx` (new) | Shows the sign-in screen until someone has signed in, then its children, at the same address. On sign-out it clears the query cache |
+| `frontend/src/components/signed-in.tsx`, `signed-in.module.css` (new) | Shows the sign-in screen until someone has signed in, then its children, at the same address. While it finds out, "Loading"; when the API doesn't answer, the "not responding" message with Try again. On sign-out it clears the query cache. With no menu bar, there's no toggle to follow the computer between light and dark, so it calls `useMode()` itself on those screens. Phase 3 must keep that working with `useTheme()` |
 | `frontend/src/components/added-by.tsx`, `added-by.module.css` (new) | "Added by Dana Reyes, Dec 18" and "Last changed by …", under a record's name |
 | `frontend/src/app.tsx`, `app.module.css` | Wraps the layout in `SignedIn`, and imports `TopBar` from Part C in place of the `Header` written here today. Header styles move out to Part C's file |
 | `frontend/src/pages/record-page.tsx` | `RecordHead` shows `AddedBy` |
 | `frontend/src/pages/organization.tsx`, `contact.tsx`, `deal.tsx` | Pass the who-added fields. The deal page's "Created" row goes, because the added line replaces it |
-| `frontend/src/components/timeline.tsx`, `frontend/src/pages/dashboard/recent-activity.tsx` | Show who added each activity |
-| `frontend/src/test-app.tsx`, `test-setup.ts` | Page tests start signed in as Local user, with `/api/config` and `/api/me` answered, unless a test asks to be signed out |
-| Tests: `lib/session.test.ts`, `lib/people.test.ts`, `pages/sign-in.test.tsx`, `components/signed-in.test.tsx`, `components/added-by.test.tsx` (new); `lib/api.test.ts`, `app.test.tsx`, `components/timeline.test.tsx`, `pages/*.test.tsx`, `pages/dashboard/recent-activity.test.ts` (updated) | See "Proof" |
+| `frontend/src/components/timeline.tsx`, `frontend/src/pages/dashboard/recent-activity.tsx` | Show who added each activity: "Call added by Dana Reyes, Dec 14, 3:20 PM" in the timeline, and "Call with Joel Friedman, added by Dana Reyes" on the dashboard |
+| `frontend/src/test-app.tsx`, `lib/testing.ts`, `pages/testing.ts` | `renderApp` takes `{ session }`, and starts signed in as Local user with `Session.signedInAs`, so page tests need no `/api/config` or `/api/me` answers. `lib/testing.ts` adds `addedByDana` for test records, and `standInAuth` and `supabaseConfig` to stand in for Supabase |
+| Tests: `lib/session.test.ts`, `lib/people.test.ts`, `pages/sign-in.test.tsx`, `components/signed-in.test.tsx`, `components/added-by.test.tsx` (new); `lib/api.test.ts`, `lib/queries.test.tsx`, `app.test.tsx`, `components/timeline.test.tsx`, `pages/*.test.tsx`, `pages/dashboard/*.test.ts`, `pages/pipeline/pipeline.test.tsx`, `records/*.test.tsx` (updated) | See "Proof" |
 | `e2e/sign-in.spec.ts` (new), `e2e/problems.spec.ts`, `e2e/timeline.spec.ts` | See "Proof" |
 
-**Uses:** Part A's API shapes above. Part C's `TopBar` from `frontend/src/components/top-bar.tsx`, which takes no props. Part E's `signedOut` fixture.
+**Uses:** Part A's API shapes above. Part C's `TopBar` from `frontend/src/components/top-bar.tsx`, which takes no props. Part E's `signedIn` option and `api` fixture.
 
 ### Part C: the menu bar and the user menu
 
@@ -91,12 +92,13 @@ Search runs in the browser, on the lists the tables already load, as the tables'
 
 | File | Change |
 |---|---|
-| `package.json` | `dev:backend` runs `scripts/backend.mjs`. New `dev:local`, at port 5270 with its API at 8270, so it doesn't clash with `npm run dev` (5280) or the end-to-end tests (5281 and up). New `build`, building the frontend, and `start`, serving the built app at port 8260 the way Render does |
-| `scripts/backend.mjs` (new) | Starts the API with `uv run uvicorn`. It loads `.env` with Node's own `process.loadEnvFile()` when the file exists, and with `--local` it removes the three settings instead. `uv run --env-file` isn't used, because it fails when there's no `.env` |
-| `scripts/start.mjs` (new) | The same loading, then `uvicorn` on `PORT` or 8260, serving `frontend/dist` |
-| `render.yaml` (new) | One free web service. The build installs, then runs `npm run build`. The start command is the same as `npm start`'s, on Render's `PORT`. `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are declared with `sync: false`, so their values are entered in Render's dashboard. `PYTHON_VERSION` is 3.12 and `NODE_VERSION` 24 |
+| `package.json`, `frontend/package.json` | `dev:backend` runs `scripts/backend.mjs`. New `dev:local`, at port 5270 with its API at 8270, so it doesn't clash with `npm run dev` (5280) or the end-to-end tests (5281 and up). New `build`, building the frontend with `vite build`, and `start`, `node scripts/backend.mjs --serve`, serving the built app at port 8260 the way Render does |
+| `scripts/backend.mjs` (new) | Starts the API with `uv run uvicorn`. It loads `.env` with Node's own `process.loadEnvFile()` when the file exists, and with `--local` it removes the three settings instead. `uv run --env-file` isn't used, because it fails when there's no `.env`. `--serve` uses `PORT` or 8260 in place of `ACCOUNTABLE_API_PORT` or 8280. It listens on 0.0.0.0 only on Render (`RENDER` is set), and on 127.0.0.1 everywhere else. This replaces the planned `scripts/start.mjs`, which would have repeated it |
+| `scripts/dev-local.mjs` (new) | `npm run dev:local`: both servers through concurrently's API, with the ports set for them, since a port can't be set in an npm script in a way Windows also reads |
+| `.gitignore` | `local-secret`, the secret beside the local database that signs Local user's tokens |
+| `render.yaml` (new) | One free web service. The build installs uv with pip, runs `uv sync --frozen` and `npm ci`, then `npm run build`. The start command is `npm start`, on Render's `PORT`, and the health check is `/api/config`. `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are declared with `sync: false`, so their values are entered in Render's dashboard. `PYTHON_VERSION` is 3.12 and `NODE_VERSION` 24 |
 | `playwright.config.ts`, `e2e/environment.ts` | The API server starts with the three settings set to empty, whatever the shell or `.env` holds. `ACCOUNTABLE_NOW` becomes the UTC moment of 10:00 in Los Angeles |
-| `e2e/fixtures.ts` | A `signedIn` fixture, on by default: it gets a token from `/api/local-sign-in` and puts it in `localStorage` before the page loads. `test.use({ signedIn: false })` starts signed out |
+| `e2e/fixtures.ts` | A `signedIn` option, on by default: a token from `/api/local-sign-in` goes into `localStorage` before the first page loads, once only, so signing out and reloading stays signed out. `test.use({ signedIn: false })` starts signed out. An `api` fixture is the API signed in as Local user, in the tests' time zone, for tests that set up data directly. `pipeline.spec.ts` and `problems.spec.ts` use it in place of `page.request` |
 | `e2e/helpers.ts` | `menu()` and new helpers for the user menu and search box, so Parts B, C and D share them |
 | `.claude/agents/ui-check.md` | Port 5270 in place of 5281 |
 | `docs/specs/system.md` | See step 0 |
@@ -122,20 +124,20 @@ Each step ends with `npm run check:quick` passing, and each phase with `npm run 
 
 ### Step 0: the spec matches the plan
 
-- [ ] Part E: in `docs/specs/system.md` and `.claude/agents/ui-check.md`, move `npm run dev:local` to port 5270, because the end-to-end tests already use 5281. Give `npm start`'s address, 8260. Note that `/api/config` and `/api/local-sign-in` are the only routes that need no sign-in. Add `/api/config`, `/api/local-sign-in` and `/api/me` to the API table, the five new libraries to the Libraries table, and a line that the top-bar search runs in the browser.
+- [x] Part E: in `docs/specs/system.md` and `.claude/agents/ui-check.md`, move `npm run dev:local` to port 5270, because the end-to-end tests already use 5281. Give `npm start`'s address, 8260. Note that `/api/config` and `/api/local-sign-in` are the only routes that need no sign-in. Add `/api/config`, `/api/local-sign-in` and `/api/me` to the API table, the five new libraries to the Libraries table, and a line that the top-bar search runs in the browser.
 
 ### Phase 1: sign-in and the database
 
-- [ ] **1.1 Part A, the database.** `settings.database_url()`, `open_database(url)`, the Alembic setup, migration 0001, and `migrate.prepare` replacing the lifespan's `has_table` check and `seed.py`'s `create_all`. No behavior changes yet. Tests: migration 0001 matches today's tables, and an old file is marked and kept.
-- [ ] **1.2 Part A, time.** The context variable and the `X-Time-Zone` middleware. `now()` in UTC, `today()` as the viewer's, `to_minute()` and `happened_at` converting, sample data in Los Angeles time. Migration 0002's move to UTC. Existing tests keep passing with UTC as the default zone.
-- [ ] **1.3 Part A, sign-in.** `auth.py`, `routes/session.py`, every router behind `signed_in`, the settings check at start-up, and allowed hosts. `conftest.py` signs in by default and blocks the network.
-- [ ] **1.4 Part A, who added it.** Migration 0002's `users` and columns, `remember`, `add` and `changed`, names in the lists, the opened records and the timeline. `seed.py` refuses on Postgres.
-- [ ] **1.5 Part A, serving the built app.** Static files and the `index.html` fallback.
-- [ ] **1.6 Part E, running.** `scripts/backend.mjs`, `dev:local`, `build`, `start`, the end-to-end servers started with empty settings, `ACCOUNTABLE_NOW` in UTC, and the `signedIn` fixture. All the existing end-to-end tests pass signed in.
-- [ ] **1.7 Part C, the top bar moved.** `top-bar.tsx` with today's `Header`, unchanged. Do it with 1.8, since `app.tsx` imports it.
-- [ ] **1.8 Part B, the frontend.** `session.ts`, `api.ts`, the sign-in screen, `SignedIn`, `test-app.tsx`. Then `people.ts`, `AddedBy`, the record pages, the timeline and recent activity.
-- [ ] **1.9 Part B, end-to-end.** `sign-in.spec.ts`, plus the updates to `problems.spec.ts` and `timeline.spec.ts`.
-- [ ] **1.10 Part E, deploying.** `render.yaml`. Then, by hand with the person: set the three settings in `.env`, run `npm run build` and `npm start`, and sign in against Supabase (success criterion 6). Then create the Render service from `render.yaml`, enter the settings, deploy, and sign in at the `onrender.com` address.
+- [x] **1.1 Part A, the database.** `settings.database_url()`, `open_database(url)`, the Alembic setup, migration 0001, and `migrate.prepare` replacing the lifespan's `has_table` check and `seed.py`'s `create_all`. No behavior changes yet. Tests: migration 0001 matches today's tables, and an old file is marked and kept.
+- [x] **1.2 Part A, time.** The context variable and the `X-Time-Zone` middleware. `now()` in UTC, `today()` as the viewer's, `to_minute()` and `happened_at` converting, sample data in Los Angeles time. Migration 0002's move to UTC. Existing tests keep passing with UTC as the default zone.
+- [x] **1.3 Part A, sign-in.** `auth.py`, `routes/session.py`, every router behind `signed_in`, the settings check at start-up, and allowed hosts. `conftest.py` signs in by default and blocks the network.
+- [x] **1.4 Part A, who added it.** Migration 0002's `users` and columns, `remember`, `add` and `changed`, names in the lists, the opened records and the timeline. `seed.py` refuses on Postgres.
+- [x] **1.5 Part A, serving the built app.** Static files and the `index.html` fallback.
+- [x] **1.6 Part E, running.** `scripts/backend.mjs`, `dev:local`, `build`, `start`, the end-to-end servers started with empty settings, `ACCOUNTABLE_NOW` in UTC, and the `signedIn` fixture. All the existing end-to-end tests pass signed in.
+- [x] **1.7 Part C, the top bar moved.** `top-bar.tsx` with today's `Header`, unchanged. Do it with 1.8, since `app.tsx` imports it.
+- [x] **1.8 Part B, the frontend.** `session.ts`, `api.ts`, the sign-in screen, `SignedIn`, `test-app.tsx`. Then `people.ts`, `AddedBy`, the record pages, the timeline and recent activity.
+- [x] **1.9 Part B, end-to-end.** `sign-in.spec.ts`, plus the updates to `problems.spec.ts` and `timeline.spec.ts`.
+- [ ] **1.10 Part E, deploying.** `render.yaml` (written, and `npm run build` checked). Then, by hand with the person: set the three settings in `.env`, run `npm run build` and `npm start`, and sign in against Supabase (success criterion 6). Then create the Render service from `render.yaml`, enter the settings, deploy, and sign in at the `onrender.com` address.
 - [ ] **1.11** `npm run check`, with and without the settings in `.env` (success criterion 1). Then run `npm run dev:local` and have ui-check look at the sign-in screen and every page.
 
 ### Phase 2: search
@@ -176,7 +178,7 @@ Each step ends with `npm run check:quick` passing, and each phase with `npm run 
   - A Supabase token is accepted when it's signed by a key in a stand-in key set, with the right audience and issuer.
   - Refused: an expired token, the wrong audience, the wrong issuer, an `alg: none` token, an unknown key, a local token in Supabase mode, and a Supabase token in local mode.
   - The name comes from `display_name`, then `full_name`, then `name`, then the email.
-- **Every route but the open two answers 401 without a sign-in.** The test walks `app.routes`, so a new route can't miss it, and checks that nothing was written.
+- **Every route but the open two answers 401 without a sign-in.** The test walks every path in `app.openapi()`, so a new route can't miss it (FastAPI 0.168 doesn't list included routers' routes in `app.routes`), and checks that nothing was written.
 - **`/api/config`** gives each mode's answer. **`/api/local-sign-in`** is a 404 in Supabase mode. **`/api/me`** gives the person.
 - **`test_people.py`:**
   - A record added by Dana shows Dana, and its changed fields stay empty.

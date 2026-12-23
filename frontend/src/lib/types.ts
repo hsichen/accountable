@@ -1,9 +1,20 @@
 import type { OpenStage, Stage } from './stages'
 
+/** Someone who signs in. */
+export type Person = { id: string; name: string; email: string }
+
 export type Status = 'Lead' | 'Qualified' | 'Customer'
 export type ActivityType = 'Note' | 'Call' | 'Email'
 
-export type Organization = {
+/** Who added a record and when, and who last changed it. An empty name is the sample data. */
+export type Authored = {
+  created_by_name: string | null
+  created_at: string
+  updated_by_name: string | null
+  updated_at: string | null
+}
+
+export type Organization = Authored & {
   id: number
   name: string
   website: string | null
@@ -15,7 +26,7 @@ export type Organization = {
   open_value: number
 }
 
-export type Contact = {
+export type Contact = Authored & {
   id: number
   name: string
   email: string | null
@@ -29,7 +40,7 @@ export type Contact = {
 }
 
 /** Days are "2026-12-18" and times are "2026-12-18T10:45", in this computer's time. */
-export type Deal = {
+export type Deal = Authored & {
   id: number
   name: string
   organization_id: number | null
@@ -41,7 +52,6 @@ export type Deal = {
   probability: number
   close_date: string
   position: number
-  created_at: string
   activity_count: number
 }
 
@@ -61,6 +71,7 @@ export type Activity = {
   follow_up_date: string | null
   next_step: string | null
   done: boolean
+  created_by_name: string | null
   about: About
 }
 

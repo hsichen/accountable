@@ -16,6 +16,7 @@ Part of the spec. `docs/spec.md` has the summary of the whole product and the in
 - **Keyboard:** the up and down arrows move through the results, Enter opens the one marked, and Escape closes the panel, then clears the box.
 - **No matches:** "Nothing matches 'smith'".
 - **Clicking away** closes the panel and keeps what was typed, and clicking back in shows the results again.
+- It searches in the browser, on the same lists the tables load, as `system.md` says.
 
 ## Look
 

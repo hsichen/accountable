@@ -23,6 +23,13 @@ export const Notice = ({ title, children }: { title: string; children?: ReactNod
   </div>
 )
 
+/** Shown only if loading takes a moment, as it nearly never does. */
+export const Loading = () => (
+  <p role="status" className={styles.loading}>
+    Loading
+  </p>
+)
+
 type LoadedProps<T> = {
   query: UseQueryResult<T>
   /** For one record's page: what kind it is, and the table to go back to. */
@@ -50,11 +57,7 @@ export function Loaded<T>({ query, record, children }: LoadedProps<T>) {
   )
   if (query.data === undefined) {
     if (query.isError) return <Problem action={tryAgain}>{NOT_RESPONDING}</Problem>
-    return (
-      <p role="status" className={styles.loading}>
-        Loading
-      </p>
-    )
+    return <Loading />
   }
   return (
     <>

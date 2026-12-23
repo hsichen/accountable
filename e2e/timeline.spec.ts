@@ -10,7 +10,7 @@ test('logging a call takes a description and Save', async ({ page }) => {
   await page.getByLabel('Description').fill('They want a demo.')
   await press(page, 'Log call')
   await expect(timeline(page).first()).toContainText('They want a demo.')
-  await expect(timeline(page).first()).toContainText(/Call, 10:\d\d AM today/)
+  await expect(timeline(page).first()).toContainText(/Call added by Local user, 10:\d\d AM today/)
   await expect(page.getByLabel('Description')).toHaveValue('')
   await page.reload()
   await expect(timeline(page).first()).toContainText('They want a demo.')
@@ -175,4 +175,15 @@ test('two quick ticks both stay ticked while they save', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('checkbox', { name: 'First step' })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Second step' })).toBeChecked()
+})
+
+test('a sample deal was added by Sample data, and moving it says who did', async ({ page }) => {
+  await expect(page.getByText(/^Added by Sample data, /)).toBeVisible()
+  await expect(page.getByText(/^Last changed by/)).toHaveCount(0)
+  const stages = page.getByRole('group', { name: 'Stage' })
+  const now = await stages.getByRole('button', { pressed: true }).textContent()
+  await stages
+    .getByRole('button', { name: now === 'Proposal' ? 'Negotiation' : 'Proposal' })
+    .click()
+  await expect(page.getByText('Last changed by Local user, Dec 18')).toBeVisible()
 })

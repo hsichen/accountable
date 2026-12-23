@@ -22,6 +22,7 @@ export function ContactPage() {
         <>
           <RecordHead
             name={contact.name}
+            record={contact}
             about={
               [contact.job_title, contact.organization_name].filter(Boolean).join(', ') ||
               contact.status

@@ -1,0 +1,46 @@
+.page {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 24px;
+  min-height: 100vh;
+  padding: 96px 24px 48px;
+}
+
+.brand {
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.panel {
+  width: 400px;
+  padding: 28px 32px 32px;
+  border-radius: var(--round-panel);
+  background: var(--panel);
+}
+
+.heading {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+/* The grid's gap already spaces it. */
+.form [role='alert'] {
+  margin-bottom: 0;
+}
+
+.local {
+  color: var(--text-soft);
+}
+
+.submit {
+  justify-self: stretch;
+  margin-top: 4px;
+}

@@ -70,7 +70,9 @@ test("a deal's page shows who it's with, its value, chance and details", async (
       .getByRole('link')
       .getAttribute('href'),
   ).toBe('/contacts/1')
-  expect(detail('Created').textContent).toBe(shortDate('2026-11-02'))
+  // The added line under the name says when, so there's no Created row.
+  expect(screen.queryByText('Created', { selector: 'dt' })).toBeNull()
+  expect(screen.getByText(`Added by Dana Reyes, ${shortDate('2026-11-02')}`)).toBeTruthy()
   expect(
     within(screen.getByRole('region', { name: 'Timeline' })).getByText('Sent the quote'),
   ).toBeTruthy()

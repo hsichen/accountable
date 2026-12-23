@@ -1,5 +1,5 @@
 import { QueryClient, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api, isMissing } from './api'
+import { ApiError, api, isMissing } from './api'
 import type {
   Contact,
   Dashboard,
@@ -10,16 +10,19 @@ import type {
   Organization,
 } from './types'
 
+const isSignedOut = (error: unknown) => error instanceof ApiError && error.status === 401
+
 export type RecordKind = 'organizations' | 'contacts' | 'deals'
 
 export const createQueryClient = () =>
   new QueryClient({
     defaultOptions: {
       queries: {
-        // Everything is on this computer, so being offline doesn't matter.
+        // Tried even when the browser thinks it's offline, so a failure shows as one.
         networkMode: 'always',
-        // The screen can be up before the server is, so keep trying for a few seconds.
-        retry: (failures, error) => !isMissing(error) && failures < 5,
+        // The screen can be up before the server is, so keep trying for a few seconds. A record
+        // that's gone stays gone, and a refused sign-in has already shown the sign-in screen.
+        retry: (failures, error) => !isMissing(error) && !isSignedOut(error) && failures < 5,
         retryDelay: 800,
       },
       mutations: { networkMode: 'always' },

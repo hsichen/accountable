@@ -114,6 +114,7 @@ def _day(required: str | None = None, unreadable: str = "Choose a date"):
 
 
 def _happened_at(value: Any) -> datetime:
+    """Sent as the viewer's local minute, and kept in UTC."""
     try:
         moment = datetime.fromisoformat(value).replace(second=0, microsecond=0)
     except (TypeError, ValueError):
@@ -122,6 +123,7 @@ def _happened_at(value: Any) -> datetime:
         raise _refuse("Choose when it happened")
     if moment.year < 1900:
         raise _refuse("Enter the year in full, such as 2026")
+    moment = settings.from_viewer(moment)
     if moment > settings.now():
         raise _refuse("This can't be in the future")
     return moment

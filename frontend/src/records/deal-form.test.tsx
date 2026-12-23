@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { makeDeal } from '../lib/testing'
+import { addedByDana, makeDeal } from '../lib/testing'
 import type { Contact, OpenedContact, OpenedOrganization, Organization } from '../lib/types'
 import { Reply, renderApp } from '../test-app'
 
@@ -15,6 +15,7 @@ const organization = (fields: Partial<Organization>): Organization => ({
   deal_count: 0,
   open_deal_count: 0,
   open_value: 0,
+  ...addedByDana,
   ...fields,
 })
 
@@ -29,6 +30,7 @@ const contact = (fields: Partial<Contact>): Contact => ({
   organization_name: null,
   activity_count: 0,
   deal_count: 0,
+  ...addedByDana,
   ...fields,
 })
 

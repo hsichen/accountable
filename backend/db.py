@@ -1,4 +1,8 @@
-"""The five tables, the engine, and one transaction for each request."""
+"""The tables, the engine, and one transaction for each request.
+
+backend/migrations/ brings a database's tables up to date. These definitions are what the
+migrations end at, and a test checks that the two match.
+"""
 
 import threading
 from collections.abc import Iterator
@@ -43,6 +47,24 @@ def _one_of(column: str, values: tuple[str, ...]) -> CheckConstraint:
     return CheckConstraint(Column(column, String).in_(values), name=f"known_{column}")
 
 
+def _authors() -> tuple[Column, ...]:
+    """Who added a record and who last changed it. An empty created_by is the sample data."""
+    return (
+        Column("created_by", ForeignKey("users.id")),
+        Column("updated_at", DateTime),
+        Column("updated_by", ForeignKey("users.id")),
+    )
+
+
+# Everyone who has signed in, so a record can show its author's name after they've gone.
+users = Table(
+    "users",
+    metadata,
+    Column("id", String, primary_key=True),  # The id Supabase gives the person.
+    Column("email", String, nullable=False),
+    Column("name", String, nullable=False),
+)
+
 organizations = _table(
     "organizations",
     Column("name", String, nullable=False),
@@ -50,6 +72,7 @@ organizations = _table(
     Column("industry", String),
     Column("notes", String),
     Column("created_at", DateTime, nullable=False),
+    *_authors(),
 )
 
 contacts = _table(
@@ -61,6 +84,7 @@ contacts = _table(
     Column("status", String, nullable=False),
     Column("organization_id", ForeignKey("organizations.id")),
     Column("created_at", DateTime, nullable=False),
+    *_authors(),
     _one_of("status", rules.STATUSES),
 )
 
@@ -76,6 +100,7 @@ deals = _table(
     Column("furthest_stage", String, nullable=False),
     Column("position", Integer, nullable=False),
     Column("created_at", DateTime, nullable=False),
+    *_authors(),
     _one_of("stage", rules.STAGES),
     _one_of("furthest_stage", rules.OPEN_STAGES),
     CheckConstraint("value >= 0", name="value_not_negative"),
@@ -93,6 +118,7 @@ activities = _table(
     Column("next_step", String),
     Column("done", Boolean, nullable=False, default=False),
     Column("created_at", DateTime, nullable=False),
+    *_authors(),
     _one_of("type", rules.ACTIVITY_TYPES),
     CheckConstraint("(contact_id IS NULL) <> (deal_id IS NULL)", name="about_one_thing"),
 )
@@ -108,12 +134,13 @@ stage_changes = _table(
 )
 
 
-def open_database(path: Path) -> Engine:
-    path.parent.mkdir(parents=True, exist_ok=True)
+def open_database(url: URL) -> Engine:
+    if url.get_backend_name() != "sqlite":
+        # Supabase closes idle connections, so each one is checked before it's used.
+        return create_engine(url, pool_pre_ping=True)
+    Path(url.database or "").parent.mkdir(parents=True, exist_ok=True)
     # With autocommit off, creating tables is part of the transaction too.
-    return create_engine(
-        URL.create("sqlite", database=str(path)), connect_args={"autocommit": False}
-    )
+    return create_engine(url, connect_args={"autocommit": False})
 
 
 def _reading(request: Request) -> Iterator[Connection]:

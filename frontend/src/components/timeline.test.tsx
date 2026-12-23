@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { NOT_RESPONDING } from '../lib/api'
-import { makeDeal } from '../lib/testing'
+import { addedByDana, makeDeal } from '../lib/testing'
 import type { About, Activity, OpenedContact, StageChange, TimelineEntry } from '../lib/types'
 import { type Answers, Reply, renderApp } from '../test-app'
 
@@ -33,6 +33,7 @@ const call: Activity = {
   follow_up_date: '2026-12-16',
   next_step: 'Send the revised quote',
   done: false,
+  created_by_name: 'Dana Reyes',
   about: aboutDeal,
 }
 
@@ -45,6 +46,7 @@ const email: Activity = {
   follow_up_date: '2026-12-22',
   next_step: null,
   done: false,
+  created_by_name: 'Sam Ortiz',
   about: aboutDeal,
 }
 
@@ -57,6 +59,7 @@ const note: Activity = {
   follow_up_date: null,
   next_step: null,
   done: false,
+  created_by_name: null,
   about: aboutContact,
 }
 
@@ -86,6 +89,7 @@ const contact = (timeline: TimelineEntry[]): OpenedContact => ({
   organization_name: null,
   activity_count: 0,
   deal_count: 0,
+  ...addedByDana,
   deals: [],
   timeline,
 })
@@ -103,8 +107,8 @@ const patches = (requests: { method: string; path: string; body: unknown }[]) =>
 test('each entry says what happened and when', async () => {
   const { unanswered } = dealPage([email, call, moved])
   expect(await entries()).toEqual([
-    'Sent the brochureEmail, 10:45 AM todayFollow upDec 22',
-    'Talked through the quoteCall, Dec 14, 3:20 PMSend the revised quote2 days late',
+    'Sent the brochureEmail added by Sam Ortiz, 10:45 AM todayFollow upDec 22',
+    'Talked through the quoteCall added by Dana Reyes, Dec 14, 3:20 PMSend the revised quote2 days late',
     'Moved from New to QualifiedDec 10, 9:00 AM',
   ])
   expect(unanswered).toEqual([])
@@ -113,12 +117,14 @@ test('each entry says what happened and when', async () => {
 test("on a contact's page, entries about one of their deals link to the deal", async () => {
   renderApp('/contacts/2', { 'GET contacts/2': contact([call, note]) })
   const entries = within(await timeline()).getAllByRole('listitem')
-  expect(entries[0]!.textContent).toContain('Call, Dec 14, 3:20 PM on Lighting controls')
+  expect(entries[0]!.textContent).toContain(
+    'Call added by Dana Reyes, Dec 14, 3:20 PM on Lighting controls',
+  )
   expect(within(entries[0]!).getByRole('link', { name: 'Lighting controls' })).toHaveProperty(
     'pathname',
     '/deals/3',
   )
-  expect(entries[1]!.textContent).toContain('Note, Dec 12, 9:05 AM')
+  expect(entries[1]!.textContent).toContain('Note added by Sample data, Dec 12, 9:05 AM')
   expect(within(entries[1]!).queryByRole('link')).toBeNull()
 })
 

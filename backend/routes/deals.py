@@ -2,10 +2,12 @@ from fastapi import APIRouter
 from sqlalchemy import Connection, bindparam, delete, insert, select, update
 
 from backend import settings
+from backend.auth import Author, Person
 from backend.db import Reading, Writing, activities, contacts, deals, stage_changes
 from backend.records import (
     RecordId,
     add,
+    changed,
     check_link,
     find,
     link_organization,
@@ -37,34 +39,34 @@ def open_one(connection: Reading, deal_id: RecordId):
 
 
 @router.post("", status_code=201)
-def add_one(connection: Writing, new: NewDeal):
+def add_one(connection: Writing, by: Author, new: NewDeal):
     fields = new.model_dump()
     fields |= start_deal(new.stage, new.probability, new.close_date, settings.today())
-    _link(connection, fields, fields["organization_id"])
-    deal_id = add(connection, deals, {**fields, "position": 0})
+    _link(connection, fields, fields["organization_id"], by=by)
+    deal_id = add(connection, deals, {**fields, "position": 0}, by=by)
     _place(connection, deal_id, new.stage, at_top=True)
     return opened(connection, deal_id)
 
 
 @router.patch("/{deal_id}")
-def change(connection: Writing, deal_id: RecordId, changes: DealChanges):
+def change(connection: Writing, by: Author, deal_id: RecordId, changes: DealChanges):
     deal = find(connection, deals, deal_id)
     fields = changes.sent()
     ruled = change_deal(deal, fields, settings.today())
-    _link(connection, fields, deal["organization_id"])
-    _save(connection, deal, {**fields, **ruled})
+    _link(connection, fields, deal["organization_id"], by=by)
+    _save(connection, deal, {**fields, **ruled}, by=by)
     if ruled["stage"] != deal["stage"]:
         _place(connection, deal_id, ruled["stage"], at_top=True)
     return opened(connection, deal_id)
 
 
 @router.post("/{deal_id}/move")
-def move(connection: Writing, deal_id: RecordId, to: Move):
+def move(connection: Writing, by: Author, deal_id: RecordId, to: Move):
     deal = find(connection, deals, deal_id)
     changes = {"stage": to.stage}
     if is_reopening(deal["stage"], to.stage) and to.close_date:
         changes["close_date"] = to.close_date
-    _save(connection, deal, change_deal(deal, changes, settings.today()))
+    _save(connection, deal, change_deal(deal, changes, settings.today()), by=by)
     _place(connection, deal_id, to.stage, before_id=to.before_id)
     return opened(connection, deal_id)
 
@@ -77,9 +79,9 @@ def remove(connection: Writing, deal_id: RecordId) -> None:
     connection.execute(delete(deals).where(deals.c.id == deal_id))
 
 
-def _link(connection: Connection, fields: dict, organization_id: int | None) -> None:
+def _link(connection: Connection, fields: dict, organization_id: int | None, *, by: Person) -> None:
     """Checks the links, and adds an organization or contact that was given by name."""
-    link_organization(connection, fields)
+    link_organization(connection, fields, by=by)
     name = fields.pop("new_contact_name", None)
     if name:
         joins = fields.get("organization_id", organization_id)
@@ -87,12 +89,15 @@ def _link(connection: Connection, fields: dict, organization_id: int | None) -> 
             connection,
             contacts,
             {"name": name, "status": "Lead", "organization_id": joins},
+            by=by,
         )
     check_link(connection, contacts, "contact_id", fields.get("contact_id"))
 
 
-def _save(connection: Connection, deal: dict, fields: dict) -> None:
-    connection.execute(update(deals).where(deals.c.id == deal["id"]).values(fields))
+def _save(connection: Connection, deal: dict, fields: dict, *, by: Person) -> None:
+    """Saves the deal itself, marked as changed. The deals around it in its column aren't."""
+    marked = {**fields, **changed(by)}
+    connection.execute(update(deals).where(deals.c.id == deal["id"]).values(marked))
     if fields["stage"] != deal["stage"]:
         connection.execute(
             insert(stage_changes).values(

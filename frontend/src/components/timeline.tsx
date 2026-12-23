@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../lib/api'
 import { fullMoment } from '../lib/dates'
+import { addedBy } from '../lib/people'
 import { useDelete, useRefresh } from '../lib/queries'
 import { stageColors } from '../lib/stages'
 import type { Activity, TimelineEntry } from '../lib/types'
@@ -150,7 +151,7 @@ function Meta({ entry, about }: { entry: TimelineEntry } & Pick<TimelineProps, '
   const deal = 'contact_id' in about && entry.about.kind === 'deal' ? entry.about : null
   return (
     <p className="soft">
-      {entry.kind === 'activity' && `${entry.type}, `}
+      {entry.kind === 'activity' && `${entry.type} added by ${addedBy(entry.created_by_name)}, `}
       {fullMoment(entry.at)}
       {deal && (
         <>

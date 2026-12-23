@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import { App } from './app'
 import type { Dashboard } from './lib/types'
-import { renderApp, stubApi } from './test-app'
+import { localTokenKey } from './lib/session'
+import { LOCAL_USER, renderApp, stubApi } from './test-app'
 
 const menu = () => within(screen.getByRole('navigation', { name: 'Sections' }))
 
@@ -60,8 +61,19 @@ test('the app opens at the dashboard', async () => {
     follow_ups: [],
     recent: [],
   }
-  stubApi({ 'GET dashboard': dashboard })
+  localStorage.setItem(localTokenKey, 'local-token')
+  const { requests } = stubApi({
+    'GET config': { sign_in: 'local' },
+    'GET me': LOCAL_USER,
+    'GET dashboard': dashboard,
+  })
   render(<App />)
   expect(await screen.findByRole('heading', { name: 'Where our deals go' })).toBeTruthy()
   expect(menu().getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBe('page')
+  // Signed in with the token this browser kept, without signing in again.
+  expect(requests.map(({ method, path }) => `${method} ${path}`)).toEqual([
+    'GET config',
+    'GET me',
+    'GET dashboard',
+  ])
 })

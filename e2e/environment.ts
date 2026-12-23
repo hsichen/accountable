@@ -16,13 +16,19 @@ const slot = Number(process.env.E2E_SLOT ?? 0)
 export const webPort = 5281 + slot
 export const apiPort = 8281 + slot
 export const outputDir = join(root, 'test-results', String(slot))
-export const start = '2026-12-18T10:00:00'
 export const timeZone = 'America/Los_Angeles'
-export const startInTimeZone = `${start}-08:00`
+/** The tests start at 10:00 on Dec 18 in Los Angeles, which is 18:00 UTC. */
+export const startInTimeZone = '2026-12-18T10:00:00-08:00'
+const startInUtc = new Date(startInTimeZone).toISOString().slice(0, 19)
 
 export const serverEnvironment = {
   ACCOUNTABLE_DB: join(folder, 'accountable.db'),
-  ACCOUNTABLE_NOW: start,
+  ACCOUNTABLE_NOW: startInUtc,
   ACCOUNTABLE_PORT: String(webPort),
   ACCOUNTABLE_API_PORT: String(apiPort),
+  // Empty, so the tests run as Local user on their own SQLite file whatever the settings file or
+  // the shell holds, and never reach Supabase.
+  DATABASE_URL: '',
+  SUPABASE_URL: '',
+  SUPABASE_PUBLISHABLE_KEY: '',
 }

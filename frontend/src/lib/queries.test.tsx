@@ -108,6 +108,14 @@ test('a record that no longer exists is not tried again', async () => {
   expect(requests).toHaveLength(1)
 })
 
+test('a load refused for want of a sign-in is not tried again', async () => {
+  vi.useFakeTimers()
+  const { result, requests } = load(() => useDeals(), { 'GET deals': new Reply(401) })
+  await act(() => vi.advanceTimersByTimeAsync(10_000))
+  expect(result.current.error?.message).toBe('Sign in to carry on')
+  expect(requests).toHaveLength(1)
+})
+
 const loaded = {
   'GET dashboard': {},
   'GET deals': [],

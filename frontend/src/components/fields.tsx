@@ -87,20 +87,36 @@ const shared = ({ value, onChange, error, autoFocus }: FieldProps<string>) => ({
   className: styles.field!,
 })
 
+/** What browsers and password managers may fill in, for the sign-in screen's two fields. */
+const signInFields = {
+  email: { type: 'email', autoComplete: 'username' },
+  password: { type: 'password', autoComplete: 'current-password' },
+} as const
+
 export const TextInput = ({
   prefix,
   disabled,
   number,
+  signIn,
   ...props
-}: FieldProps<string> & { prefix?: string; disabled?: boolean; number?: boolean }) => (
-  <TextField {...shared(props)} isDisabled={disabled ?? false}>
+}: FieldProps<string> & {
+  prefix?: string
+  disabled?: boolean
+  number?: boolean
+  signIn?: keyof typeof signInFields
+}) => (
+  <TextField
+    {...shared(props)}
+    isDisabled={disabled ?? false}
+    type={signIn ? signInFields[signIn].type : 'text'}
+  >
     <FieldLabel hint={props.hint}>{props.label}</FieldLabel>
     <div className={`${styles.box} ${number ? 'num' : ''}`}>
       {prefix && <span className={styles.prefix}>{prefix}</span>}
       <Input
         className={styles.input!}
         inputMode={number ? 'numeric' : undefined}
-        autoComplete="off"
+        autoComplete={signIn ? signInFields[signIn].autoComplete : 'off'}
       />
     </div>
     <FieldProblem>{props.error}</FieldProblem>

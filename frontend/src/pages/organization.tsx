@@ -27,6 +27,7 @@ export function OrganizationPage() {
         <>
           <RecordHead
             name={organization.name}
+            record={organization}
             about={
               <>
                 {count(organization.open_deal_count, 'open deal')} worth{' '}

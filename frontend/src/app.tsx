@@ -1,8 +1,8 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { I18nProvider } from 'react-aria-components'
+import { useEffect } from 'react'
 import {
   Link,
-  NavLink,
   Outlet,
   type RouteObject,
   ScrollRestoration,
@@ -10,11 +10,12 @@ import {
 } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import styles from './app.module.css'
-import { Button } from './components/button'
 import { Notice } from './components/messages'
-import { ModeToggle } from './components/mode-toggle'
+import { SignedIn } from './components/signed-in'
+import { TopBar } from './components/top-bar'
 import { UnsavedGuard } from './components/unsaved'
 import { createQueryClient } from './lib/queries'
+import { Session, SessionProvider } from './lib/session'
 import { ContactPage } from './pages/contact'
 import { ContactsPage } from './pages/contacts'
 import { DashboardPage } from './pages/dashboard/dashboard'
@@ -24,50 +25,22 @@ import { linkStyles } from './pages/links'
 import { OrganizationPage } from './pages/organization'
 import { OrganizationsPage } from './pages/organizations'
 import { PipelinePage } from './pages/pipeline/pipeline'
-import { DealFormsProvider, useDealForms } from './records/deal-forms'
-
-const sections = [
-  { name: 'Dashboard', path: '/' },
-  { name: 'Organizations', path: '/organizations' },
-  { name: 'Contacts', path: '/contacts' },
-  { name: 'Deals', path: '/deals' },
-  { name: 'Pipeline', path: '/pipeline' },
-]
-
-function Header() {
-  const { addDeal } = useDealForms()
-  return (
-    <header className={styles.header}>
-      <Link to="/" className={styles.brand}>
-        Accountable
-      </Link>
-      <nav aria-label="Sections" className={styles.menu}>
-        {sections.map(({ name, path }) => (
-          <NavLink key={path} to={path} end={path === '/'} className={styles.section}>
-            {name}
-          </NavLink>
-        ))}
-      </nav>
-      <div className={styles.actions}>
-        <ModeToggle />
-        <Button kind="main" onClick={() => addDeal()}>
-          Add deal
-        </Button>
-      </div>
-    </header>
-  )
-}
+import { DealFormsProvider } from './records/deal-forms'
 
 const Layout = () => (
-  <UnsavedGuard>
-    <DealFormsProvider>
-      <Header />
-      <main className={styles.main}>
-        <Outlet />
-      </main>
-      <ScrollRestoration />
-    </DealFormsProvider>
-  </UnsavedGuard>
+  <>
+    <SignedIn>
+      <UnsavedGuard>
+        <DealFormsProvider>
+          <TopBar />
+          <main className={styles.main}>
+            <Outlet />
+          </main>
+        </DealFormsProvider>
+      </UnsavedGuard>
+    </SignedIn>
+    <ScrollRestoration />
+  </>
 )
 
 const NoSuchPage = () => (
@@ -99,10 +72,17 @@ const router = createBrowserRouter(routes)
 
 const queryClient = createQueryClient()
 
-export const App = () => (
-  <I18nProvider locale="en-US">
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  </I18nProvider>
-)
+const session = new Session()
+
+export function App() {
+  useEffect(() => void session.start(), [])
+  return (
+    <I18nProvider locale="en-US">
+      <SessionProvider session={session}>
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </SessionProvider>
+    </I18nProvider>
+  )
+}

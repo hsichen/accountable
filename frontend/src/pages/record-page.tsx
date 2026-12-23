@@ -1,16 +1,19 @@
 import { type ReactNode, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { AddedBy } from '../components/added-by'
 import { Button } from '../components/button'
 import { DeleteDialog, type DeleteWords } from '../components/delete-dialog'
 import { CloseDate, StageLabel } from '../components/labels'
 import { money } from '../lib/format'
 import { type RecordKind, useDelete } from '../lib/queries'
-import type { Contact, Deal } from '../lib/types'
+import type { Authored, Contact, Deal } from '../lib/types'
 import { linkStyles } from './links'
 import styles from './record-page.module.css'
 
 type HeadProps = {
   name: string
+  /** Who added the record and who last changed it. */
+  record: Authored
   about: ReactNode
   kind: RecordKind
   id: number
@@ -20,7 +23,7 @@ type HeadProps = {
 }
 
 /** A record's name, with Edit and Delete. Deleting goes back to the record's table. */
-export function RecordHead({ name, about, kind, id, words, onEdit, children }: HeadProps) {
+export function RecordHead({ name, record, about, kind, id, words, onEdit, children }: HeadProps) {
   const [deleting, setDeleting] = useState(false)
   const remove = useDelete()
   const navigate = useNavigate()
@@ -29,6 +32,7 @@ export function RecordHead({ name, about, kind, id, words, onEdit, children }: H
       <div>
         <h1>{name}</h1>
         <p className="soft">{about}</p>
+        <AddedBy record={record} />
       </div>
       <div className={styles.buttons}>
         {children}
