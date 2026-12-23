@@ -27,9 +27,9 @@ A small team shares one Accountable on the web. Everyone signs in and works on t
 
 Answered on December 22, 2026, after reading this against `docs/spec.md`.
 
-- **Today is the browser's today.** Each request carries the browser's time zone, and the server works out late deals, overdue follow-ups, the dashboard's months and the 90 and 12 month windows in it. Times are stored in UTC and shown in the viewer's local time. Render needs no time zone setting.
+- **Today is the browser's today.** Late deals, overdue follow-ups, the dashboard's months and the 90 and 12 month windows all go by the date on the viewer's own device, and times show in its local time. Render needs no time zone setting.
 - **A person's name** is the display name set in their Supabase user metadata when they're added in the dashboard, or the part of their email before the @ if there's none. The initials on the menu come from it. Sample records show as added by "Sample data".
-- **Local development** uses the local SQLite file and a stand-in user when the Supabase settings aren't in .env, so `npm run dev` works offline as it does today, by the same path the tests use. With the settings, it uses Supabase and real sign-in. The stand-in user can never be switched on in the deployed app.
+- **Local development** uses the local SQLite file and a stand-in user when the Supabase settings aren't in .env, so `npm run dev` works offline as it does today. With the settings, it uses Supabase and real sign-in. The stand-in user can never be switched on in the deployed app.
 - **Search** matches names only. Results show under the box, grouped into organizations, contacts and deals, and picking one opens it. The search box on each table stays as it is.
 - **The theme choice** is kept in each browser, not with the person's account. Picking System forgets it, and Accountable follows the device again.
 - **`npm run seed`** resets only the local SQLite file. It refuses when DATABASE_URL points at Supabase, so nobody wipes the team's shared data by mistake. Supabase gets the sample data once, the first time the app starts on an empty database.
@@ -48,3 +48,14 @@ Answered on December 22, 2026, after reading this against `docs/spec.md`.
 4. Search finds an organization, a contact and a deal by part of a name, in any case.
 5. The menu's theme choice is remembered, and System follows the device's setting.
 6. The built app runs on this computer the way Render runs it, signed in against Supabase.
+
+## For plan.md
+
+How to build this belongs in `plan.md`, written at the build. These came up while settling the intent, for the plan to answer or carry. Remove this section once `plan.md` covers them.
+
+- **Time zones:** the server needs the viewer's time zone to work out "today", so each request has to carry it. Times would be stored in UTC and shown in local time. Today's times are stored as local time with no zone, so the plan says what happens to the rows already in the local SQLite file.
+- **The stand-in user** should be the same path the tests use. The plan says what keeps it from ever switching on in the deployed app.
+- **Names on others' records:** the backend only sees the signed-in person's token, so to show who added a record someone else made it has to keep names it has seen, for example in a users table filled from each token.
+- **Migrations:** there are none today, and the database file is deleted after a table changes. The plan picks how migrations run at start-up on both SQLite and Postgres.
+- **Search:** whether it runs on the server or in the browser, given that it has to work the same on SQLite and Postgres.
+- **Dependencies:** a Postgres driver, checking Supabase tokens on the backend and signing in from the browser may each need one. The plan makes the case for each, as the constraints ask.
