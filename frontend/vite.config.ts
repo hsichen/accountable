@@ -28,6 +28,9 @@ export default defineConfig({
     env: { TZ: 'America/Los_Angeles' },
     setupFiles: ['src/test-setup.ts'],
     restoreMocks: true,
+    // CI's 4-core runner runs every check side by side, and there a form test that types a whole
+    // deal took up to 5.2s, against 0.5s on a Mac, over Vitest's default of 5s. 15s leaves room.
+    testTimeout: 15_000,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
