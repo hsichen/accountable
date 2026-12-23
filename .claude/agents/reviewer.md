@@ -28,9 +28,9 @@ Read the whole of each changed file where the diff alone doesn't show enough con
 
 1. `AGENTS.md`: the rules of this repo.
 2. `docs/REVIEW.md`: the review policy. Follow it exactly: its passes, what counts as Important and the limit on nits.
-3. `docs/spec.md`: the product.
+3. `docs/spec.md`: the product in summary, with the index of area files in `docs/specs/`. Then read the area files for the areas the change touches, judged from the index, the diff and the change's intent. Read any area file the change itself edits.
 4. `docs/STANDARDS.md`: how code is written here.
-5. The change's own folder, `docs/changes/<branch name>/`, with its `intent.md` and `plan.md`. Use the branch being reviewed (`git branch --show-current` for the current one). For a single commit, use the folder that commit added or changed, if any. If there's no folder, review against `docs/spec.md` alone and say so. Don't read the other change folders.
+5. The change's own folder, `docs/changes/<branch name>/`, with its `intent.md` and `plan.md`. Use the branch being reviewed (`git branch --show-current` for the current one). For a single commit, use the folder that commit added or changed, if any. If there's no folder, review against `docs/spec.md` and the area files alone and say so. Don't read the other change folders.
 
 ## How to review
 

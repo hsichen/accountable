@@ -8,8 +8,8 @@ Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches spec.md and plan.md:** the change does what `docs/spec.md` and the current change's `docs/changes/<branch name>/plan.md` say, with nothing missing and nothing extra.
-- **Described by spec.md:** flag any code that does something `docs/spec.md` doesn't describe.
+- **Matches the spec and plan.md:** the change does what `docs/spec.md`, the area files in `docs/specs/` for the areas it touches, and the current change's `docs/changes/<branch name>/plan.md` say, with nothing missing and nothing extra. Each area file the change affects is updated in the same change, and so is `docs/spec.md` if its summary or index no longer fits.
+- **Described by the spec:** flag any code that does something neither `docs/spec.md` nor any area file in `docs/specs/` describes.
 - **Follows STANDARDS.md:** the code is written the way `docs/STANDARDS.md` asks.
 - **Tests and checks:** new behavior has tests, and each test waits for what it depends on rather than a guess at how long it takes, so it won't fail at random on CI's slower Linux runner. No test is skipped or deleted, no assertion or rule is loosened, and no coverage limit is lowered unless the person agreed to it. Each line that turns off a lint rule says why. A change to a check itself counts here too: `lefthook.yml`, `.claude/`, `.github/workflows/`, the ESLint or ruff settings, or the coverage limits.
 

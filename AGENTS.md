@@ -4,9 +4,12 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-Read `docs/spec.md` first. It describes the whole product as it stands today: the problem it solves, what it does and how it's designed.
+Read `docs/spec.md` first. It summarizes the whole product as it stands today: the problem it solves and what it is, with an index of the area files in `docs/specs/`. Each area file holds the detail of one product area, such as `docs/specs/deals.md`: what it does and how it's designed. Then read only the area files the current change touches.
 
-- `docs/spec.md`: the product
+When a change affects an area, update its area file in the same change, and `docs/spec.md` too if the summary or the index no longer fits. A new area gets a new file and a row in the index.
+
+- `docs/spec.md`: the product in summary, and the index of area files
+- `docs/specs/`: the product in detail, one file per area
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: how code is written in this repo. Follow it whenever you write or change code
 - `docs/STATUS.md`: what's done so far, and how to run it
@@ -18,7 +21,7 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 Each change has its own folder, `docs/changes/<branch name>/`, named after the git branch it's built on. It holds the change's `intent.md`, which says why it's being made and what success looks like, and its `plan.md`, which says how it will be built.
 
-Read only the current change's folder, the one named after the current branch (`git branch --show-current`). The other folders are past changes, so don't read them unless you're asked to. If the current branch has no folder, work from `docs/spec.md`.
+Read only the current change's folder, the one named after the current branch (`git branch --show-current`). The other folders are past changes, so don't read them unless you're asked to. If the current branch has no folder, work from `docs/spec.md` and the area files the work touches.
 
 Keep `plan.md` true to what was built. Tick each box as its step is done. When the build turns out differently, such as a file that changes in another way, a value chosen on screen or a fix the plan doesn't list, change `plan.md` in the same commit.
 
