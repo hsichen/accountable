@@ -23,7 +23,7 @@ Contacts also has a filter: All, Leads, Qualified and Customers, each with its n
 
 ## The record page
 
-- **Contact:** their details, organization, deals and timeline. The timeline also shows the activities and stage changes of the deals where they're the main contact, each labeled with the deal. Those still belong to the deal, so deleting the contact doesn't delete them.
+- **Contact:** their details, who added them and who last changed them, organization, deals and timeline. The timeline also shows the activities and stage changes of the deals where they're the main contact, each labeled with the deal. Those still belong to the deal, so deleting the contact doesn't delete them.
 
 The timeline itself is in `activities.md`.
 

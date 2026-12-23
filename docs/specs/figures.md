@@ -4,7 +4,7 @@ Part of the spec. `docs/spec.md` has the summary of the whole product and the in
 
 ## Figures
 
-These definitions apply everywhere a figure appears. "Today" is the date on the computer.
+These definitions apply everywhere a figure appears. "Today" is the date on the viewer's own device, so two people in different time zones can see a deal go late on different days. Months, the last 90 days and the last 12 months go by the same date.
 
 | Figure | Definition |
 |---|---|

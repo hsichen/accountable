@@ -44,7 +44,7 @@ Late deals show how late they are beside their close date.
 
 ## The record page
 
-- **Deal:** its details, organization, main contact, when it was created, and its timeline. The stage can be changed right on the page.
+- **Deal:** its details, organization, main contact, who added it and when, who last changed it, and its timeline. The stage can be changed right on the page.
 
 The timeline itself is in `activities.md`.
 

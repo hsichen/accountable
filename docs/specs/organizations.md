@@ -21,7 +21,7 @@ A company we do business with. It has many contacts and many deals.
 
 ## The record page
 
-- **Organization:** its details, contacts and deals, with buttons to add a contact or a deal that's already linked to it. It has no timeline of its own.
+- **Organization:** its details, who added it and who last changed it, its contacts and deals, with buttons to add a contact or a deal that's already linked to it. It has no timeline of its own.
 
 ## Deleting
 

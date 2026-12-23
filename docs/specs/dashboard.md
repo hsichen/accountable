@@ -4,13 +4,13 @@ Part of the spec. `docs/spec.md` has the summary of the whole product and the in
 
 ## The screen
 
-How sales are going, at a glance. It should be visually stunning.
+How sales are going for the whole team, at a glance. It should be visually stunning. Everyone sees the same figures and the same follow-ups.
 
 - **Open pipeline and expected revenue**, as exact amounts.
 - **Revenue won each month**, as a line chart, and **deals won each month**, as a bar chart, for the last 12 months, including this one.
 - **The sales funnel, as a stream.** This is also the picture of the pipeline, as it shows what's still open at each stage.
 - **Follow-ups:** overdue first, oldest at the top, then upcoming, soonest first. Each shows its next step, who or what it's about, and its date: "4 days late", "Today" or "Jan 5". The first seven show, and "Show all 12" opens the rest in place.
-- **Recent activity:** the seven latest activities and stage changes, newest first, each with what it's about and when.
+- **Recent activity:** the seven latest activities and stage changes, newest first, each with what it's about and when, and for an activity who added it.
 
 Ticking a follow-up marks it done at once. It stays, crossed out, until you leave the page, so a mistake can be unticked. Follow-ups, activities and deals on the dashboard all open the record they're about. Charts show exact figures when you point at them.
 

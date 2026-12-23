@@ -10,15 +10,15 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ## What Accountable is
 
-Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a complete sales CRM for one person, running on their own computer, like a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a complete sales CRM for a small sales team, shared on the web, like a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
 
-It has five sections: a dashboard of how sales are going, organizations, contacts, deals, and a pipeline board. "Areas" lists the file that describes each one.
+It has five sections: a dashboard of how sales are going, organizations, contacts, deals, and a pipeline board. Everyone signs in and works on the same records, and each record shows who added it. A search box in the top bar finds any organization, contact or deal, and a menu under your initials holds the theme and signing out. "Areas" lists the file that describes each one.
 
 ### Who uses it
 
-- One salesperson, using Accountable on their own computer every day. The rest of the sales team joins later. This is a made-up user, since Accountable is built as part of a course, and the data is made up too.
+- A small sales team, each person using Accountable in their browser every day, on the same data. Everyone can do everything. This is a made-up team, since Accountable is built as part of a course, and the data is made up too.
 - They have about 30 open deals at a time, and at most a few hundred organizations, contacts and deals in all. Every screen feels instant at that size.
-- No other systems are involved.
+- Supabase holds the data and the sign-ins, and Render runs the app. No other systems are involved.
 
 ### What matters most
 
@@ -31,7 +31,9 @@ Accountable could fail in two ways while still working: by looking generic and b
 
 | File | What it covers |
 |---|---|
-| [`specs/common.md`](specs/common.md) | What every record and screen shares: the rules for fields, the list of screens and the menu, and how tables, forms, deleting and errors work |
+| [`specs/common.md`](specs/common.md) | What every record and screen shares: the rules for fields, who added and changed a record, working together, the list of screens, the menu and the user menu, and how tables, forms, deleting and errors work |
+| [`specs/sign-in.md`](specs/sign-in.md) | Signing in and out, the sign-in screen, and the people who use Accountable and their names |
+| [`specs/search.md`](specs/search.md) | The search box in the top bar |
 | [`specs/organizations.md`](specs/organizations.md) | The organization record, its table, its page and its delete message |
 | [`specs/contacts.md`](specs/contacts.md) | The contact record and leads, its table and filter, its page and its delete message |
 | [`specs/deals.md`](specs/deals.md) | The deal record, what happens when it changes stage, its table, its page and its delete message |
@@ -39,18 +41,21 @@ Accountable could fail in two ways while still working: by looking generic and b
 | [`specs/figures.md`](specs/figures.md) | What each figure means, and how the funnel counts deals |
 | [`specs/dashboard.md`](specs/dashboard.md) | The dashboard, its layout in the mockup and how the stream works |
 | [`specs/pipeline.md`](specs/pipeline.md) | The pipeline board and its layout in the mockup |
-| [`specs/look.md`](specs/look.md) | Color, dark mode, type and numbers, screen size and access, and the chosen mockup |
-| [`specs/system.md`](specs/system.md) | How it's built: libraries, data, API and running it |
+| [`specs/look.md`](specs/look.md) | Color, the theme and dark mode, type and numbers, screen size and access, and the chosen mockup |
+| [`specs/system.md`](specs/system.md) | How it's built: libraries, data, API, running it on this computer and deploying it to Render |
 | [`specs/sample-data.md`](specs/sample-data.md) | The sample data it starts with |
 
 ## Not in Accountable yet
 
-- Sign-in, user accounts, several people sharing the same data, and a record of who did what.
-- Using Accountable from anywhere but the computer it runs on.
+- Roles and permissions: everyone can do everything.
+- Signing up, signing in with Google or a magic link, and resetting a password. People are added, and their passwords set, in Supabase's dashboard.
+- A full history of who changed what. Each record keeps only who added it and who last changed it, and a stage change doesn't record who made it.
+- Follow-ups or deals that belong to one person. Everyone sees and works on all of them.
+- Seeing someone else's change without opening or coming back to the page.
 - A layout for phones.
 - AI features, and email, calendar or phone integrations.
 - Currencies other than US dollars.
-- Reports beyond the dashboard, a search across all sections, and a separate page for follow-ups.
+- Reports beyond the dashboard, and a separate page for follow-ups.
 - Tags or custom fields, and changing the pipeline stages.
 - Importing or exporting data, and backups.
 - Bulk changes, and undo, apart from unticking a follow-up.
