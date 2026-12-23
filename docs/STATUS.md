@@ -92,6 +92,13 @@ The frontend's unit tests render the whole app with the API stubbed, using `rend
 - **On every push to any branch,** GitHub Actions runs `.github/workflows/ci.yml`. It scans for secrets first, so a leak fails the run at once, then runs `npm run check` with the Chrome on GitHub's runner. If that fails, the Playwright report is attached to the run, with the traces of the tests that failed. It needs no secrets.
 - **`.env` is the person's own:** `.claude/hooks/protect-env.mjs` stops a coding agent changing `.env` or `.env.*`, apart from `.env.example`, and running any shell command that names one.
 
+## Subagents
+
+Two project subagents, in `.claude/agents/`, both on Sonnet. A coding agent loads them when it starts, so restart it after changing one.
+
+- **reviewer** reviews a branch, a commit or uncommitted work against `docs/REVIEW.md` and reports Important findings, then at most five nits. It only reads files and runs read-only commands such as `git diff`, so it doesn't run the checks.
+- **ui-check** opens each page of the running app (`npm run dev` first) with the Playwright MCP server, takes a screenshot in light and dark mode, checks it against the brand skill and `docs/spec.md`, and reports anything off-brand or broken. It saves the screenshots in `.playwright-mcp/`, which git ignores, and doesn't change code or data: it submits no forms and drags no cards.
+
 ## Good to know when changing the code
 
 - Changes to the frontend show at once. After changing the backend, stop and start `npm run dev`.
@@ -113,7 +120,7 @@ What each change's review found, so that `docs/IMPROVE.md` can tell when a mista
 
 Reviewed on December 22, 2026. Nothing blocked the merge. These were found and fixed:
 
-- **The plan didn't say what was built.** It left out the fix to Vite's proxy, said popovers were black when they're `#0B2D39`, and still placed the `matchMedia` stand-in in `test-setup.ts`. The second time a plan drifted from the build, after the MVP's unticked boxes, so `AGENTS.md` now says to keep `plan.md` true to what was built.
+- **The plan didn't say what was built.** It left out the fix to Vite's proxy, said in its dark-mode check of every section that popovers were black when they're `#0B2D39`, and still placed the `matchMedia` stand-in in `test-setup.ts`. The second time a plan drifted from the build, after the MVP's unticked boxes, so `AGENTS.md` now says to keep `plan.md` true to what was built.
 - **A test claimed more than it proved.** "Quick switches end on the last one, whatever order their fades finish in" only ever had one fade waiting. It's now named for what it proves, that a quick switch back isn't undone when the fade before it finishes.
 
 ### The MVP
