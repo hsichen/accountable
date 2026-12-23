@@ -6,7 +6,7 @@ The repo has `npm run check`, which runs every check: formatting, lint, types, a
 
 Dark mode is built, following `docs/changes/dark-mode/plan.md`. It follows the computer's setting until a theme is picked, now under Theme in the user menu (Light, Dark or System), remembers Light or Dark until System is picked, opens without a flash and fades when it switches. Light mode looks exactly as it did before, checked pixel for pixel on every screen. See "Dark mode" below.
 
-Accountable is now for a team, following `docs/changes/multi-user/plan.md`. Each person signs in with Supabase, by email and password. The data is in Supabase's Postgres, and every record shows who added it and who last changed it. A search box in the menu bar finds any organization, contact or deal by name. A menu under each person's initials shows who's signed in, holds the theme (Light, Dark or System) and signs out. Without the Supabase settings, it still runs on this computer as before, on the SQLite file, signed in as a stand-in, Local user. It can be deployed to Render's free plan from `render.yaml`. See "Sign in with Supabase", "Run it the way Render does" and "Deploy to Render" below.
+Accountable is now for a team, following `docs/changes/multi-user/plan.md`. Each person signs in with Supabase, by email and password. The data is in Supabase's Postgres, and every record shows who added it and who last changed it. A search box in the menu bar finds any organization, contact or deal by name. A menu under each person's initials shows who's signed in, holds the theme (Light, Dark or System) and signs out. Without the Supabase settings, it still runs on this computer as before, on the SQLite file, signed in as a stand-in, Local user. It's deployed on Render's free plan, from `render.yaml`. See "Sign in with Supabase", "Run it the way Render does" and "Deploy to Render" below.
 
 The docs are now set up for later changes. `docs/spec.md` describes the whole product, and each change keeps its intent and plan in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`. At Deploy, after the review fixes and before the merge, `docs/IMPROVE.md` says how to improve the harness from what went wrong on the change.
 
@@ -84,7 +84,7 @@ This builds the frontend, then serves the app and its API as one server at http:
 
 ## Deploy to Render
 
-`render.yaml` describes one free web service. Once, on render.com: **New**, **Blueprint**, and pick this repo on GitHub. Render asks for the three settings, the same as in `.env`, and builds and starts the app. After that, each push to the branch it follows deploys again.
+`render.yaml` describes one free web service. Once, on render.com: **New**, **Blueprint**, and pick this repo on GitHub. Render asks for the three settings, the same as in `.env`, and builds and starts the app. After that, each push to the branch it follows deploys again. It was first deployed on December 23, 2026, following `main`. Its address is on the service's page in Render's dashboard.
 
 - It answers at its `onrender.com` address.
 - **The free plan sleeps** after about 15 minutes with no visits, and the next visit waits about a minute while it wakes. The data is in Supabase, so nothing is lost.
@@ -248,6 +248,6 @@ These are small, and still there:
 
 ## Not checked
 
-- Deploying to Render. `render.yaml` is written and the build it runs works on this computer, but no service has been made from it yet.
+- Whether a person's display name in Supabase shows. So far the name shown has matched the start of the person's email, which is what shows without one. Giving someone a display name unlike their email in Supabase, then checking it after their next request, would settle it.
 - Windows. The commands avoid anything that only works on Mac or Linux, but nobody has run them there. (Mac is checked by hand. CI runs the quick checks on Linux on every push, but not the end-to-end tests.)
 - Browsers other than Chrome.
