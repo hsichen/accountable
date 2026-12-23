@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 from alembic import command
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
-from sqlalchemy import Connection, Engine, delete, insert, inspect
+from sqlalchemy import Connection, Engine, Integer, delete, func, insert, inspect, select
 
 from backend import settings
 from backend.db import metadata
@@ -59,6 +59,25 @@ def fill(connection: Connection) -> None:
     day = settings.in_zone(settings.now(), SAMPLE_ZONE).date()
     for name, rows in sample_data(day).items():
         connection.execute(insert(metadata.tables[name]), [_in_utc(row) for row in rows])
+    advance_ids(connection)
+
+
+def advance_ids(connection: Connection) -> None:
+    """Moves Postgres's id counters past the highest id, so the next row gets an unused one.
+
+    The sample data gives every row its own id, and on Postgres that doesn't move the counter
+    the next row's id comes from. SQLite takes the next id from the rows themselves.
+    """
+    if connection.dialect.name != "postgresql":
+        return
+    for table in metadata.sorted_tables:
+        column = table.c.get("id")
+        if column is None or not isinstance(column.type, Integer):
+            continue
+        counter = func.pg_get_serial_sequence(table.name, "id")
+        after_highest = select(func.coalesce(func.max(column), 0) + 1).scalar_subquery()
+        # False: the counter hands out after_highest itself next, rather than one past it.
+        connection.execute(select(func.setval(counter, after_highest, False)))
 
 
 def prepare(engine: Engine) -> None:

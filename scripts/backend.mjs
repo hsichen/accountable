@@ -37,3 +37,18 @@ const server = spawn(
 )
 server.on('exit', (code, signal) => process.exit(code ?? (signal ? 1 : 0)))
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.kill(signal))
+
+// uvicorn says nothing at this log level when all is well, so say where the app is once it
+// answers. Bringing the tables up to date comes first, and can take a few seconds on Supabase.
+if (values.serve) {
+  for (let tries = 0; tries < 120 && server.exitCode === null; tries++) {
+    try {
+      const { sign_in } = await (await fetch(`http://127.0.0.1:${port}/api/config`)).json()
+      const how = sign_in === 'supabase' ? 'signing in with Supabase' : 'as Local user'
+      console.log(`Accountable is running at http://localhost:${port}, ${how}`)
+      break
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 500))
+    }
+  }
+}
