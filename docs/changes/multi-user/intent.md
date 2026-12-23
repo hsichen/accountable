@@ -49,14 +49,3 @@ Answered on December 22, 2026, after reading this against `docs/spec.md`.
 4. Search finds an organization, a contact and a deal by part of a name, in any case.
 5. The menu's theme choice is remembered, and System follows the device's setting.
 6. The built app runs on this computer the way Render runs it, signed in against Supabase.
-
-## For plan.md
-
-How to build this belongs in `plan.md`, written at the build. These came up while settling the intent, for the plan to answer or carry. Remove this section once `plan.md` covers them.
-
-- **Time zones:** the server needs the viewer's time zone to work out "today", so each request has to carry it. Times would be stored in UTC and shown in local time. Today's times are stored as local time with no zone, so the plan says what happens to the rows already in the local SQLite file.
-- **The stand-in user** should be the same path the tests use. The plan says what keeps it from ever switching on in the deployed app.
-- **Names on others' records:** the backend only sees the signed-in person's token, so to show who added a record someone else made it has to keep names it has seen, for example in a users table filled from each token.
-- **Migrations:** there are none today, and the database file is deleted after a table changes. The plan picks how migrations run at start-up on both SQLite and Postgres.
-- **Search:** whether it runs on the server or in the browser, given that it has to work the same on SQLite and Postgres.
-- **Dependencies:** a Postgres driver, checking Supabase tokens on the backend and signing in from the browser may each need one. The plan makes the case for each, as the constraints ask.
