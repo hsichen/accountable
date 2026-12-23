@@ -249,6 +249,5 @@ These are small, and still there:
 ## Not checked
 
 - Deploying to Render. `render.yaml` is written and the build it runs works on this computer, but no service has been made from it yet.
-- CI's Postgres service. The branch that added it, `multi-user`, hadn't been pushed by Deploy, so `test_postgres.py` has run only on this computer. The first push is its first run on GitHub.
 - Windows. The commands avoid anything that only works on Mac or Linux, but nobody has run them there. (Mac is checked by hand. CI runs the quick checks on Linux on every push, but not the end-to-end tests.)
 - Browsers other than Chrome.
