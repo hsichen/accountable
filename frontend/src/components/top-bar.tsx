@@ -1,8 +1,9 @@
 import { Link, NavLink } from 'react-router'
 import { useDealForms } from '../records/deal-forms'
 import { Button } from './button'
-import { ModeToggle } from './mode-toggle'
+import { SearchBox } from './search-box'
 import styles from './top-bar.module.css'
+import { UserMenu } from './user-menu'
 
 const sections = [
   { name: 'Dashboard', path: '/' },
@@ -27,11 +28,12 @@ export function TopBar() {
           </NavLink>
         ))}
       </nav>
+      <SearchBox />
       <div className={styles.actions}>
-        <ModeToggle />
         <Button kind="main" onClick={() => addDeal()}>
           Add deal
         </Button>
+        <UserMenu />
       </div>
     </header>
   )

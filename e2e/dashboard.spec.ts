@@ -91,7 +91,7 @@ test('pointing at the stream shows exact amounts, and so do the arrow keys', asy
   await page.mouse.move(0, 0)
   await expect(stream.getByRole('status')).toHaveText('')
 
-  await page.getByRole('banner').getByRole('button', { name: 'Add deal' }).focus()
+  await page.getByRole('banner').getByRole('button', { name: 'Your menu' }).focus()
   await page.keyboard.press('Tab')
   await expect(stream.getByRole('status')).toHaveText('$2,161,900 went on to Qualified')
   await page.keyboard.press('ArrowRight')

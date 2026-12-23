@@ -1,4 +1,0 @@
-/* The dark mode toggle is the one thing light mode gains, so the comparison leaves it out. */
-[aria-label='Dark mode'] {
-  visibility: hidden;
-}

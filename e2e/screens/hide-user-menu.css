@@ -1,0 +1,4 @@
+/* The initials button changes with whoever is signed in, so the comparison leaves it out. */
+[aria-label='Your menu'] {
+  visibility: hidden;
+}

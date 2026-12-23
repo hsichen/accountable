@@ -43,3 +43,33 @@ export const timeline = (page: Page) =>
 
 /** Waits for a dialog to close, which is how a form says it saved. */
 export const saved = (page: Page) => expect(page.getByRole('dialog')).toHaveCount(0)
+
+export const userMenuButton = (page: Page) =>
+  page.getByRole('banner').getByRole('button', { name: 'Your menu' })
+
+/** Opens the user menu from the initials button. */
+export async function openUserMenu(page: Page) {
+  await userMenuButton(page).click()
+  const menu = page.getByRole('menu')
+  await expect(menu).toBeVisible()
+  return menu
+}
+
+/** Picks a theme in the user menu, then closes the menu, which stays open after a pick. */
+export async function pickTheme(page: Page, theme: 'Light' | 'Dark' | 'System') {
+  const menu = await openUserMenu(page)
+  await menu.getByRole('menuitemradio', { name: theme }).click()
+  await expect(menu.getByRole('menuitemradio', { name: theme })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+}
+
+/** The search box in the menu bar. */
+export const searchBox = (page: Page) =>
+  page.getByRole('combobox', { name: 'Search organizations, contacts and deals' })
+
+/** The results under the search box, as text, top to bottom. */
+export const searchResults = (page: Page) => page.getByRole('listbox').getByRole('option')

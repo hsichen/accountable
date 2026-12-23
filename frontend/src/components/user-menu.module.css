@@ -1,0 +1,92 @@
+.button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--round-pill);
+  background: var(--inverse);
+  color: var(--inverse-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button[data-hovered] {
+  background: var(--inverse-hover);
+}
+
+.tip {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--inverse);
+  color: var(--inverse-ink);
+  font-size: 13px;
+}
+
+.popover {
+  z-index: 30;
+  min-width: 220px;
+  border-radius: var(--round-card);
+  background: var(--field);
+  box-shadow: var(--shadow-raised);
+}
+
+.who {
+  display: grid;
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.who span {
+  color: var(--text-soft);
+}
+
+.menu {
+  padding: 6px;
+  outline: none;
+}
+
+.heading {
+  padding: 6px 10px 2px;
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.menu section + section {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  outline: none;
+  cursor: pointer;
+}
+
+.item[data-hovered],
+.item[data-focused] {
+  background: var(--line);
+}
+
+/* The theme in use has the same fill as the current section's pill. */
+.item[data-selected] {
+  background: var(--inverse);
+  color: var(--inverse-ink);
+}
+
+.item[data-selected][data-hovered],
+.item[data-selected][data-focused] {
+  background: var(--inverse-hover);
+}
+
+.item svg {
+  flex: none;
+}

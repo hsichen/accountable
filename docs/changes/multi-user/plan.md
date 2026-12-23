@@ -50,7 +50,7 @@ Everything under `backend/`, and the Python dependencies.
 | `frontend/src/components/fields.tsx` | `TextInput` takes `signIn: 'email' \| 'password'`, which sets the field's type and what browsers and password managers may fill in |
 | `frontend/src/components/messages.tsx` | `Loading` is exported, for `SignedIn` to use while it finds out who is signed in |
 | `frontend/src/pages/sign-in.tsx`, `sign-in.module.css` (new) | The sign-in screen in `sign-in.md`, in both modes, with the local variant |
-| `frontend/src/components/signed-in.tsx`, `signed-in.module.css` (new) | Shows the sign-in screen until someone has signed in, then its children, at the same address. While it finds out, "Loading"; when the API doesn't answer, the "not responding" message with Try again. On sign-out it clears the query cache. With no menu bar, there's no toggle to follow the computer between light and dark, so it calls `useMode()` itself on those screens. Phase 3 must keep that working with `useTheme()` |
+| `frontend/src/components/signed-in.tsx`, `signed-in.module.css` (new) | Shows the sign-in screen until someone has signed in, then its children, at the same address. While it finds out, "Loading"; when the API doesn't answer, the "not responding" message with Try again. On sign-out it clears the query cache. With no menu bar, there's no toggle to follow the computer between light and dark, so it calls `useMode()` itself on those screens. Phase 3 switched it to `useTheme()` |
 | `frontend/src/components/added-by.tsx`, `added-by.module.css` (new) | "Added by Dana Reyes, Dec 18" and "Last changed by …", under a record's name |
 | `frontend/src/app.tsx`, `app.module.css` | Wraps the layout in `SignedIn`, and imports `TopBar` from Part C in place of the `Header` written here today. Header styles move out to Part C's file |
 | `frontend/src/pages/record-page.tsx` | `RecordHead` shows `AddedBy` |
@@ -66,13 +66,13 @@ Everything under `backend/`, and the Python dependencies.
 
 | File | Change |
 |---|---|
-| `frontend/src/components/top-bar.tsx`, `top-bar.module.css` (new) | Phase 1: today's `Header` and its styles, moved as they are. Phase 2: adds `SearchBox` between the sections and Add deal. Phase 3: `UserMenu` replaces `ModeToggle` |
-| `frontend/src/components/user-menu.tsx`, `user-menu.module.css` (new) | The round initials button and the menu in `common.md`: name and email, Theme (Light, Dark, System, as a single-selection section), Sign out. React Aria's `MenuTrigger` and `Menu` |
-| `frontend/src/lib/mode.ts` | `useTheme()` returns `{ theme: 'light' \| 'dark' \| 'system', mode, choose }`. Light or Dark is saved under `accountable-mode`, and System removes the saved choice. The key and its values don't change, so the script in `index.html` stays as it is, and a choice saved by the old toggle carries over |
+| `frontend/src/components/top-bar.tsx`, `top-bar.module.css` (new) | Phase 1: today's `Header` and its styles, moved as they are. Phase 2: adds `SearchBox` between the sections and the actions. Phase 3: `UserMenu` replaces `ModeToggle`, after Add deal at the right end. `top-bar.module.css` needed no change |
+| `frontend/src/components/user-menu.tsx`, `user-menu.module.css` (new) | The round initials button and the menu in `common.md`: name and email, Theme (Light, Dark, System, as a single-selection section), Sign out. React Aria's `MenuTrigger` and `Menu`. The name and email are a plain block above the `Menu`, not items, so only Theme and Sign out can be focused. The tick is the existing `CheckIcon`. The ticked theme has the pill's fill, as `look.md` says. The button has a "Your menu" tooltip, as the toggle had. `UserMenu` calls `useTheme()` itself, since it's always in the menu bar, so the theme applies while the menu is closed |
+| `frontend/src/lib/mode.ts` | `useTheme()` returns `{ theme: 'light' \| 'dark' \| 'system', mode, choose }`, replacing `useMode` and `choiceAfterClick`. Light or Dark is saved under `accountable-mode`, even when it matches the device, and only System removes the saved choice. The key and its values don't change, so the script in `index.html` stays as it is, and a choice saved by the old toggle carries over. `signed-in.tsx`'s `FollowMode` calls it in place of `useMode` |
 | `frontend/src/components/mode-toggle.tsx`, `.module.css`, `.test.tsx` | Deleted |
-| `frontend/src/components/icons.tsx` | Sun and moon go if nothing else uses them, and a tick is added for the menu if needed |
+| `frontend/src/components/icons.tsx` | Sun and moon go. The menu uses the tick already there |
 | Tests: `components/top-bar.test.tsx`, `components/user-menu.test.tsx` (new); `lib/mode.test.ts` (updated) | See "Proof" |
-| `e2e/mode.spec.ts` (rewritten as the theme in the user menu), `e2e/shell.spec.ts`, `e2e/screens/screens.spec.ts`, `e2e/screens/hide-toggle.css` (renamed `hide-user-menu.css`) | See "Proof" |
+| `e2e/mode.spec.ts` (rewritten as the theme in the user menu), `e2e/shell.spec.ts`, `e2e/sign-in.spec.ts` (the sign-out case), `e2e/screens/hide-toggle.css` (renamed `hide-user-menu.css`, named in `e2e/screens/playwright.config.ts`; `screens.spec.ts` needed no change) | See "Proof". `e2e/dashboard.spec.ts` changed one line: its keyboard test tabs from Add deal to the chart, and the initials button now sits between them |
 
 **Uses:** Part B's `useSession()` for the name, email and `signOut`. Part D's `SearchBox` from `frontend/src/components/search-box.tsx`, which takes no props.
 
@@ -80,8 +80,8 @@ Everything under `backend/`, and the Python dependencies.
 
 | File | Change |
 |---|---|
-| `frontend/src/lib/search.ts` (new) | A pure function: from the three lists and the typed text, the groups in `search.md`, with names that start with the text first, then alphabetical order, five a group, and the matched part marked. Case is ignored with `toLocaleLowerCase('en-US')` |
-| `frontend/src/components/search-box.tsx`, `search-box.module.css` (new) | React Aria's `ComboBox` with a section for each group, the detail line, "Show all 9", the keyboard behavior and the "Nothing matches" message. It uses `useOrganizations`, `useContacts` and `useDeals` from `lib/queries.ts`, loaded when the box is first used |
+| `frontend/src/lib/search.ts` (new) | A pure function, `searchRecords(lists, text)`: from the three lists and the typed text, the groups in `search.md`, with names that start with the text first, then alphabetical order, five a group (`shown`, with the rest in `hidden`), and the matched part marked. Case is ignored with `toLocaleLowerCase('en-US')`, keeping the mark in place when lower-casing changes a name's length. Blank text finds nothing |
+| `frontend/src/components/search-box.tsx`, `search-box.module.css` (new) | React Aria's `ComboBox` with a section for each group, the detail line, "Show all 9", the keyboard behavior and the "Nothing matches" message. It uses `useOrganizations`, `useContacts` and `useDeals` from `lib/queries.ts`, loaded when the box is first focused: those hooks can't be switched off, so a small component inside the box that calls them is put on the page at the first focus. "Show all 9" is the group's last option, so the keyboard reaches it, and opens the rest in place until the text changes. The box allows custom text, so clicking away keeps it, and so has its own Escape: React Aria's doesn't clear custom text. The list opens only once something is typed, or an empty, focused box would hide the page from screen readers. Typed before the lists are in, it says "Loading", and if one can't load, the "not responding" message, rather than "Nothing matches". A result's detail keeps to one line, at most 60% of the row, and a long organization name ends in an ellipsis |
 | Tests: `lib/search.test.ts`, `components/search-box.test.tsx` (new) | See "Proof" |
 | `e2e/search.spec.ts` (new) | See "Proof" |
 
@@ -97,6 +97,8 @@ Search runs in the browser, on the lists the tables already load, as the tables'
 | `scripts/backend.mjs` (new) | Starts the API with `uv run uvicorn`. It loads `.env` with Node's own `process.loadEnvFile()` when the file exists, and with `--local` it removes the three settings instead. `uv run --env-file` isn't used, because it fails when there's no `.env`. `--serve` uses `PORT` or 8260 in place of `ACCOUNTABLE_API_PORT` or 8280. It listens on 0.0.0.0 only on Render (`RENDER` is set), and on 127.0.0.1 everywhere else. Once the app answers, `--serve` prints its address and how it signs in, since uvicorn says nothing at the warning log level. This replaces the planned `scripts/start.mjs`, which would have repeated it |
 | `scripts/dev-local.mjs` (new) | `npm run dev:local`: both servers through concurrently's API, with the ports set for them, since a port can't be set in an npm script in a way Windows also reads |
 | `.gitignore` | `local-secret`, the secret beside the local database that signs Local user's tokens |
+| `eslint.config.js` | Not planned: ignores `.claude/worktrees/`, where the agents that built phases 2 and 3 kept their copies of the repo, which ESLint read and failed on |
+| `frontend/src/styles/tokens.css`, `tokens.test.ts`, `frontend/src/components/button.module.css` | Not planned, found by ui-check: the main button's text in dark mode was Sea Mist, where `look.md` says Midnight in both modes. A new `--action-ink` token, with its contrast checked in both modes |
 | `render.yaml` (new) | One free web service. The build installs uv with pip, runs `uv sync --frozen` and `npm ci`, then `npm run build`. The start command is `npm start`, on Render's `PORT`, and the health check is `/api/config`. `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are declared with `sync: false`, so their values are entered in Render's dashboard. `PYTHON_VERSION` is 3.12 and `NODE_VERSION` 24 |
 | `playwright.config.ts`, `e2e/environment.ts` | The API server starts with the three settings set to empty, whatever the shell or `.env` holds. `ACCOUNTABLE_NOW` becomes the UTC moment of 10:00 in Los Angeles |
 | `e2e/fixtures.ts` | A `signedIn` option, on by default: a token from `/api/local-sign-in` goes into `localStorage` before the first page loads, once only, so signing out and reloading stays signed out. `test.use({ signedIn: false })` starts signed out. An `api` fixture is the API signed in as Local user, in the tests' time zone, for tests that set up data directly. `pipeline.spec.ts` and `problems.spec.ts` use it in place of `page.request` |
@@ -139,22 +141,24 @@ Each step ends with `npm run check:quick` passing, and each phase with `npm run 
 - [x] **1.8 Part B, the frontend.** `session.ts`, `api.ts`, the sign-in screen, `SignedIn`, `test-app.tsx`. Then `people.ts`, `AddedBy`, the record pages, the timeline and recent activity.
 - [x] **1.9 Part B, end-to-end.** `sign-in.spec.ts`, plus the updates to `problems.spec.ts` and `timeline.spec.ts`.
 - [ ] **1.10 Part E, deploying.** `render.yaml` (written, and `npm run build` checked). Then, by hand with the person: set the three settings in `.env`, run `npm run build` and `npm start`, and sign in against Supabase (success criterion 6). Then create the Render service from `render.yaml`, enter the settings, deploy, and sign in at the `onrender.com` address.
-- [ ] **1.11** `npm run check`, with and without the settings in `.env` (success criterion 1). Then run `npm run dev:local` and have ui-check look at the sign-in screen and every page.
+- [x] **1.11** `npm run check`, with and without the settings in `.env` (success criterion 1). Then run `npm run dev:local` and have ui-check look at the sign-in screen and every page. Passed with the settings in `.env`, run by the person as well as here. ui-check ran after phases 2 and 3, on the sign-in screen and every page together.
 
 ### Phase 2: search
 
-- [ ] **2.1 Part D.** `search.ts` and its tests first, then `SearchBox` and its tests.
-- [ ] **2.2 Part C.** `TopBar` places `SearchBox`.
-- [ ] **2.3 Part D, end-to-end.** `search.spec.ts`.
-- [ ] **2.4** `npm run check`, then ui-check on the search box in both modes.
+Phases 2 and 3 were built side by side, each by its own agent in a git worktree from the end of phase 1, then brought together in one checkout, where `TopBar` got both the search box and the user menu. So 2.4's check is run with 3.5's.
+
+- [x] **2.1 Part D.** `search.ts` and its tests first, then `SearchBox` and its tests.
+- [x] **2.2 Part C.** `TopBar` places `SearchBox`.
+- [x] **2.3 Part D, end-to-end.** `search.spec.ts`.
+- [x] **2.4** `npm run check`, then ui-check on the search box in both modes.
 
 ### Phase 3: the user menu
 
-- [ ] **3.1 Part C.** `useTheme()` and its tests, then `UserMenu` and its tests.
-- [ ] **3.2 Part C.** `TopBar` replaces `ModeToggle` with `UserMenu`. The toggle's files are deleted.
-- [ ] **3.3 Part C, end-to-end.** `mode.spec.ts` rewritten, `shell.spec.ts`, and the screens check with `hide-user-menu.css`.
-- [ ] **3.4 Part E, docs.** `STATUS.md`, `TECH_STACK.md`, and `docs/specs/` wherever the build turned out differently.
-- [ ] **3.5** `npm run check`, then ui-check on every page with the new menu.
+- [x] **3.1 Part C.** `useTheme()` and its tests, then `UserMenu` and its tests.
+- [x] **3.2 Part C.** `TopBar` replaces `ModeToggle` with `UserMenu`. The toggle's files are deleted.
+- [x] **3.3 Part C, end-to-end.** `mode.spec.ts` rewritten, `shell.spec.ts`, and the screens check with `hide-user-menu.css` (the baselines are made again by hand, since they're kept only on this computer).
+- [x] **3.4 Part E, docs.** `STATUS.md`, `TECH_STACK.md`, and `docs/specs/` wherever the build turned out differently.
+- [x] **3.5** `npm run check`, then ui-check on every page with the new menu. The reviewer and ui-check's findings, and what was fixed, are under "Review" in `docs/STATUS.md`.
 
 ## Risks
 

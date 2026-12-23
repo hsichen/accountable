@@ -1,0 +1,118 @@
+.search {
+  width: 260px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border-radius: var(--round-pill);
+  background: var(--field);
+  color: var(--text-soft);
+  cursor: text;
+}
+
+.field:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.field svg {
+  flex: none;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+}
+
+.input::placeholder {
+  color: var(--text-soft);
+}
+
+.popover {
+  z-index: 30;
+  width: 400px;
+  max-height: 70vh;
+  overflow: auto;
+  border-radius: var(--round-card);
+  background: var(--panel);
+  box-shadow: var(--shadow-raised);
+}
+
+.list {
+  padding: 6px;
+  outline: none;
+}
+
+.section + .section {
+  margin-top: 6px;
+}
+
+.heading {
+  padding: 6px 10px 4px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nothing {
+  padding: 8px 10px;
+  color: var(--text-soft);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  outline: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.option[data-hovered],
+.option[data-focused] {
+  background: var(--inverse);
+  color: var(--inverse-ink);
+}
+
+.name b {
+  font-weight: 600;
+}
+
+.detail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  max-width: 60%;
+  color: var(--text-soft);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* A long organization name is cut short, so every result keeps to one line. */
+.where {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.option[data-focused] .detail {
+  color: inherit;
+}
+
+.more {
+  justify-content: flex-start;
+  color: var(--text-soft);
+  font-weight: 600;
+}

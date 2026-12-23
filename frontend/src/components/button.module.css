@@ -12,6 +12,7 @@
 
 .main {
   background: var(--action);
+  color: var(--action-ink);
 }
 
 .main:hover:not(:disabled) {

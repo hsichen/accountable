@@ -18,7 +18,7 @@ export default defineConfig({
       maxDiffPixels: 0,
       animations: 'disabled',
       caret: 'hide',
-      stylePath: join(import.meta.dirname, 'hide-toggle.css'),
+      stylePath: join(import.meta.dirname, 'hide-user-menu.css'),
     },
   },
   webServer: [shared.webServer].flat().map((server) => ({ ...server!, cwd: root })),

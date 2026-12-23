@@ -4,7 +4,9 @@ The MVP is built. All seven phases of its plan, `docs/changes/mvp/plan.md`, are 
 
 The repo has `npm run check`, which runs every check: formatting, lint, types, a secret scan and the tests with coverage. A git hook runs the quick checks before each commit, and GitHub Actions runs `npm run check:quick`, every check but the end-to-end tests, on every push. See "Check" and "Hooks and CI" below.
 
-Dark mode is built, following `docs/changes/dark-mode/plan.md`. It follows the computer's setting until the toggle in the menu picks a mode, remembers a choice that differs from the computer, opens without a flash and fades when it switches. Light mode looks exactly as it did before, checked pixel for pixel on every screen. See "Dark mode" below.
+Dark mode is built, following `docs/changes/dark-mode/plan.md`. It follows the computer's setting until a theme is picked, now under Theme in the user menu (Light, Dark or System), remembers Light or Dark until System is picked, opens without a flash and fades when it switches. Light mode looks exactly as it did before, checked pixel for pixel on every screen. See "Dark mode" below.
+
+Accountable is now for a team, following `docs/changes/multi-user/plan.md`. Each person signs in with Supabase, by email and password. The data is in Supabase's Postgres, and every record shows who added it and who last changed it. A search box in the menu bar finds any organization, contact or deal by name. A menu under each person's initials shows who's signed in, holds the theme (Light, Dark or System) and signs out. Without the Supabase settings, it still runs on this computer as before, on the SQLite file, signed in as a stand-in, Local user. It can be deployed to Render's free plan from `render.yaml`. See "Sign in with Supabase", "Run it the way Render does" and "Deploy to Render" below.
 
 The docs are now set up for later changes. `docs/spec.md` describes the whole product, and each change keeps its intent and plan in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`. At Deploy, after the review fixes and before the merge, `docs/IMPROVE.md` says how to improve the harness from what went wrong on the change.
 
@@ -30,9 +32,63 @@ npm run dev
 
 Open http://localhost:5280 in a browser. The first start fills Accountable with sample data. After that, every change is kept.
 
-To stop it, press Ctrl+C in the terminal. No internet connection is needed to use it.
+To stop it, press Ctrl+C in the terminal.
 
 If it says port 5280 or 8280 is already in use, Accountable is probably running in another terminal.
+
+How it signs in depends on the settings in `.env`, in the project folder:
+
+- **With no settings**, it uses the SQLite file `data/accountable.db`, and the sign-in screen has one button, **Sign in as Local user**. No internet connection is needed.
+- **With all three settings**, it uses Supabase: the team's real data, and real sign-in. See "Sign in with Supabase".
+- **With only some of them**, it doesn't start, and says which are missing.
+
+```
+npm run dev:local
+```
+
+starts a second copy at http://localhost:5270, on the SQLite file and as Local user, whatever `.env` holds. It can run beside `npm run dev`. ui-check uses it, so checking the screens never touches Supabase.
+
+## Sign in with Supabase
+
+Put these three lines in `.env`, in the project folder. Git ignores the file, so the values never reach the repo. Edit it yourself: coding agents are stopped from changing or reading it.
+
+```
+DATABASE_URL=...
+SUPABASE_URL=...
+SUPABASE_PUBLISHABLE_KEY=...
+```
+
+From the project's page on supabase.com:
+
+- **`DATABASE_URL`:** **Connect** at the top, then the **Session pooler** address, with your database password in place of `[YOUR-PASSWORD]`. Not the direct connection, which Render's free plan can't reach, and not the transaction pooler, which breaks the database driver.
+- **`SUPABASE_URL`:** **Project Settings**, **Data API**: the project URL, as in `https://abcd.supabase.co`.
+- **`SUPABASE_PUBLISHABLE_KEY`:** **Project Settings**, **API Keys**: the publishable key, starting `sb_publishable_`. Never the secret key.
+
+Then restart `npm run dev`. The first start makes the tables in Supabase and fills them with the sample data. After that, each start brings the tables up to date and changes nothing else.
+
+- **To add a person:** in Supabase, **Authentication**, **Users**, **Add user**, **Create new user**, with **Auto Confirm User** ticked. There's no sign-up in Accountable.
+- **The name shown** comes from the person's display name in Supabase, then the part of their email before the @.
+- **The project must sign its tokens with its JWT signing keys,** the default for a new project. An older one using a shared secret has to be switched under **Project Settings**, **JWT Keys**.
+- **A free project pauses** after a week with no use, and is restored from its page on supabase.com.
+
+`npm run seed` refuses while `DATABASE_URL` is set, so nobody wipes the team's data by mistake.
+
+## Run it the way Render does
+
+```
+npm run build
+npm start
+```
+
+This builds the frontend, then serves the app and its API as one server at http://localhost:8260, with the settings from `.env`. It says the address and how it signs in once it's ready. It accepts connections only from this computer.
+
+## Deploy to Render
+
+`render.yaml` describes one free web service. Once, on render.com: **New**, **Blueprint**, and pick this repo on GitHub. Render asks for the three settings, the same as in `.env`, and builds and starts the app. After that, each push to the branch it follows deploys again.
+
+- It answers at its `onrender.com` address.
+- **The free plan sleeps** after about 15 minutes with no visits, and the next visit waits about a minute while it wakes. The data is in Supabase, so nothing is lost.
+- **On Render it can't run as Local user:** it refuses to start without all three settings.
 
 ## Go back to the sample data
 
@@ -48,7 +104,7 @@ npm run seed
 npm test
 ```
 
-This runs the type check, the frontend and backend unit tests, and then the end-to-end tests. The end-to-end tests need Google Chrome. They use their own ports (5281 and 8281) and a temporary database, so they never touch your data, and they can run while Accountable is running.
+This runs the type check, the frontend and backend unit tests, and then the end-to-end tests. The end-to-end tests need Google Chrome. They use their own ports (5281 and 8281) and a temporary database, and sign in as Local user whatever `.env` holds, so they never touch your data or Supabase, and they can run while Accountable is running. The backend's unit tests also block any connection to the internet, so none can reach Supabase by mistake.
 
 To run one part: `npm run typecheck`, `npm run test:unit`, or `npm run test:e2e -- pipeline` for a single area.
 
@@ -75,9 +131,9 @@ The frontend's unit tests render the whole app with the API stubbed, using `rend
 ## Dark mode
 
 - **Colors are tokens in `frontend/src/styles/tokens.css`**, with a `:root[data-mode='dark']` block for dark mode. Nothing else may name a color: `tokens.test.ts` fails on a hex value, `rgb()`, `hsl()`, `white`, `black` or a brand name such as `var(--midnight)` anywhere else in `frontend/src`. It also checks the contrast of each ink on its background, in both modes.
-- **The mode is an attribute on `<html>`**, `data-mode`. A small script at the top of `frontend/index.html` sets it before anything paints, and `useMode` in `frontend/src/lib/mode.ts` keeps it up to date. Both use the same rule and the same `localStorage` key, `accountable-mode`. `tokens.css` and `base.css` are linked from `index.html` rather than imported, so they apply before the app's script runs.
+- **The mode is an attribute on `<html>`**, `data-mode`. A small script at the top of `frontend/index.html` sets it before anything paints, and `useTheme` in `frontend/src/lib/mode.ts` keeps it up to date. System removes the saved choice. Both use the same rule and the same `localStorage` key, `accountable-mode`. `tokens.css` and `base.css` are linked from `index.html` rather than imported, so they apply before the app's script runs.
 - **Unit tests have a stand-in for the computer's settings,** `frontend/src/test-computer.ts`, because jsdom has no `matchMedia`. A test can switch the computer to dark, or ask for less motion: `computer.set('(prefers-color-scheme: dark)', true)`.
-- **The light-mode comparison** is a one-off check, not part of `npm run check`. It compares every screen in light mode with baselines taken on this computer, pixel for pixel, with the toggle hidden, and saves the dashboard and pipeline pictures in `docs/changes/dark-mode/`:
+- **The light-mode comparison** is a one-off check, not part of `npm run check`. It compares every screen in light mode with baselines taken on this computer, pixel for pixel, with the user menu's button hidden (`e2e/screens/hide-user-menu.css`), and saves the dashboard and pipeline pictures in `docs/changes/dark-mode/`:
 
   ```
   npx playwright test --config e2e/screens/playwright.config.ts
@@ -97,13 +153,16 @@ The frontend's unit tests render the whole app with the API stubbed, using `rend
 Two project subagents, in `.claude/agents/`, both on Sonnet. A coding agent loads them when it starts, so restart it after changing one.
 
 - **reviewer** reviews a branch, a commit or uncommitted work against `docs/REVIEW.md` and reports Important findings, then at most five nits. It only reads files and runs read-only commands such as `git diff`, so it doesn't run the checks.
-- **ui-check** opens each page of the running app (`npm run dev` first) with the Playwright MCP server, takes a screenshot in light and dark mode, checks it against the brand skill and `docs/spec.md`, and reports anything off-brand or broken. It saves the screenshots in `.playwright-mcp/`, which git ignores, and doesn't change code or data: it submits no forms and drags no cards.
+- **ui-check** opens each page of the running app (`npm run dev:local` first), starting at the sign-in screen, with the Playwright MCP server, takes a screenshot in light and dark mode, checks it against the brand skill and `docs/spec.md`, and reports anything off-brand or broken. It saves the screenshots in `.playwright-mcp/`, which git ignores, and doesn't change code or data: it submits no forms and drags no cards.
 
 ## Good to know when changing the code
 
 - Changes to the frontend show at once. After changing the backend, stop and start `npm run dev`.
-- The data is in `data/accountable.db`, which git ignores. There are no database migrations yet: after changing a table in `backend/db.py`, delete that file and start again.
-- All code gets the time from `backend/settings.py`. Tests set the clock with `ACCOUNTABLE_NOW`.
+- The local data is in `data/accountable.db`, which git ignores, beside `data/local-secret`, which signs Local user's sign-ins.
+- **The tables change through Alembic migrations,** in `backend/migrations/versions/`. After changing a table in `backend/db.py`, add a migration there too: `test_migrations.py` fails when the two differ. `backend/migrate.py` runs them at every start, on SQLite and Postgres.
+- **The unit tests run on SQLite only.** Postgres differs in ways they can't see: it hands out ids from a counter that rows inserted with their own id don't move (migration 0003 fixes that for the sample data), and it enforces links between tables, which SQLite here doesn't. A change to the data's shape is worth one run against a throwaway Postgres in Docker.
+- All code gets the time from `backend/settings.py`. Times are stored in UTC. The browser sends its time zone in `X-Time-Zone` with each request, and the server shows times and works out "today" in it. Tests set the clock with `ACCOUNTABLE_NOW`, a UTC moment.
+- **Every API route needs a sign-in** except `/api/config` and `/api/local-sign-in`. `test_auth.py` walks every route the API lists and fails if a new one answers without a sign-in. Backend tests sign in as Local user through `Api` in `conftest.py`, and frontend page tests start signed in through `renderApp`.
 - A date field that's only partly filled in holds `UNFINISHED`, from `frontend/src/lib/validate.ts`, so a form can refuse it. Any new check on a date has to allow for it.
 - `backend/records.py` holds the queries that several routes share. It isn't in the plan's list of files.
 - **CI no longer runs the end-to-end tests, so nothing runs them on Linux.** When it did, some passed on a Mac and failed there: headless Chrome on Linux hides its scrollbars, and a slower machine shows timing races that a fast one hides. The unit tests still run on Linux in CI.
@@ -115,6 +174,22 @@ Two project subagents, in `.claude/agents/`, both on Sonnet. A coding agent load
 ## Review
 
 What each change's review found, so that `docs/IMPROVE.md` can tell when a mistake happens twice.
+
+### Sign-in, search and the user menu
+
+Reviewed on December 22, 2026, by the reviewer and by ui-check on every page in both modes. Nothing blocked the merge. Phases 2 and 3 were built side by side by two agents, each in a git worktree, and brought together by hand. These were found and fixed:
+
+- **Postgres handed out ids the sample data already used,** so the first change on Supabase failed. Rows inserted with their own id don't move Postgres's id counter, and the unit tests run only on SQLite, so none could see it. Migration 0003 and `advance_ids` fix it.
+- **The search box said "Nothing matches" before it had anything to search,** while its lists were still loading or when one failed. It now says "Loading", or that Accountable isn't responding.
+- **The ticked theme in the user menu had no fill,** where `look.md` gives it the pill's.
+- **A search result with a long organization name took two lines.**
+- **The subagents' worktrees started from `main`,** not the branch, and had to be reset before work began. One agent's `npm ci` also emptied the main checkout's `node_modules`. And ESLint read the worktrees, inside `.claude/worktrees/`, so `npm run check` failed while they were there. `eslint.config.js` now ignores that folder.
+- **In dark mode, the main button's text was Sea Mist, not Midnight,** on Add deal, Log call and the sign-in button, where `look.md` says Midnight in both modes. It was there before this change: `.main` in `button.module.css` set no text color. It now uses `--action-ink`, and `tokens.test.ts` checks its contrast in both modes.
+- **Two search behaviors were tested only in jsdom:** "Show all" and clicking away. Both now have end-to-end tests, and the menu bar's order test includes the search box.
+
+These are small, and still there:
+
+- **Phone numbers in the Contacts table are in Instrument Sans.** `look.md` puts amounts, counts and percentages in JetBrains Mono, but doesn't say whether that covers phone numbers.
 
 ### Dark mode
 
@@ -156,5 +231,6 @@ These are small, and still there:
 
 ## Not checked
 
+- Deploying to Render. `render.yaml` is written and the build it runs works on this computer, but no service has been made from it yet.
 - Windows. The commands avoid anything that only works on Mac or Linux, but nobody has run them there. (Mac is checked by hand. CI runs the quick checks on Linux on every push, but not the end-to-end tests.)
 - Browsers other than Chrome.

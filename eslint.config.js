@@ -7,6 +7,7 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   // course/ is the course's own material, and docs/mockups/ holds throwaway designs.
+  // .claude/worktrees/ holds other sessions' copies of the repo, each checked in its own folder.
   {
     ignores: [
       '**/node_modules/',
@@ -17,6 +18,7 @@ export default tseslint.config(
       'docs/',
       '.venv/',
       'coverage/',
+      '.claude/worktrees/',
     ],
   },
   js.configs.recommended,

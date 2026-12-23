@@ -1,16 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useEffect } from 'react'
 import { NOT_RESPONDING } from '../lib/api'
-import { useMode } from '../lib/mode'
+import { useTheme } from '../lib/mode'
 import { useSession } from '../lib/session'
 import { SignInPage } from '../pages/sign-in'
 import { Button } from './button'
 import { Loading, Problem } from './messages'
 import styles from './signed-in.module.css'
 
-/** The menu bar's toggle keeps the mode in step with the computer. Without it, this does. */
+/** The user menu keeps the theme in step with the computer. Without it, this does. */
 function FollowMode() {
-  useMode()
+  useTheme()
   return null
 }
 

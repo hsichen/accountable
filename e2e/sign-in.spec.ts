@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { apiPort } from './environment'
 import { expect, test } from './fixtures'
-import { menu } from './helpers'
+import { menu, openUserMenu } from './helpers'
 
 test.use({ signedIn: false })
 
@@ -45,4 +45,25 @@ test('signing in lands on the page that was asked for, and a reload stays signed
   await expect(page.getByRole('heading', { name: deal.name, level: 1 })).toBeVisible()
   await expect(signInScreen(page)).toHaveCount(0)
   await expect(menu(page, 'Deals')).toBeVisible()
+})
+
+test('signing out from the user menu shows the sign-in screen, and Back shows no record', async ({
+  page,
+  api,
+}) => {
+  const [deal] = (await (await api.get('/api/deals')).json()) as { id: number; name: string }[]
+  await page.goto('/')
+  await signInAsLocalUser(page)
+  await menu(page, 'Deals').click()
+  await page.getByRole('link', { name: deal!.name, exact: true }).click()
+  await expect(page.getByRole('heading', { name: deal!.name, level: 1 })).toBeVisible()
+
+  const userMenu = await openUserMenu(page)
+  await userMenu.getByRole('menuitem', { name: 'Sign out' }).click()
+  await expect(signInScreen(page)).toBeVisible()
+  await expect(page.getByRole('banner')).toHaveCount(0)
+
+  await page.goBack()
+  await expect(signInScreen(page)).toBeVisible()
+  await expect(page.getByText(deal!.name)).toHaveCount(0)
 })

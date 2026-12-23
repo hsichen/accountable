@@ -1,6 +1,7 @@
 import { existsSync, statSync } from 'node:fs'
 import { expect, test } from './fixtures'
 import { realDatabase } from './environment'
+import { openUserMenu, searchBox, userMenuButton } from './helpers'
 
 const sections = [
   ['Dashboard', '/'],
@@ -26,6 +27,30 @@ test('the menu opens all five sections, and Back returns through them', async ({
     await expect(menu.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
   }
   await expect(page.getByRole('button', { name: 'Add deal' })).toBeVisible()
+})
+
+test('the menu bar runs: name, the five sections, search, Add deal, your menu', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const bar = page.getByRole('banner')
+  const parts = [
+    bar.getByRole('link', { name: 'Accountable' }),
+    bar.getByRole('navigation', { name: 'Sections' }),
+    searchBox(page),
+    bar.getByRole('button', { name: 'Add deal' }),
+    userMenuButton(page),
+  ]
+  const lefts = await Promise.all(parts.map(async (part) => (await part.boundingBox())!.x))
+  expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
+})
+
+test('the user menu shows who is signed in', async ({ page }) => {
+  await page.goto('/')
+  await expect(userMenuButton(page)).toHaveText('LU')
+  await openUserMenu(page)
+  await expect(page.getByText('Local user')).toBeVisible()
+  await expect(page.getByText('local@example.com')).toBeVisible()
 })
 
 test('the fonts come from the app, and nothing is asked of any other site', async ({ page }) => {

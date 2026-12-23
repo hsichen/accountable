@@ -72,6 +72,7 @@ const readable: [ink: string, background: string, least?: number][] = [
   ['lost-ink', 'lost'],
   ['late', 'late-pale'],
   ['inverse-ink', 'inverse'],
+  ['action-ink', 'action'],
   ['text', 'problem'],
 ]
 

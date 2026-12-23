@@ -2,6 +2,9 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 
 export type Mode = 'light' | 'dark'
 
+/** What a person picks: a mode, or System, which follows the computer. */
+export type Theme = Mode | 'system'
+
 /** Where a choice is kept. The script in index.html reads the same key, before the app starts. */
 export const savedModeKey = 'accountable-mode'
 
@@ -10,12 +13,6 @@ const lessMotion = '(prefers-reduced-motion: reduce)'
 
 /** A saved choice wins. Without one, the computer's setting does. */
 export const modeToShow = (saved: Mode | null, computer: Mode): Mode => saved ?? computer
-
-/** What to remember after a click: the new mode, or nothing when it matches the computer. */
-export function choiceAfterClick(shown: Mode, computer: Mode): Mode | null {
-  const next = shown === 'dark' ? 'light' : 'dark'
-  return next === computer ? null : next
-}
 
 function readSaved(): Mode | null {
   try {
@@ -63,19 +60,19 @@ function show(mode: Mode) {
   else apply()
 }
 
-/** The mode on screen, and the toggle's click. Follows the computer until a choice is saved. */
-export function useMode() {
+/** The theme picked, the mode it shows, and how to pick another. System follows the computer. */
+export function useTheme() {
   const computer = useSyncExternalStore(followComputer, computerMode)
   const [saved, setSaved] = useState(readSaved)
   const mode = modeToShow(saved, computer)
 
   useEffect(() => show(mode), [mode])
 
-  const toggle = () => {
-    const choice = choiceAfterClick(mode, computer)
+  const choose = (theme: Theme) => {
+    const choice = theme === 'system' ? null : theme
     writeSaved(choice)
     setSaved(choice)
   }
 
-  return { mode, toggle }
+  return { theme: saved ?? 'system', mode, choose }
 }

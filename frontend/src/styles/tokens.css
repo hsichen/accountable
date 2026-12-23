@@ -37,6 +37,7 @@
   --line: #e1e9eb;
   --field-line: #8ba0a9;
   --action: var(--sea-green);
+  --action-ink: var(--midnight);
   --action-hover: #05c392;
   --focus: var(--cerulean);
   --hover: var(--sea-mist);
