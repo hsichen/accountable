@@ -1,7 +1,10 @@
+import os
 import socket
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
+from psycopg.conninfo import conninfo_to_dict
 
 from backend import auth, settings
 from backend.auth import Person
@@ -94,15 +97,54 @@ class Api:
 
 @pytest.fixture(autouse=True)
 def no_supabase(monkeypatch):
-    """Whatever the shell or .env holds, tests run locally and can't reach the internet."""
+    """Whatever the shell or .env holds, tests run locally."""
     for name in (*auth.SETTINGS, "RENDER", "RENDER_EXTERNAL_HOSTNAME", "ACCOUNTABLE_FRONTEND"):
         monkeypatch.delenv(name, raising=False)
 
-    def refuse(*_, **__):
-        raise OSError("Tests don't connect to anything outside this computer")
 
-    monkeypatch.setattr(socket, "create_connection", refuse)
-    monkeypatch.setattr(socket.socket, "connect", refuse)
+@pytest.fixture(autouse=True, scope="session")
+def no_network():
+    """No test can reach the internet. For the whole session, so it's in place before any
+    fixture, including the module-wide ones that pytest sets up before each test's own."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(socket, "create_connection", _refuse)
+        patch.setattr(socket.socket, "connect", _refuse)
+        # psycopg connects through libpq, in C, past Python's sockets, so it's guarded on its
+        # own. SQLAlchemy calls psycopg.connect, which is Connection.connect.
+        patch.setattr(psycopg, "connect", _postgres_on_this_computer(psycopg.Connection.connect))
+        patch.setattr(psycopg.Connection, "connect", psycopg.connect)
+        yield
+
+
+def _refuse(*_, **__):
+    raise OSError(OUTSIDE)
+
+
+def _postgres_on_this_computer(connect):
+    def guarded(conninfo: str = "", **kwargs):
+        if not postgres_is_on_this_computer(conninfo, **kwargs):
+            _refuse()
+        return connect(conninfo, **kwargs)
+
+    return guarded
+
+
+OUTSIDE = "Tests don't connect to anything outside this computer"
+# An empty host, or a folder, is a Unix socket on this computer.
+LOCAL_HOSTS = {"", "localhost", "127.0.0.1", "::1"}
+
+
+def postgres_is_on_this_computer(conninfo: str, **kwargs) -> bool:
+    """Every host libpq could try is this computer's, from the address or its environment."""
+    params = conninfo_to_dict(conninfo, **kwargs)
+    if params.get("service") or os.environ.get("PGSERVICE"):
+        return False  # A service is looked up in a file, and could point anywhere.
+    given = [
+        params.get("host") or os.environ.get("PGHOST", ""),
+        params.get("hostaddr") or os.environ.get("PGHOSTADDR", ""),
+    ]
+    hosts = [host.strip() for value in given for host in str(value).split(",")]
+    return all(host in LOCAL_HOSTS or host.startswith("/") for host in hosts)
 
 
 @pytest.fixture

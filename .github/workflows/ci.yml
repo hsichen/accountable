@@ -10,6 +10,17 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # A throwaway Postgres for backend/tests/test_postgres.py, which the SQLite tests can't stand
+    # in for. It's erased by the test, and holds nothing else.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: accountable_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -43,3 +54,5 @@ jobs:
 
       # Every check but the end-to-end tests, which run only on your own computer.
       - run: npm run check:quick
+        env:
+          ACCOUNTABLE_TEST_POSTGRES: postgresql://postgres:postgres@localhost:5432/accountable_test

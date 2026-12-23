@@ -104,7 +104,7 @@ npm run seed
 npm test
 ```
 
-This runs the type check, the frontend and backend unit tests, and then the end-to-end tests. The end-to-end tests need Google Chrome. They use their own ports (5281 and 8281) and a temporary database, and sign in as Local user whatever `.env` holds, so they never touch your data or Supabase, and they can run while Accountable is running. The backend's unit tests also block any connection to the internet, so none can reach Supabase by mistake.
+This runs the type check, the frontend and backend unit tests, and then the end-to-end tests. The end-to-end tests need Google Chrome. They use their own ports (5281 and 8281) and a temporary database, and sign in as Local user whatever `.env` holds, so they never touch your data or Supabase, and they can run while Accountable is running. The backend's unit tests also block any connection to the internet, so none can reach Supabase by mistake. That includes psycopg's synchronous connections, which it makes in C, past Python's sockets: only a Postgres on this computer is allowed, for `test_postgres.py`. `psycopg.AsyncConnection` and `psycopg_pool` aren't guarded, since Accountable uses neither. Using one would need the block extended to it.
 
 To run one part: `npm run typecheck`, `npm run test:unit`, or `npm run test:e2e -- pipeline` for a single area.
 
@@ -123,6 +123,14 @@ This runs every check, and fails if any of them fails:
 - **Tests:** `npm test`. The unit tests must cover at least 80% of the frontend's code, and 80% of the backend's.
 
 `npm run check:quick` runs the same checks without the end-to-end tests. To run one part: `npm run format:check`, `npm run lint`, `npm run typecheck` or `npm run secrets`.
+
+`backend/tests/test_postgres.py` checks the tables on a real Postgres, set up the way Supabase's is. CI runs it on every push. On this computer it's skipped unless a throwaway Postgres is running in Docker. Every check run while one is set uses it. It must be a Postgres you can lose: the test erases its database's `public` schema, and makes or changes the server's `anon`, `authenticated` and `accountable_app` roles. So it refuses any address not on this computer, and any database not named `accountable_test`:
+
+```sh
+docker run -d --rm --name accountable-test-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=accountable_test -p 127.0.0.1:55432:5432 postgres:17-alpine
+ACCOUNTABLE_TEST_POSTGRES=postgresql://postgres:postgres@localhost:55432/accountable_test uv run pytest backend/tests/test_postgres.py
+docker stop accountable-test-postgres
+```
 
 ESLint needs TypeScript 6, because typescript-eslint doesn't support TypeScript 7 yet. So TypeScript 6 is at the root for ESLint, and the frontend keeps TypeScript 7, which runs every type check.
 
@@ -145,7 +153,7 @@ The frontend's unit tests render the whole app with the API stubbed, using `rend
 
 - **Before each commit,** lefthook formats the staged files, then runs lint, types and gitleaks (`lefthook.yml`). It leaves out the tests so that committing stays quick. `npm install` sets it up.
 - **When a coding agent finishes a turn** with uncommitted changes, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick` and sends any failure back to it. It blocks only once in a row, so it can't loop.
-- **On every push to any branch,** GitHub Actions runs `.github/workflows/ci.yml`. It scans for secrets first, so a leak fails the run at once, then runs `npm run check:quick`. It leaves out the end-to-end tests, so they run only on your own computer, with `npm run check`. It needs no secrets.
+- **On every push to any branch,** GitHub Actions runs `.github/workflows/ci.yml`. It scans for secrets first, so a leak fails the run at once, then runs `npm run check:quick`, with a throwaway Postgres for `test_postgres.py`. It leaves out the end-to-end tests, so they run only on your own computer, with `npm run check`. It needs no secrets.
 - **`.env` is the person's own:** `.claude/hooks/protect-env.mjs` stops a coding agent changing `.env` or `.env.*`, apart from `.env.example`, and running any shell command that names one.
 
 ## Subagents
@@ -160,7 +168,7 @@ Two project subagents, in `.claude/agents/`, both on Sonnet. A coding agent load
 - Changes to the frontend show at once. After changing the backend, stop and start `npm run dev`.
 - The local data is in `data/accountable.db`, which git ignores, beside `data/local-secret`, which signs Local user's sign-ins.
 - **The tables change through Alembic migrations,** in `backend/migrations/versions/`. After changing a table in `backend/db.py`, add a migration there too: `test_migrations.py` fails when the two differ. `backend/migrate.py` runs them at every start, on SQLite and Postgres. A migration that adds a table on Postgres also turns on its row-level security, as 0004 did for the rest, or Supabase's Data API can reach it.
-- **The unit tests run on SQLite only.** Postgres differs in ways they can't see: it hands out ids from a counter that rows inserted with their own id don't move (migration 0003 fixes that for the sample data), it has row-level security (migration 0004), and it enforces links between tables, which SQLite here doesn't. A change to the data's shape is worth one run against a throwaway Postgres in Docker.
+- **The unit tests run on SQLite, all but `test_postgres.py`.** Postgres differs in ways they can't see: it hands out ids from a counter that rows inserted with their own id don't move (migration 0003 fixes that for the sample data), it has row-level security (migration 0004), and it enforces links between tables, which SQLite here doesn't. `test_postgres.py` checks the first two, and fails when a table has no row-level security. A change to the data's shape is worth a run of it on this computer before pushing.
 - All code gets the time from `backend/settings.py`. Times are stored in UTC. The browser sends its time zone in `X-Time-Zone` with each request, and the server shows times and works out "today" in it. Tests set the clock with `ACCOUNTABLE_NOW`, a UTC moment.
 - **Every API route needs a sign-in** except `/api/config` and `/api/local-sign-in`. `test_auth.py` walks every route the API lists and fails if a new one answers without a sign-in. Backend tests sign in as Local user through `Api` in `conftest.py`, and frontend page tests start signed in through `renderApp`.
 - A date field that's only partly filled in holds `UNFINISHED`, from `frontend/src/lib/validate.ts`, so a form can refuse it. Any new check on a date has to allow for it.
@@ -177,7 +185,7 @@ What each change's review found, so that `docs/IMPROVE.md` can tell when a mista
 
 ### Sign-in, search and the user menu
 
-Reviewed on December 22, 2026, by the reviewer and by ui-check on every page in both modes. Nothing blocked the merge. Phases 2 and 3 were built side by side by two agents, each in a git worktree, and brought together by hand. These were found and fixed:
+Reviewed on December 22, 2026, by the reviewer and by ui-check on every page in both modes. The reviewer's second round found two Important findings, the Data API and the stand-in on Render below, both fixed before the merge. Phases 2 and 3 were built side by side by two agents, each in a git worktree, and brought together by hand. These were found and fixed:
 
 - **Postgres handed out ids the sample data already used,** so the first change on Supabase failed. Rows inserted with their own id don't move Postgres's id counter, and the unit tests run only on SQLite, so none could see it. Migration 0003 and `advance_ids` fix it.
 - **The search box said "Nothing matches" before it had anything to search,** while its lists were still loading or when one failed. It now says "Loading", or that Accountable isn't responding.
@@ -188,10 +196,14 @@ Reviewed on December 22, 2026, by the reviewer and by ui-check on every page in 
 - **Two search behaviors were tested only in jsdom:** "Show all" and clicking away. Both now have end-to-end tests, and the menu bar's order test includes the search box.
 - **Supabase's Data API could reach every table with the publishable key, no sign-in needed.** Supabase serves the `public` schema at `https://<project>.supabase.co/rest/v1/…`, and Accountable's tables were there without row-level security, while `/api/config` gives the key to every browser. Found from the Data API's own queries in Query Performance, and shown on a throwaway Postgres set up like Supabase: `anon` read all 83 deals. Migration 0004 turns on row-level security for every table, with no policies, and after it `anon` sees nothing. Turning off the Data API in the project's settings would also do, since Accountable doesn't use it.
 - **The stand-in could have switched on in the deployed app.** With all three settings left blank in Render's dashboard, the app started in local mode, where anyone can sign in as Local user. `auth.py` now refuses to start when `RENDER` is set without them.
+- **Twice in this change, Postgres behaved in a way the SQLite tests couldn't see:** the id counters, then the Data API. So `test_postgres.py` now checks a new database on a real Postgres in CI, with roles set up like Supabase's. It fails on either mistake: with migration 0004 or `advance_ids` switched off, 6 of its 8 tests fail.
+- **The tests' network block didn't cover Postgres,** and the test the plan said checks the block had never been written. psycopg connects through libpq, in C, past the Python sockets the block patched, so a test given a Supabase address would have reached it. The block now refuses any synchronous psycopg connection to a Postgres not on this computer, and it's in place for the whole session, before any fixture. `test_no_network.py` checks it: without the Postgres guard, 8 of its 13 tests fail.
 
 These are small, and still there:
 
 - **Phone numbers in the Contacts table are in Instrument Sans.** `look.md` puts amounts, counts and percentages in JetBrains Mono, but doesn't say whether that covers phone numbers.
+- **A person removed or banned in Supabase stays signed in until their token runs out,** about an hour, because the server checks a token's signature and never asks Supabase. That follows from the plan's choice, and roles aren't in this change.
+- **`data/local-secret` is made on first use with no lock and the default file permissions,** so two first requests at once could each write a different secret, and one sign-in would fail. It's on this computer only.
 
 ### Dark mode
 

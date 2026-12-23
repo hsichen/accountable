@@ -21,7 +21,7 @@ Everything under `backend/`, and the Python dependencies.
 | `backend/migrations/versions/0002_people_and_utc.py` (new) | `users`, the new columns, and every stored time in an existing SQLite file moved from the computer's local time to UTC. A new database has nothing to move |
 | `backend/migrations/versions/0003_postgres_ids.py` (new) | Not planned: the first start on Supabase filled it before `advance_ids` existed, so adding a row clashed with a sample id. On Postgres, moves each id counter past the highest id. Nothing on SQLite |
 | `backend/migrations/versions/0004_row_level_security.py` (new) | Not planned, from the review: Supabase's Data API served every table to anyone holding the publishable key. On Postgres, turns on row-level security, with no policies, for every table in the schema, `alembic_version` included. The server connects as the tables' owner, which it doesn't bind. Nothing on SQLite |
-| `backend/auth.py` (new) | `sign_in_mode()`: Supabase when all three settings are set, local when none are. Fails at start-up, naming what's missing, when only some are, and refuses local whenever `DATABASE_URL` points at Postgres, or when `RENDER` is set, so a deploy with the settings left blank doesn't start. `signed_in`, a dependency that reads the `Authorization` header. It checks a Supabase token against the project's keys, with audience `authenticated` and issuer `<SUPABASE_URL>/auth/v1`, or a local token against the local secret, and gives a `Person` (id, email, name). `remember(connection, person)` keeps the `users` row current, writing only when the row is new or has changed. The name comes from `user_metadata.display_name`, then `full_name`, then `name`, then the email before the @ |
+| `backend/auth.py` (new) | `read_settings()`: Supabase when all three settings are set, local when none are. Fails at start-up, naming what's missing, when only some are, and refuses local whenever `DATABASE_URL` points at Postgres, or when `RENDER` is set, so a deploy with the settings left blank doesn't start. `signed_in`, a dependency that reads the `Authorization` header. It checks a Supabase token against the project's keys, with audience `authenticated` and issuer `<SUPABASE_URL>/auth/v1`, or a local token against the local secret, and gives a `Person` (id, email, name). `remember(connection, person)` keeps the `users` row current, writing only when the row is new or has changed. The name comes from `user_metadata.display_name`, then `full_name`, then `name`, then the email before the @ |
 | `backend/routes/session.py` (new) | `GET /api/config`, open to anyone: `{"sign_in": "local"}` or `{"sign_in": "supabase", "supabase_url", "publishable_key"}`. `POST /api/local-sign-in`, local mode only and a 404 otherwise: a token for Local user, signed with a secret kept in `data/local-secret`, which is made on first use. `GET /api/me`: the person, after `remember` |
 | `backend/main.py` | Lifespan: `auth.read_settings()` first, so a bad mix stops the start, then `open_database(settings.database_url())`, then `migrate.prepare`. Every router except `session`'s open routes depends on `signed_in`. A plain ASGI middleware, `ViewerTimeZone`, reads `X-Time-Zone` into the context variable, using UTC when it's missing or unknown. Allowed hosts are localhost, plus `RENDER_EXTERNAL_HOSTNAME` when Render sets it. When `frontend/dist` exists (or `ACCOUNTABLE_FRONTEND` names another folder), the app serves its files, and any path not under `/api` gets `index.html` |
 | `backend/records.py` | `add()` takes the person and fills `created_by`. A new `changed()` fills `updated_at` and `updated_by`. The lists and opened records add `created_by_name`, `created_at`, `updated_by_name` and `updated_at`, by joining `users` twice. `to_minute()` turns a UTC time into the viewer's local minute |
@@ -29,11 +29,13 @@ Everything under `backend/`, and the Python dependencies.
 | `backend/schemas.py` | `happened_at` is read in the viewer's time zone and kept in UTC. "Can't be in the future" compares UTC with UTC |
 | `backend/routes/organizations.py`, `contacts.py`, `deals.py`, `activities.py` | Take the person from `signed_in`, add with `created_by` and change with `changed()`. In a move, only the moved deal is marked changed, not the deals that shift around it. A record deleted by someone else is still a 404 |
 | `backend/seed.py` | Refuses when `DATABASE_URL` points at Postgres, and says why, before connecting. Otherwise `migrate.bring_up_to_date`, then `migrate.fill`. No more `create_all` |
-| `backend/tests/conftest.py` | Autouse: removes the three settings from the environment, and blocks outgoing network connections. `Api` signs in as Local user by default. New helpers: `api.as_person(id, name, email)`, `api.signed_out()` and `api.in_time_zone(zone)` |
+| `backend/tests/conftest.py` | Autouse: removes the three settings from the environment, and, for the whole session, blocks outgoing network connections: Python's sockets, and psycopg's synchronous `connect`, which goes through libpq in C and so past the sockets, unless every host is this computer's. `AsyncConnection` and `psycopg_pool` aren't guarded, since nothing uses them. `Api` signs in as Local user by default. New helpers: `api.as_person(id, name, email)`, `api.signed_out()` and `api.in_time_zone(zone)` |
 | `backend/tests/test_auth.py` (new) | See "Proof" |
 | `backend/tests/test_migrations.py` (new) | See "Proof" |
 | `backend/tests/test_people.py` (new) | See "Proof" |
 | `backend/tests/test_serving.py` (new) | See "Proof" |
+| `backend/tests/test_no_network.py` (new) | Not planned, from Deploy's harness review: "Proof" listed a test of the network block, but none had been written. See "Proof" |
+| `backend/tests/test_postgres.py` (new) | Not planned, from Deploy's harness review: Postgres behaved in a way the SQLite tests couldn't see twice in this change. See "Proof" |
 | `backend/tests/test_settings.py`, `test_startup.py`, `test_records.py`, `test_timeline.py` | Updated for sign-in, UTC and who added a record. `routes/dashboard.py`, `sample_data.py` and the other tests needed no change: `today()` became the viewer's inside `settings.py`, and `migrate.fill` moves the sample times to UTC |
 
 **Uses:** nothing from the other parts.
@@ -108,6 +110,7 @@ Search runs in the browser, on the lists the tables already load, as the tables'
 | `docs/specs/system.md` | See step 0 |
 | `docs/specs/search.md` | One line: it runs in the browser on the lists |
 | `docs/TECH_STACK.md` | Supabase and Render are now, not later |
+| `.github/workflows/ci.yml` | Not planned, from Deploy's harness review: a Postgres service, `postgres:17-alpine`, and `ACCOUNTABLE_TEST_POSTGRES` set for `npm run check:quick`, so `test_postgres.py` runs on every push |
 | `docs/STATUS.md` | How to run each way, the settings, `npm run dev:local`, `npm start`, deploying, and the review section at Deploy |
 
 **Uses:** Part A's `/api/local-sign-in` and the `ACCOUNTABLE_FRONTEND` variable.
@@ -213,7 +216,16 @@ Phases 2 and 3 were built side by side, each by its own agent in a git worktree 
 - **`test_settings.py`:**
   - `database_url()` with and without `DATABASE_URL`, including turning `postgresql://` into `postgresql+psycopg://`.
   - Allowed hosts include `RENDER_EXTERNAL_HOSTNAME` only when it's set.
-- **`conftest.py`'s network block:** a test checks that an outgoing connection raises, so no test can reach Supabase by accident.
+- **`test_postgres.py`,** on a throwaway Postgres named by `ACCOUNTABLE_TEST_POSTGRES`, with roles set up like Supabase's: the app owns the tables, and `anon` and `authenticated` are granted every new table and id counter. Skipped without one, except in CI, where it fails. It must be a Postgres you can lose, since it erases the `public` schema and makes or changes the server's roles. So it refuses an address not on this computer, a host, `hostaddr` or service in the address's query string, and a database not named `accountable_test`.
+  - A new database is filled at its first start and matches `db.metadata`.
+  - A row can be added after the sample data.
+  - Every table has row-level security, so a new table without it fails.
+  - `anon` and `authenticated` read no row of any table, `alembic_version` included, and adding one is refused by row-level security.
+  - A second start changes nothing.
+- **`conftest.py`'s network block, in `test_no_network.py`:** so no test can reach Supabase by accident.
+  - An outgoing socket connection raises.
+  - A Postgres elsewhere is refused before connecting, through `psycopg.connect`, `Connection.connect` and SQLAlchemy. That covers an address, a host given separately, a list of hosts with one elsewhere, a `hostaddr`, a service, and `PGHOST`.
+  - A Postgres on this computer, by name, address or Unix socket, is allowed, for `test_postgres.py`.
 - **The existing tests** in `test_records.py`, `test_timeline.py`, `test_dashboard.py`, `test_moves.py` and `test_sample_data.py` pass, updated only for UTC and the new fields.
 
 ### Unit tests, frontend (Vitest)
@@ -289,5 +301,5 @@ Phases 2 and 3 were built side by side, each by its own agent in a git worktree 
 - **Criterion 1:** `npm run check` passes with the settings in `.env` and without them, with the network watched or the settings set to a bad address, so a call to Supabase would fail loudly.
 - **Criterion 6:** `npm run build` and `npm start` with the settings, signed in as a real person added in Supabase's dashboard. Then the same at the `onrender.com` address after deploying.
 - **ui-check** against `npm run dev:local` after each phase.
-- **Postgres, which the tests never use.** The unit tests run on SQLite only. After the id clash in 1.10, the backend suite was run once by hand against a throwaway Postgres in Docker, pointing `settings.sqlite_url` and `settings.database_url` at it. Everything passed but the tests that check SQLite files or settings themselves, and one whose activity points at a contact that doesn't exist, which SQLite allows because it doesn't enforce foreign keys. Migration 0003 was checked there too: a database filled the old way clashes, and the next start repairs it. So was migration 0004, with roles set up as Supabase's are: the app owns the tables, and `anon` and `authenticated` are granted every new one. Before it, `anon` read all 83 deals. After it, `anon` sees no row in any table and can't add one, the app still sees all 83, and a new database gets it at its first start.
+- **Postgres, which the tests never use.** The unit tests run on SQLite only. After the id clash in 1.10, the backend suite was run once by hand against a throwaway Postgres in Docker, pointing `settings.sqlite_url` and `settings.database_url` at it. Everything passed but the tests that check SQLite files or settings themselves, and one whose activity points at a contact that doesn't exist, which SQLite allows because it doesn't enforce foreign keys. Migration 0003 was checked there too: a database filled the old way clashes, and the next start repairs it. So was migration 0004, with roles set up as Supabase's are: before it, `anon` read all 83 deals, and after it, none, while the app still sees all 83. `test_postgres.py` now checks it on every push.
 - **Unit test speed:** `uv run pytest --durations=10` and Vitest's slowest tests show nothing at or over a second.
