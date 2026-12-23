@@ -187,6 +187,12 @@ Reviewed on December 22, 2026, by the reviewer and by ui-check on every page in 
 - **In dark mode, the main button's text was Sea Mist, not Midnight,** on Add deal, Log call and the sign-in button, where `look.md` says Midnight in both modes. It was there before this change: `.main` in `button.module.css` set no text color. It now uses `--action-ink`, and `tokens.test.ts` checks its contrast in both modes.
 - **Two search behaviors were tested only in jsdom:** "Show all" and clicking away. Both now have end-to-end tests, and the menu bar's order test includes the search box.
 
+Still open, and to fix before the Render address is shared:
+
+- **Supabase's Data API can probably reach every table with the publishable key, no sign-in needed.** Supabase serves the `public` schema over HTTP at `https://<project>.supabase.co/rest/v1/…`, and by default its public roles may use the tables there. Accountable's tables are in `public`, made by Alembic without row-level security. The publishable key isn't secret: `/api/config` gives it to every browser. So `GET /rest/v1/deals` with that key as a header could likely read every deal, and a write could change them, outside the app and its rules. `system.md` says the key "lets the browser sign in and nothing more", which holds only if the Data API can't reach the tables. Found on December 22, 2026, from the Data API's own queries in Query Performance. It hasn't been tested against the real project. **Advisors → Security** in the Supabase dashboard should confirm it, as "RLS Disabled in Public". The fix:
+  1. A migration that turns on row-level security for every table, on Postgres only, with no policies. The server connects as `postgres`, which isn't bound by row-level security, so the app works unchanged, and every new Supabase project gets the fix too. It needs a test and a line in `system.md`, and a check against a throwaway Postgres.
+  2. Turning off the Data API in the project's settings, since Accountable doesn't use it.
+
 These are small, and still there:
 
 - **Phone numbers in the Contacts table are in Instrument Sans.** `look.md` puts amounts, counts and percentages in JetBrains Mono, but doesn't say whether that covers phone numbers.
