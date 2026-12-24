@@ -15,13 +15,13 @@ Every organization, contact, deal and activity keeps who added it and when, and 
 - **A record page** shows both under the record's name: "Added by Dana Reyes, Dec 18" and "Last changed by Sam Ortiz, Dec 20". The second line is left out until someone changes it.
 - **An activity** shows who added it, in the timeline and on the dashboard.
 - **Sample records** show as added by "Sample data".
-- **A change** is saving a form, changing a deal's stage, moving a deal's card, ticking an activity done or unticking it, and adding a new organization or contact from a picker. A card that shifts because another card was dropped near it isn't changed, and neither is an organization when a contact or deal is linked to it.
+- **A change** is saving a form, changing a deal's stage, undoing a stage change, moving a deal's card, ticking an activity done or unticking it, and adding a new organization or contact from a picker. A card that shifts because another card was dropped near it isn't changed, and neither is an organization when a contact or deal is linked to it.
 
 ### Working together
 
 - Everyone works on the same records and can change or delete any of them.
 - Someone else's change shows the next time you open a page or come back to the browser tab. Nothing updates while you watch.
-- If two people change the same record, the later save wins.
+- If two people change the same record, the later save wins. Undoing a stage change is the exception: it's refused if the deal was saved after the move, as `deals.md` says.
 - Someone else may delete a record you have open. Saving it then says "This deal was deleted by someone else", or the same for an organization, contact or activity, and the page says the record no longer exists, as below.
 
 ## Screens

@@ -29,4 +29,4 @@ These definitions apply everywhere a figure appears. "Today" is the date on the 
 - Skipped stages count as reached.
 - A deal added straight into Lost counts in New only.
 
-To do this, each deal keeps its furthest open stage. It starts as the stage the deal is added in, or New if that's Won or Lost. It moves up when the deal reaches a further open stage. When a deal is lost, it becomes the stage the deal was lost from, or stays as it is if the deal was Won.
+To do this, each deal keeps its furthest open stage. It starts as the stage the deal is added in, or New if that's Won or Lost. It moves up when the deal reaches a further open stage. When a deal is lost, it becomes the stage the deal was lost from, or stays as it is if the deal was Won. Undoing a stage change puts it back as it was before the change, so the funnel is as it was.

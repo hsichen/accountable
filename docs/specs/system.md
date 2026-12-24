@@ -41,11 +41,12 @@ On this computer without the Supabase settings, FastAPI uses the SQLite file `da
 | `contacts` | id, name, email, phone, job_title, status, organization_id, created_at, created_by, updated_at, updated_by |
 | `deals` | id, name, organization_id, contact_id, stage, value, probability, close_date, furthest_stage, position, created_at, created_by, updated_at, updated_by |
 | `activities` | id, type, contact_id, deal_id, description, happened_at, follow_up_date, next_step, done, created_at, created_by, updated_at, updated_by |
-| `stage_changes` | id, deal_id, from_stage, to_stage, changed_at |
+| `stage_changes` | id, deal_id, from_stage, to_stage, changed_at, from_probability, from_close_date, from_furthest_stage, from_position |
 
 - An activity has a contact or a deal, never both and never neither. The database enforces this.
 - `value` is a whole number of dollars, and `probability` a whole number from 0 to 100.
 - `position` is the deal's place in its column. It's kept for every deal, so the order survives a restart.
+- A stage change keeps the deal's probability, close date, furthest stage and place in its column from just before it, in the `from_` columns, so it can be undone. They're empty on stage changes made before undo existed, which can't be undone.
 - `created_by` and `updated_by` are `users` ids. An empty `created_by` means the record came with the sample data. `updated_at` and `updated_by` are empty until the record is first changed.
 - `users` holds each person the server has seen, from their sign-in, so a record shows its author's name even after they've signed out or been removed. A name is updated each time that person's sign-in carries a new one.
 - Times, such as `happened_at`, `created_at` and `changed_at`, are stored in UTC and shown in the viewer's local time. Dates, such as `close_date` and `follow_up_date`, are plain dates with no time zone.
@@ -61,6 +62,7 @@ On this computer without the Supabase settings, FastAPI uses the SQLite file `da
 | `GET`, `PATCH`, `DELETE /api/organizations/{id}` | One, with its contacts and deals. Changes it. Deletes it |
 | The same for `/api/contacts` and `/api/deals` | One contact or deal comes with its links and its timeline |
 | `POST /api/deals/{id}/move` | Moves a deal to a stage, before a given deal or at the end. Takes the new close date when reopening |
+| `POST /api/deals/{id}/undo-move` | Undoes the deal's newest stage change. Refuses, changing nothing, if the deal has been saved since, as `deals.md` says. A deal comes with whether its newest stage change can be undone |
 | `POST /api/activities`, `PATCH`, `DELETE /api/activities/{id}` | Logs, changes or deletes an activity, including marking it done |
 | `GET /api/config` | How to sign in: with Supabase, giving its address and publishable key, or as the stand-in Local user. Needs no sign-in |
 | `POST /api/local-sign-in` | Signs in the stand-in Local user, only on this computer without the Supabase settings. Needs no sign-in |

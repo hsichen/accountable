@@ -58,6 +58,6 @@ Accountable could fail in two ways while still working: by looking generic and b
 - Reports beyond the dashboard, and a separate page for follow-ups.
 - Tags or custom fields, and changing the pipeline stages.
 - Importing or exporting data, and backups.
-- Bulk changes, and undo, apart from unticking a follow-up.
+- Bulk changes, and undo, apart from unticking a follow-up and undoing a deal's newest stage change.
 
-**Next: undo a stage change**, from the board or the deal page. Dragging a card back isn't enough, because the deal's old close date and any probability the user set are lost, and its timeline gains two entries. Undo puts back the stage, probability, close date, furthest stage and place in the column, and removes the timeline entry.
+**Next:** see the ranking at the end of `docs/STATUS.md`.

@@ -34,6 +34,19 @@ The same rules apply whether the deal is dragged on the board or edited in a for
 - On the board, dropping a closed deal on an open stage opens a small dialog asking for the date. Canceling it puts the card back.
 - Each change adds an entry to the deal's timeline, such as "Moved from Proposal to Negotiation". Moving a card within its column doesn't, and neither does adding a deal.
 
+## Undoing a stage change
+
+A stage change made by mistake can be undone, whether it was made on the board, on the deal's page or in a form.
+
+- **Right after the change,** a message at the bottom of the screen says "Moved Lighting controls to Negotiation", with an Undo button. It goes after about 10 seconds, when it's dismissed, or when another message takes its place. The time stops while the pointer is over it or the keyboard is in it. Screen readers announce it, and Undo can be reached by keyboard.
+- **Later,** the newest stage change in the deal's timeline has an Undo button, for as long as the change can be undone.
+- **Undo puts back** the deal's stage, probability (including one the user set), close date, furthest stage and place in its column, counted from the top, as they were just before the change. The change's entry goes from the timeline and from the dashboard's recent activity, and the figures and the funnel are as they were. Other fields saved in the same form, such as the value, stay as they were saved.
+- **Only the newest stage change** of a deal can be undone, and only once. Undoing it doesn't make the one before it undoable. There's no redo.
+- **Any later save to the deal stops it,** by anyone: an edit, another stage change or a move of its card within its column. Logging an activity on the deal doesn't, and neither does another card shifting near it. Undo then says "This deal has changed since it was moved, so the move can't be undone." and changes nothing, and the timeline's Undo goes when the page is next shown. A deal deleted in the meantime gets "This deal was deleted by someone else", as `common.md` says.
+- **Stage changes made before undo existed** didn't keep what they replaced, so they show no Undo.
+- **Undoing is a change** to the deal, so the deal's "Last changed by" becomes the person who undid it. It adds nothing to the timeline.
+- If the undo can't be saved, the deal stays as it is and a message says so, as when a move can't be saved.
+
 ## The table
 
 | Table | Columns | First sorted by |
@@ -44,7 +57,7 @@ Late deals show how late they are beside their close date.
 
 ## The record page
 
-- **Deal:** its details, organization, main contact, who added it and when, who last changed it, and its timeline. The stage can be changed right on the page.
+- **Deal:** its details, organization, main contact, who added it and when, who last changed it, and its timeline. The stage can be changed right on the page, and the change undone, as "Undoing a stage change" says.
 
 The timeline itself is in `activities.md`.
 

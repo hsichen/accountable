@@ -10,6 +10,7 @@ Part of the spec. `docs/spec.md` has the summary of the whole product and the in
 - A card can be dragged to any place in any column, by mouse or keyboard, and stays where it's dropped. A marker shows where it will land.
 - Each column has a button to add a deal at that stage. A deal that's added, or moved by editing it, goes to the top of its column.
 - Figures change as soon as a card lands. If the change can't be saved, the card goes back and a message says so.
+- After a card lands in another column, a message offers to undo the move, as "Undoing a stage change" in `deals.md` says. Undo puts the card back in its old column at its old place, and the figures go back with it. A move within a column offers no undo.
 
 ## In the chosen mockup
 

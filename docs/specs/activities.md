@@ -22,7 +22,7 @@ Removing the follow-up date also removes the next step and the done mark.
 
 The contact and deal pages each show a timeline, as `contacts.md` and `deals.md` say.
 
-**The timeline** is newest first and mixes activities and stage changes. The form for logging an activity is always open at the top, so logging a call means typing a description and saving. Each activity shows who added it. Activities can be edited, deleted and ticked done where they are. Stage changes can't be edited or deleted, because they're a record of what the app did. They go only when the deal is deleted.
+**The timeline** is newest first and mixes activities and stage changes. The form for logging an activity is always open at the top, so logging a call means typing a description and saving. Each activity shows who added it. Activities can be edited, deleted and ticked done where they are. Stage changes can't be edited or deleted, because they're a record of what the app did. They go only when the deal is deleted, or when the newest is undone. While it can be undone, the newest has an Undo button, as "Undoing a stage change" in `deals.md` says.
 
 ## Deleting
 
