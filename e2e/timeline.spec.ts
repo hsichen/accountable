@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { dialog, fillDay, menu, press, saved, timeline } from './helpers'
 
@@ -186,4 +187,63 @@ test('a sample deal was added by Sample data, and moving it says who did', async
     .getByRole('button', { name: now === 'Proposal' ? 'Negotiation' : 'Proposal' })
     .click()
   await expect(page.getByText('Last changed by Local user, Dec 18')).toBeVisible()
+})
+
+const stagePath = (page: Page) => page.getByRole('group', { name: 'Stage' })
+
+test('a stage change on the page can be undone later, from the timeline', async ({ page }) => {
+  await stagePath(page).getByRole('button', { name: 'Proposal' }).click()
+  const message = page.getByText('Moved Lighting controls to Proposal')
+  await expect(message).toBeVisible()
+  // The message goes after 10 seconds, but not while the pointer is over it.
+  await message.hover()
+  await page.clock.runFor(15_000)
+  await expect(message).toBeVisible()
+  await page.mouse.move(10, 10)
+  await page.clock.runFor(10_100)
+  await expect(message).toHaveCount(0)
+
+  await expect(timeline(page).first()).toContainText('Moved from Negotiation to Proposal')
+  await timeline(page)
+    .first()
+    .getByRole('button', { name: 'Undo the move from Negotiation to Proposal' })
+    .click()
+  await expect(stagePath(page).getByRole('button', { name: 'Negotiation' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(stagePath(page).getByRole('button', { name: 'Negotiation' })).toBeFocused()
+  await expect(page.getByText('75% likely to close')).toBeVisible()
+  await expect(timeline(page).first()).not.toContainText('Moved from Negotiation to Proposal')
+  await expect(page.getByText('Last changed by Local user, Dec 18')).toBeVisible()
+  await page.reload()
+  await expect(timeline(page).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Undo/ })).toHaveCount(0)
+})
+
+test('a move that has been saved over since cannot be undone', async ({
+  page,
+  api,
+  allowConsoleErrors,
+}) => {
+  allowConsoleErrors(/422/)
+  await stagePath(page).getByRole('button', { name: 'Proposal' }).click()
+  const undo = page.getByRole('button', { name: 'Undo the move from Negotiation to Proposal' })
+  await expect(undo).toBeVisible()
+
+  // Someone else edits the deal while this page still offers the undo.
+  const id = page.url().split('/').pop()
+  expect((await api.patch(`/api/deals/${id}`, { data: { value: 65_000 } })).ok()).toBe(true)
+  await undo.click()
+  await expect(page.getByRole('region', { name: 'Timeline' }).getByRole('alert')).toContainText(
+    "This deal has changed since it was moved, so the move can't be undone",
+  )
+  await expect(stagePath(page).getByRole('button', { name: 'Proposal' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  // Shown again, the page no longer offers it.
+  await page.reload()
+  await expect(timeline(page).first()).toContainText('Moved from Negotiation to Proposal')
+  await expect(undo).toHaveCount(0)
 })

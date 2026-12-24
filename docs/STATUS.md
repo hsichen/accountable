@@ -8,6 +8,8 @@ Dark mode is built, following `docs/changes/dark-mode/plan.md`. It follows the c
 
 Accountable is now for a team, following `docs/changes/multi-user/plan.md`. Each person signs in with Supabase, by email and password. The data is in Supabase's Postgres, and every record shows who added it and who last changed it. A search box in the menu bar finds any organization, contact or deal by name. A menu under each person's initials shows who's signed in, holds the theme (Light, Dark or System) and signs out. Without the Supabase settings, it still runs on this computer as before, on the SQLite file, signed in as a stand-in, Local user. It's deployed on Render's free plan, from `render.yaml`. See "Sign in with Supabase", "Run it the way Render does" and "Deploy to Render" below.
 
+A stage change can now be undone, following `docs/changes/undo-stage-change/plan.md`, on the branch `undo-stage-change`, which isn't merged yet. After a move on the board, on the deal's page or in its form, a message at the bottom of the screen offers Undo for 10 seconds, and later the newest stage change in the deal's timeline offers it, until the deal is saved again. Undo puts back the stage, probability, close date, furthest stage and place in the column. Migration 0005 adds the columns that keep those values. **Until it's merged, run this branch only with `npm run dev:local`, and with `ACCOUNTABLE_DB` set to a scratch file:** `npm run dev` would put migration 0005 on Supabase, and Render, still on `main`, would fail to start, and `main` can't open a `data/accountable.db` that 0005 has been run on either.
+
 The docs are now set up for later changes. `docs/spec.md` describes the whole product, and each change keeps its intent and plan in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`. At Deploy, after the review fixes and before the merge, `docs/IMPROVE.md` says how to improve the harness from what went wrong on the change.
 
 ## Set up, once
@@ -178,6 +180,8 @@ Two project subagents, in `.claude/agents/`, both on Sonnet. A coding agent load
 - **The end-to-end tests fake the clock** (`page.clock.install` in `e2e/fixtures.ts`), and that includes `requestAnimationFrame`. A test that waits on it isn't waiting for the screen to redraw. The `arrows` helper in `e2e/pipeline.spec.ts` shows how to wait for real frames, and for dnd-kit to stop scrolling the page.
 - **The `watch` helpers in `e2e/pipeline.spec.ts` and `e2e/timeline.spec.ts` sample with `requestAnimationFrame`** under the fake clock, so they look on a timer rather than as the screen redraws. That makes them more likely to catch a state that lasts only a moment, not less, so when one fails, suspect the app first. The timeline's caught a real bug in CI: see "Review".
 - **Vite's proxy to the API opens a new connection for each request** (`frontend/vite.config.ts`). With Node's default of reusing connections, about one run in ten of a test that sends many requests in a row lost one, which never answered, so the test timed out. Found on December 22, 2026, in `problems.spec.ts`, and it was there before dark mode.
+- **React Query hands new data to the page a moment after `setQueryData` or a refresh,** not in the same step, so `flushSync` can't make a card show in its new place from the cache alone. The board keeps the deals with an undo applied in its own state until the loaded ones change (`undone` in `pipeline.tsx`), so a card can slide back as soon as the undo is saved.
+- **A branch with a new migration can't share a database with `main`:** `main` refuses to start on a database a later migration has been run on. Run such a branch with `ACCOUNTABLE_DB` set to a scratch file, which starts with the sample data, until it's merged.
 - **After a pointer drag, dnd-kit stops the next click for 50ms,** with a listener shared by every test. A unit test file that drags with the pointer needs the `afterEach` wait in `frontend/src/pages/pipeline/pipeline.test.tsx`, or the next test's drop opens a deal.
 
 ## Review
@@ -234,7 +238,7 @@ These are small, and still there:
 
 ## After the MVP (ideas for later)
 
-- **Undo a stage change, from the board or the deal page.** `docs/spec.md` names this as the first thing after the MVP. Dragging a card back isn't enough, because the deal's old close date and any probability the user set are lost, and its timeline gains two entries. Undo puts back the stage, probability, close date, furthest stage and place in the column, and removes the timeline entry. Today the only undo is unticking a follow-up.
+- **Undo a stage change, from the board or the deal page.** Built on December 24, 2026, on `undo-stage-change`; see the top of this file. `docs/spec.md` names this as the first thing after the MVP. Dragging a card back isn't enough, because the deal's old close date and any probability the user set are lost, and its timeline gains two entries. Undo puts back the stage, probability, close date, furthest stage and place in the column, and removes the timeline entry. Today the only undo is unticking a follow-up.
 
 - **Should a deal's main contact have to belong to its organization?** Today they're independent: a deal can be with one company and have a main contact from another. The spec lists the organization's own contacts first but doesn't rule out the others, so this isn't a bug. Matching them wouldn't need a change to the tables, but it would need these decided first:
   - What happens to a contact's deals when the contact moves to another organization. Today the deals keep the old one.
@@ -267,7 +271,7 @@ These are small, and still there:
 
 Added on December 23, 2026:
 
-- **Who moved a deal, and from what.** A stage change records neither who made it nor what the deal was like before. Each stage-change entry could keep the person, and the probability, close date, furthest stage and place in the column that it replaced. That's also what undo needs.
+- **Who moved a deal, and from what.** Since undo, each stage change keeps the probability, close date, furthest stage and place in the column that it replaced, but not who made it, and the timeline doesn't show either. Keeping the person would take one more column, and the timeline could then say "Moved by Dana Reyes from Proposal, 50%".
 - **A reason when a deal is lost.** Moving a deal to Lost asks why (price, timing, a competitor, no decision, or other), with an optional note, and the dashboard shows the commonest reasons.
 - **Stale deals.** An open deal with no activity and no stage change for a set number of days, such as 21, is marked on its card and in the Deals table. It's worked out from what's already stored.
 - **A deal's owner, and "Mine".** Each deal and follow-up belongs to someone, at first whoever added it, and the dashboard's follow-ups can show only yours. It's the biggest gap for a team, but it touches most screens and the figures, and needs deciding how a deal changes hands.
@@ -294,7 +298,7 @@ Added on December 24, 2026:
 
 Ranked on December 23, 2026, by what each is worth to the team against its size and how much needs deciding first. Two ideas aren't ranked, because the course builds something close to them: the AI chat is Week 2 Day 5's capstone, and Week 2 Day 2 adds settings for the company, so a settings page for each person waits to follow that pattern.
 
-1. **First:** undo a stage change, with who moved the deal and from what, since undo needs those old values. Beside it, the health check and the security headers, each small enough for a spare hour.
+1. **First:** undo a stage change, with who moved the deal and from what, since undo needs those old values. Undo is built; who moved it was left out (see `docs/changes/undo-stage-change/intent.md`). Beside it, the health check and the security headers, each small enough for a spare hour.
 2. **Next:** a reason when a deal is lost, stale deals, the menu's top right, a smaller first download (though the minute Render takes to wake outweighs the download), and a deal's owner.
 3. **Later:** an organization's timeline, the duplicate warning, CSV export, the end-to-end tests on Linux, the two small bugs, error reporting, the phone layout, the background job, and the sample mode with the public demo, best decided together since a demo that can be changed would build on the sample mode. The demo was ranked on December 24, 2026: it's for people outside the team, it needs data of its own and a read-only rule on the server, and whether it's read-only has to be settled first.
 4. **Not now:** the guided tour, other languages, a dashboard each person arranges, and whether a main contact must belong to the deal's organization.

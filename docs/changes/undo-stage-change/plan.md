@@ -69,10 +69,10 @@ Grouped so that the backend and the frontend could each be built by a different 
 
 ### Phase 3: end to end and checks
 
-- [ ] 3.1 End-to-end tests for the board, the deal page and a refused undo.
-- [ ] 3.2 `npm run check` passes.
-- [ ] 3.3 ui-check on the board, the deal page and the Deals table, in light and dark mode, with the message showing.
-- [ ] 3.4 `docs/STATUS.md` updated, and this plan ticked and true to what was built.
+- [x] 3.1 End-to-end tests for the board, the deal page and a refused undo. The refused undo is set up with an edit through the API, which is another person's save as far as the page knows, rather than a second tab. Each was seen failing with its fix switched off: the time comparison, the pointer holding the message, and the board's own copy of the undone deals.
+- [x] 3.2 `npm run check` passes: 706 frontend unit tests, 333 backend tests and 100 end-to-end tests. The light-mode comparison in `e2e/screens/` also matches pixel for pixel on all 17 screens, as the sample data's stage changes offer no Undo.
+- [x] 3.3 ui-check on the board, the deal page and the Deals table, in light and dark mode, with the message showing. ui-check changes nothing, so it can't bring up the message: it checked the timeline's Undo, on a move set up through the API, and the board and the Deals table, and found nothing. The message was checked by hand, on a scratch copy (`ACCOUNTABLE_DB`), after a move on the board (light and dark), on the deal page (dark) and in the form on the Deals table (light), with Undo pressed in each.
+- [x] 3.4 `docs/STATUS.md` updated, and this plan ticked and true to what was built.
 
 ## Risks
 

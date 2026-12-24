@@ -353,3 +353,34 @@ test.describe('a card that goes back', () => {
     })
   }
 })
+
+test('a move to another column can be undone, and everything goes back', async ({ page }) => {
+  const qualified = await names(page, 'Qualified')
+  const home = (await card(page, 'Dock door lighting').boundingBox())!
+  await drag(page, 'Dock door lighting', { before: 'Dining room redesign' })
+  const message = page.getByText('Moved Dock door lighting to Proposal')
+  await expect(message).toBeVisible()
+  await expect(figure(page, 'Expected revenue')).toHaveText('$553,480')
+
+  // dnd-kit stops the click that ends a drag, for 50ms after the drop.
+  await page.waitForTimeout(60)
+  const away = (await card(page, 'Dock door lighting').boundingBox())!
+  const places = await watch(page, 'Dock door lighting')
+  await press(page, 'Undo')
+  expect(between(await places(), home.x, away.x) > 3).toBe(true)
+  await expect(message).toHaveCount(0)
+  await expect(card(page, 'Dock door lighting')).toBeFocused()
+
+  const check = async () => {
+    await expect.poll(() => names(page, 'Qualified')).toEqual(qualified)
+    expect(await names(page, 'Proposal')).not.toContain('Dock door lighting')
+    await expect(card(page, 'Dock door lighting')).toContainText('25%')
+    await expect(heading(page, 'Qualified')).toContainText('$320,400')
+    await expect(figure(page, 'Expected revenue')).toHaveText('$543,980')
+  }
+  await check()
+  await page.reload()
+  await check()
+  await card(page, 'Dock door lighting').click()
+  await expect(timeline(page).first()).not.toContainText('Moved from Qualified to Proposal')
+})
