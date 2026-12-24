@@ -38,7 +38,7 @@ The same rules apply whether the deal is dragged on the board or edited in a for
 
 A stage change made by mistake can be undone, whether it was made on the board, on the deal's page or in a form.
 
-- **Right after the change,** a message at the bottom of the screen says "Moved Lighting controls to Negotiation", with an Undo button. It goes after about 10 seconds, when it's dismissed, or when another message takes its place. The time stops while the pointer is over it or the keyboard is in it. Screen readers announce it, and Undo can be reached by keyboard.
+- **Right after the change,** a message at the bottom of the screen says "Moved Lighting controls to Negotiation", with an Undo button. It goes after about 10 seconds, when it's dismissed, when another message takes its place, or when the deal is moved or saved again, since that stops the undo. The time stops while the pointer is over it or the keyboard is in it. Screen readers announce it, and Undo can be reached by keyboard.
 - **Later,** the newest stage change in the deal's timeline has an Undo button, for as long as the change can be undone.
 - **Undo puts back** the deal's stage, probability (including one the user set), close date, furthest stage and place in its column, counted from the top, as they were just before the change. The change's entry goes from the timeline and from the dashboard's recent activity, and the figures and the funnel are as they were. Other fields saved in the same form, such as the value, stay as they were saved.
 - **Only the newest stage change** of a deal can be undone, and only once. Undoing it doesn't make the one before it undoable. There's no redo.

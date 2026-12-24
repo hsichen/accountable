@@ -6,7 +6,7 @@ Every change is reviewed against this policy before it merges. The reviewer repo
 
 Make a separate pass over every change for each of these:
 
-- **Bugs:** the code does what it's meant to, including when something goes wrong.
+- **Bugs:** the code does what it's meant to, including when something goes wrong. After a save, the refreshed data reaches the screen a moment later, not in the same step, so check that a screen showing a change doesn't drop it, or show the old state, in between.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't. List every way in, not only the app's routes: the host names the app answers to, anything a service serves on its own (such as Supabase's Data API, reached with the publishable key every browser gets), and what the deployed app does when a setting is blank or missing. Then check that each way in refuses someone who isn't signed in.
 - **Matches the spec and plan.md:** the change does what `docs/spec.md`, the area files in `docs/specs/` for the areas it touches, and the current change's `docs/changes/<branch name>/plan.md` say, with nothing missing and nothing extra. Each area file the change affects is updated in the same change, and so is `docs/spec.md` if its summary or index no longer fits. Check each function, file and test the plan names against the code, since a name changed in the build is easy to miss.
 - **Described by the spec:** flag any code that does something neither `docs/spec.md` nor any area file in `docs/specs/` describes.

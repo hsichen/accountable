@@ -450,3 +450,25 @@ test('the news of an added deal takes the place of a message about a stage chang
   await screen.findByText('Added Car park')
   expect(screen.queryByText('Moved Lighting controls to Proposal')).toBeNull()
 })
+
+test('a later save of the same deal takes away the offer to undo its stage change', async () => {
+  let deal = makeDeal({ id: 6 })
+  await openDeals({
+    'GET deals': () => [deal],
+    'PATCH deals/6': ({ body }: { body: Partial<typeof deal> }) => {
+      deal = { ...deal, ...body }
+      return { ...deal, timeline: [] }
+    },
+  })
+  await press('Edit Lighting controls')
+  await chooseStage('Proposal')
+  await press('Save changes')
+  await screen.findByText('Moved Lighting controls to Proposal')
+
+  await press('Edit Lighting controls')
+  await userEvent.clear(box('Value'))
+  await userEvent.type(box('Value'), '2000')
+  await press('Save changes')
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(screen.queryByText('Moved Lighting controls to Proposal')).toBeNull()
+})

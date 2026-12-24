@@ -62,7 +62,10 @@ export function DealFormsProvider({ children }: { children: ReactNode }) {
             } else if (deal.stage !== form.deal.stage) {
               setAdded(null)
               const undo = () => sendUndo(deal.id)
-              undoMessage.offer({ name: deal.name, stage: deal.stage, undo })
+              undoMessage.offer({ id: deal.id, name: deal.name, stage: deal.stage, undo })
+            } else {
+              // The save stops an undo of the deal's last stage change, so its offer goes.
+              undoMessage.dismiss(deal.id)
             }
           }}
           onClose={() => setForm(null)}

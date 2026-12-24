@@ -16,12 +16,13 @@ import type { OpenedDeal } from '../lib/types'
 import styles from './undo-move.module.css'
 
 /** A stage change just saved, and how to undo it. The screen that made it knows how. */
-export type Offer = { name: string; stage: Stage; undo: () => Promise<unknown> }
+export type Offer = { id: number; name: string; stage: Stage; undo: () => Promise<unknown> }
 
 type UndoMove = {
   /** Shows "Moved … to …" with Undo, in place of any message already showing. */
   offer: (offer: Offer) => void
-  dismiss: () => void
+  /** Takes the message away, or only a message about the deal with this id. */
+  dismiss: (id?: number) => void
 }
 
 const UndoMoveContext = createContext<UndoMove>({ offer() {}, dismiss() {} })
@@ -101,7 +102,14 @@ export function UndoMoveProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <UndoMoveContext value={{ offer: (next) => show(next), dismiss: () => show(null) }}>
+    <UndoMoveContext
+      value={{
+        offer: (next) => show(next),
+        dismiss: (id) => {
+          if (id === undefined || offered?.id === id) show(null)
+        },
+      }}
+    >
       {children}
       {/* Live regions with no role, so they don't stand in the way of each screen's own. */}
       <div

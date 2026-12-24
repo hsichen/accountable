@@ -74,13 +74,21 @@ Grouped so that the backend and the frontend could each be built by a different 
 - [x] 3.3 ui-check on the board, the deal page and the Deals table, in light and dark mode, with the message showing. ui-check changes nothing, so it can't bring up the message: it checked the timeline's Undo, on a move set up through the API, and the board and the Deals table, and found nothing. The message was checked by hand, on a scratch copy (`ACCOUNTABLE_DB`), after a move on the board (light and dark), on the deal page (dark) and in the form on the Deals table (light), with Undo pressed in each.
 - [x] 3.4 `docs/STATUS.md` updated, and this plan ticked and true to what was built.
 
+### At Deploy: the review's fixes
+
+The reviewer found nothing Important. Three of its nits were fixed, each with a test seen failing without its fix:
+
+- A deal moved again on the board, or saved again in its form without a change of stage, takes away the message about its last move (`dismiss(id)` in `undo-move.tsx`, and each offer carries the deal's id). And a board move saved after a later move of the same deal offers no undo (`lastMove` in `pipeline.tsx`).
+- A second press of the timeline's Undo while the first is being sent does nothing (`undoing` in `timeline.tsx`), where it was refused and said so.
+- The backend test of what undo puts back also compares the dashboard's recent activity, which the Proof promised and the test left out.
+
 ## Risks
 
 - **The team's database.** The new migration must not reach Supabase before the merge, as the note at the top says. `test_postgres.py` runs on a local Postgres instead, named `accountable_test` as it requires.
 - **The time comparison.** It relies on `_save` using one time for both columns, and on SQLite and Postgres keeping the time to the microsecond. A test on each checks an undo works straight after a move and is refused after a later save. The test clock ticks on, so two saves in one test get different times.
 - **Old values in a form save.** A save that changes the stage and the value at once keeps the new value after undo, and puts back the probability from before the save, as `deals.md` says. A test pins this, so a later change can't quietly undo the whole save.
 - **The place in the column.** Counted from the top at the time of the move. If the column has changed since, the deal goes back to the same count, which may not be between the same two cards. The test for a column with gaps covers the counting.
-- **The board's pending moves.** The message shows only after a move is saved, and the undo waits behind any move still saving, in the `board` scope. A test drags twice quickly, then undoes the second.
+- **The board's pending moves.** The message shows only after a move is saved, and the undo waits behind any move still saving, in the `board` scope. A test moves one deal, then another whose save is held, presses Undo on the first, and checks the undo is sent only after the second move is saved. A deal moved again takes away the message about its last move, and a move saved after a later move of its deal offers none, since the undo would undo the later one: two tests, added at Deploy.
 - **dnd-kit stops the next click for 50ms after a pointer drag** ("Good to know" in `STATUS.md`). A test that clicks Undo straight after a drop needs the same wait as the board's other tests.
 - **The fake clock in the end-to-end tests** also runs the message's timer. A test moves the clock on to check the message goes after 10 seconds, and stays while the pointer is over it.
 - **Focus after Undo.** The message goes when Undo is pressed, so the focus would drop to the page. On the board it goes to the card. On the deal page, to the stage path's current stage.

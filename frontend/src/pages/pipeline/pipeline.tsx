@@ -45,6 +45,9 @@ function Board({ deals: loaded }: { deals: Deal[] }) {
   // deals take the undo too, but reach the board a moment later, after the card has to slide.
   const [undone, setUndone] = useState<{ over: Deal[]; deals: Deal[] } | null>(null)
   const saved = undone?.over === loaded ? undone.deals : loaded
+  // The latest move of each deal. A move saved after a later one of its deal offers no undo,
+  // since the undo would undo the later one.
+  const lastMove = useRef(new Map<number, Move>())
   // An undo runs when it's pressed, after the board has moved on, so it takes the latest.
   const latest = useRef(saved)
   useEffect(() => {
@@ -87,13 +90,17 @@ function Board({ deals: loaded }: { deals: Deal[] }) {
 
   /** After a move to another column, the message offers to undo it. */
   const offerUndo = (deal: Deal | undefined, move: Move) => {
-    if (deal && deal.stage !== move.stage) {
-      undoMessage.offer({ name: deal.name, stage: move.stage, undo: () => undo(move.id) })
+    if (deal && deal.stage !== move.stage && lastMove.current.get(move.id) === move) {
+      const undoIt = () => undo(move.id)
+      undoMessage.offer({ id: deal.id, name: deal.name, stage: move.stage, undo: undoIt })
     }
   }
 
   const save = async (move: Move) => {
     const deal = dealWith(move.id)
+    // A message about this deal's last move is out of date once it moves again.
+    lastMove.current.set(move.id, move)
+    undoMessage.dismiss(move.id)
     setSaving((moves) => [...moves, move])
     const finish = () => setSaving((moves) => moves.filter((each) => each !== move))
     try {
@@ -184,6 +191,7 @@ function Board({ deals: loaded }: { deals: Deal[] }) {
           deal={reopened}
           stage={reopening.stage}
           onReopen={async (close_date) => {
+            lastMove.current.set(reopening.id, reopening)
             await saveMove({ ...reopening, close_date })
             offerUndo(reopened, reopening)
           }}

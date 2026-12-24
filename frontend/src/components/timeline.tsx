@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../lib/api'
 import { fullMoment } from '../lib/dates'
@@ -30,6 +30,8 @@ export function Timeline({ entries, about, onUndone }: TimelineProps) {
   const refresh = useRefresh()
   const remove = useDelete()
   const sendUndo = useSendUndo()
+  // A second press while the undo is being sent would only be refused.
+  const undoing = useRef(false)
   const [editing, setEditing] = useState<Activity | null>(null)
   const [deleting, setDeleting] = useState<Activity | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
@@ -57,6 +59,8 @@ export function Timeline({ entries, about, onUndone }: TimelineProps) {
   })
 
   async function undo(dealId: number) {
+    if (undoing.current) return
+    undoing.current = true
     setProblem(null)
     try {
       // Sent first: `onUndone?.(await …)` wouldn't send it at all without an onUndone.
@@ -64,6 +68,8 @@ export function Timeline({ entries, about, onUndone }: TimelineProps) {
       onUndone?.(undone)
     } catch (error) {
       setProblem((error as Error).message)
+    } finally {
+      undoing.current = false
     }
   }
 

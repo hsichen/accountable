@@ -152,7 +152,7 @@ def as_it_was(api, deal):
 
 def dashboard_figures(api):
     dashboard = api.get("dashboard")
-    return dashboard["funnel"], dashboard["months"]
+    return dashboard["funnel"], dashboard["months"], dashboard["recent"]
 
 
 @pytest.mark.parametrize(

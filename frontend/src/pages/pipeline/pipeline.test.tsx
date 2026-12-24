@@ -462,6 +462,52 @@ test('a move that fails takes the place of the message about the one before', as
   expect(undoButton()).toBeNull()
 })
 
+/** A server that holds each move of Car park until the test answers it, oldest first. */
+function holdingServer() {
+  const waiting: (() => void)[] = []
+  let saved = deals
+  return {
+    answer: () => waiting.shift()!(),
+    answers: {
+      'GET deals': () => saved,
+      'POST deals/2/move': ({ body }: { body: unknown }) =>
+        new Promise((resolve) =>
+          waiting.push(() => {
+            const { stage } = body as { stage: Stage }
+            saved = saved.map((deal) => (deal.id === 2 ? { ...deal, stage, position: 9 } : deal))
+            resolve({ ...saved[1], timeline: [] })
+          }),
+        ),
+    },
+  }
+}
+
+test('moving a deal again takes away the message about its last move', async () => {
+  const server = holdingServer()
+  renderBoard(server.answers)
+  await moveByKeyboard('Car park', '{ArrowRight}')
+  server.answer()
+  await screen.findByText('Moved Car park to Qualified')
+
+  await moveByKeyboard('Car park', '{ArrowRight}')
+  expect(undoButton()).toBeNull()
+  server.answer()
+  expect(await screen.findByText('Moved Car park to Proposal')).toBeTruthy()
+})
+
+test('a move saved after the same deal moved again offers no undo of its own', async () => {
+  const server = holdingServer()
+  renderBoard(server.answers)
+  await moveByKeyboard('Car park', '{ArrowRight}')
+  await moveByKeyboard('Car park', '{ArrowRight}')
+  server.answer()
+  // The undo would undo the second move, not this one, so it isn't offered.
+  await waitFor(() => expect(cardsIn('Proposal')).toEqual(['Car park']))
+  expect(undoButton()).toBeNull()
+  server.answer()
+  expect(await screen.findByText('Moved Car park to Proposal')).toBeTruthy()
+})
+
 // After a pointer drag, dnd-kit swallows clicks on the page for 50ms, so these come last.
 test('a card dragged with the pointer lands in front of the card under it', async () => {
   const { posted } = renderBoard(movingServer(2, { stage: 'Qualified', position: -1 }))

@@ -24,10 +24,14 @@ function Moves({ undo }: { undo: () => Promise<unknown> }) {
   const { offer } = useUndoMove()
   return (
     <>
-      <button onClick={() => offer({ name: 'Lighting controls', stage: 'Negotiation', undo })}>
+      <button
+        onClick={() => offer({ id: 1, name: 'Lighting controls', stage: 'Negotiation', undo })}
+      >
         Move it
       </button>
-      <button onClick={() => offer({ name: 'Car park', stage: 'Won', undo })}>Move another</button>
+      <button onClick={() => offer({ id: 2, name: 'Car park', stage: 'Won', undo })}>
+        Move another
+      </button>
     </>
   )
 }

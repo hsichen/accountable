@@ -188,6 +188,24 @@ Two project subagents, in `.claude/agents/`, both on Sonnet. A coding agent load
 
 What each change's review found, so that `docs/IMPROVE.md` can tell when a mistake happens twice.
 
+### Undo a stage change
+
+Reviewed on December 24, 2026, by the reviewer and by ui-check, with the message checked by hand in both modes. Nothing blocked the merge. The branch was never pushed, so CI hasn't run on it. These were found and fixed:
+
+- **A deal's undo message could outlive the undo.** Moving the same deal again before Undo was pressed, or saving it in its form, left the message up, and its Undo would then be refused, or on the board, after two quick drags, undo the second move while the message named the first. The message now goes when its deal moves or is saved again, and a move saved after a later one of its deal offers none.
+- **A double click on the timeline's Undo** sent a second undo, which was refused, and said so, though the first had worked.
+- **The refreshed deals reach the board a moment after the undo is saved,** too late for the card to slide back. The board keeps the deals with the undo applied until the loaded ones change. This is the second time data that hadn't arrived yet showed a screen out of date, after the MVP's ticks, so `docs/REVIEW.md`'s bugs pass now asks about it.
+- **`onUndone?.(await sendUndo(id))` sent nothing without an `onUndone`,** since an optional call that isn't made doesn't work out its arguments. Found by switching the fix off, as `AGENTS.md` asks.
+- **A message area for every screen broke eight existing tests,** which look up the screen's only `status` or `alert`. The message's areas are live regions with no role instead.
+- **The backend test of what undo puts back** left out the dashboard's recent activity, which the plan's Proof promised.
+- **A frontend test claimed more than it proved:** it checked that the undo request had no body, which is true whether or not one is sent. Caught before the commit. It's the second time, after dark mode's, and `docs/REVIEW.md`'s tests pass already says a test claims no more than it covers, so nothing new was added for it.
+
+These are small, and still there:
+
+- **After Undo in the message, reached by a click with nothing focused before,** the focus is lost on the Deals table and other pages that don't set it themselves. The board and the deal page set it.
+- **An Undo of a form save made on the board** moves the card without sliding it.
+- **The board's undo message and the news of an added deal** can show at once, if a deal is added and a card moved to another column within 8 seconds.
+
 ### Sign-in, search and the user menu
 
 Reviewed on December 22, 2026, by the reviewer and by ui-check on every page in both modes. The reviewer's second round found two Important findings, the Data API and the stand-in on Render below, both fixed before the merge. Its third, of the Postgres check and the network block added at Deploy, found nothing Important. Phases 2 and 3 were built side by side by two agents, each in a git worktree, and brought together by hand. These were found and fixed:

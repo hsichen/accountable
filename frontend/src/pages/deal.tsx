@@ -109,6 +109,7 @@ function StagePath({ deal }: { deal: OpenedDeal }) {
     await api.patch(`deals/${deal.id}`, changes)
     await refresh()
     undoMessage.offer({
+      id: deal.id,
       name: deal.name,
       stage: changes.stage,
       undo: async () => {

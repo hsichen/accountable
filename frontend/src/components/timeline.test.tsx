@@ -346,3 +346,18 @@ test('an undo that is refused says why in the timeline', async () => {
   const problem = await within(await timeline()).findByRole('alert')
   expect(problem.textContent).toContain(refused)
 })
+
+test('a double click on Undo sends one undo', async () => {
+  let answer = () => {}
+  const { requests } = dealPage([{ ...moved, can_undo: true }], {
+    'POST deals/3/undo-move': () =>
+      new Promise((resolve) => (answer = () => resolve({ ...makeDeal({ id: 3 }), timeline: [] }))),
+  })
+  await userEvent.dblClick(await screen.findByRole('button', { name: /^Undo the move/ }))
+  const posts = () => requests.filter(({ method }) => method === 'POST')
+  expect(posts()).toHaveLength(1)
+  answer()
+  await waitFor(() => expect(requests.filter(({ path }) => path === 'deals/3')).toHaveLength(2))
+  expect(posts()).toHaveLength(1)
+  expect(within(await timeline()).queryByRole('alert')).toBeNull()
+})
