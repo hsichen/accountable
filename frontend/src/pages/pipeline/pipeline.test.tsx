@@ -336,6 +336,7 @@ test('a won deal moved back to an open stage asks for a new close date first', a
   ])
   await waitFor(() => expect(card('Atrium').textContent).toBe('Atrium$5,00075%Jan 15'))
   expect(cardsIn('Won')).toEqual([])
+  expect(screen.getByText('Moved Atrium to Negotiation')).toBeTruthy()
 })
 
 test('closing the reopen dialog puts the deal back where it was', async () => {
@@ -365,6 +366,100 @@ test.each([
   await screen.findByRole('heading', { name: 'Pipeline' })
   await open()
   await waitFor(() => expect(router.state.location.pathname).toBe('/deals/2'))
+})
+
+/** A server that moves Car park to Qualified, and puts it back when the move is undone. */
+function undoingServer(answers: Answers = {}) {
+  const server = movingServer(2, { stage: 'Qualified', probability: 25, position: 1 })
+  let undone = false
+  return {
+    ...server,
+    'GET deals': () => (undone ? deals : server['GET deals']()),
+    'POST deals/2/undo-move': () => {
+      undone = true
+      return { ...deals[1], timeline: [] }
+    },
+    ...answers,
+  }
+}
+
+const undoButton = () => screen.queryByRole('button', { name: 'Undo' })
+
+test('a card moved to another column can be undone, and slides back to its place', async () => {
+  const { posted } = renderBoard(undoingServer())
+  await moveByKeyboard('Car park', '{ArrowRight}')
+  expect(await screen.findByText('Moved Car park to Qualified')).toBeTruthy()
+  expect(screen.getByText('Expected revenue').nextElementSibling!.textContent).toBe('$1,900')
+
+  await userEvent.click(undoButton()!)
+  expect(posted().map(({ path }) => path)).toEqual(['deals/2/move', 'deals/2/undo-move'])
+  // It slides from the end of Qualified back to its place in New, and has the focus.
+  await waitFor(() => expect(cardsIn('New')).toEqual(['Lobby lights', 'Car park', 'Stairwells']))
+  expect(cardsIn('Qualified')).toEqual(['Brewhouse'])
+  expect(animate).toHaveBeenCalledTimes(1)
+  expect(animate.mock.contexts[0]).toBe(card('Car park'))
+  expect(animate.mock.calls[0]![0][0].transform).toBe('translate(200px, 0px)')
+  expect(document.activeElement).toBe(card('Car park'))
+  expect(screen.getByText('Expected revenue').nextElementSibling!.textContent).toBe('$1,600')
+  expect(undoButton()).toBeNull()
+})
+
+test('a move within a column offers no undo', async () => {
+  const { requests } = renderBoard(movingServer(1, { position: 1.5 }))
+  await moveByKeyboard('Lobby lights', '{ArrowDown}')
+  await waitFor(() => expect(requests.filter(({ path }) => path === 'deals')).toHaveLength(2))
+  expect(undoButton()).toBeNull()
+})
+
+test('a refused undo says why, and the board is loaded again', async () => {
+  const refused = {
+    errors: { stage: "This deal has changed since it was moved, so the move can't be undone" },
+  }
+  const { requests } = renderBoard(
+    undoingServer({ 'POST deals/2/undo-move': new Reply(422, refused) }),
+  )
+  await moveByKeyboard('Car park', '{ArrowRight}')
+  await userEvent.click(await screen.findByRole('button', { name: 'Undo' }))
+  expect(
+    await screen.findByText(
+      "This deal has changed since it was moved, so the move can't be undone.",
+    ),
+  ).toBeTruthy()
+  expect(cardsIn('Qualified')).toEqual(['Brewhouse', 'Car park'])
+  await waitFor(() => expect(requests.filter(({ path }) => path === 'deals')).toHaveLength(3))
+})
+
+test('an undo waits for a move still being saved, so the two can’t cross', async () => {
+  let answer = () => {}
+  const server = undoingServer()
+  const { posted } = renderBoard({
+    ...server,
+    'POST deals/3/move': () =>
+      new Promise((resolve) => (answer = () => resolve({ ...deals[2], timeline: [] }))),
+  })
+  await moveByKeyboard('Car park', '{ArrowRight}')
+  await screen.findByText('Moved Car park to Qualified')
+  await moveByKeyboard('Stairwells', '{ArrowUp}')
+  await userEvent.click(undoButton()!)
+  expect(posted().map(({ path }) => path)).toEqual(['deals/2/move', 'deals/3/move'])
+
+  answer()
+  await waitFor(() =>
+    expect(posted().map(({ path }) => path)).toEqual([
+      'deals/2/move',
+      'deals/3/move',
+      'deals/2/undo-move',
+    ]),
+  )
+})
+
+test('a move that fails takes the place of the message about the one before', async () => {
+  renderBoard(undoingServer({ 'POST deals/3/move': new Reply(500) }))
+  await moveByKeyboard('Car park', '{ArrowRight}')
+  await screen.findByText('Moved Car park to Qualified')
+  await moveByKeyboard('Stairwells', '{ArrowRight}')
+  expect(await screen.findByText(/^Couldn't move Stairwells/)).toBeTruthy()
+  expect(undoButton()).toBeNull()
 })
 
 // After a pointer drag, dnd-kit swallows clicks on the page for 50ms, so these come last.

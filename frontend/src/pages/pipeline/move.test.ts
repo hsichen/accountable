@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { boardColumn } from '../../lib/figures'
 import type { Stage } from '../../lib/stages'
 import { makeDeal } from '../../lib/testing'
-import { type Move, applyMove, moveTo, needsDate } from './move'
+import { type Move, applyMove, applyUndo, moveTo, needsDate } from './move'
 
 const today = parseDate('2026-12-18')
 
@@ -94,4 +94,20 @@ test('a move made twice is the same as made once, so it can sit on top of refres
 
 test('a move of a deal that has since been deleted does nothing', () => {
   expect(applyMove(deals, { id: 99, stage: 'New', before_id: null }, today)).toBe(deals)
+})
+
+test('an undo puts the deal back as the server says, at its place counted from the top', () => {
+  const moved = applyMove(deals, { id: 2, stage: 'Won', before_id: null }, today)
+  const undone = makeDeal({ id: 2, stage: 'New', position: 1, probability: 40, value: 900 })
+  const back = applyUndo(moved, undone)
+  expect(ids(back, 'New')).toEqual([1, 2, 3])
+  expect(ids(back, 'Won')).toEqual([6])
+  expect(back.find((deal) => deal.id === 2)).toEqual(undone)
+  // Made twice, it's the same, so it can sit on top of refreshed deals.
+  expect(applyUndo(back, undone)).toEqual(back)
+})
+
+test('an undo to a place past the end of a column that has shrunk goes at the end', () => {
+  const undone = makeDeal({ id: 6, stage: 'Qualified', position: 5, probability: 25 })
+  expect(ids(applyUndo(deals, undone), 'Qualified')).toEqual([4, 5, 6])
 })

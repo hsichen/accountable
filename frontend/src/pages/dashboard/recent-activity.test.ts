@@ -37,6 +37,7 @@ test('each entry says what happened, to whom, and when, and links to them', asyn
         from_stage: 'Proposal',
         to_stage: 'Negotiation',
         at: '2026-12-18T09:05',
+        can_undo: false,
         about: { kind: 'deal', id: 4, name: 'Brewhouse', organization_name: 'Copperline Brewing' },
       },
       {

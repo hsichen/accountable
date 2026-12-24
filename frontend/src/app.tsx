@@ -26,17 +26,20 @@ import { OrganizationPage } from './pages/organization'
 import { OrganizationsPage } from './pages/organizations'
 import { PipelinePage } from './pages/pipeline/pipeline'
 import { DealFormsProvider } from './records/deal-forms'
+import { UndoMoveProvider } from './records/undo-move'
 
 const Layout = () => (
   <>
     <SignedIn>
       <UnsavedGuard>
-        <DealFormsProvider>
-          <TopBar />
-          <main className={styles.main}>
-            <Outlet />
-          </main>
-        </DealFormsProvider>
+        <UndoMoveProvider>
+          <DealFormsProvider>
+            <TopBar />
+            <main className={styles.main}>
+              <Outlet />
+            </main>
+          </DealFormsProvider>
+        </UndoMoveProvider>
       </UnsavedGuard>
     </SignedIn>
     <ScrollRestoration />

@@ -1,5 +1,5 @@
 import { DndContext, type DragEndEvent, type DragOverEvent, DragOverlay } from '@dnd-kit/core'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '../../components/button'
 import { HeadlineFigures } from '../../components/headline-figures'
@@ -11,6 +11,7 @@ import { STAGES, type Stage } from '../../lib/stages'
 import type { Deal } from '../../lib/types'
 import { useDealForms } from '../../records/deal-forms'
 import { ReopenDialog } from '../../records/reopen-dialog'
+import { useUndoMove } from '../../records/undo-move'
 import { DraggedCard } from './card'
 import { Column } from './column'
 import {
@@ -21,14 +22,16 @@ import {
   landingPlace,
   useBoardSensors,
 } from './dragging'
-import { type Move, applyMove, moveTo, needsDate } from './move'
+import { type Move, applyMove, applyUndo, moveTo, needsDate } from './move'
 import styles from './pipeline.module.css'
-import { useSaveMove } from './save-move'
+import { useSaveMove, useSaveUndo } from './save-move'
 import { cardOf, slideFrom } from './slide'
 
-function Board({ deals: saved }: { deals: Deal[] }) {
+function Board({ deals: loaded }: { deals: Deal[] }) {
   const { savedDeal } = useDealForms()
   const saveMove = useSaveMove()
+  const saveUndo = useSaveUndo()
+  const undoMessage = useUndoMove()
   const sensors = useBoardSensors()
   // What's shown is the saved deals with these moves on top. Taking a move out undoes it.
   const [saving, setSaving] = useState<Move[]>([])
@@ -38,6 +41,15 @@ function Board({ deals: saved }: { deals: Deal[] }) {
   const [problem, setProblem] = useState<string | null>(null)
   // Set along with a move, so the card has its new place in the page before it takes the focus.
   const [toFocus, setToFocus] = useState<{ id: number } | null>(null)
+  // The loaded deals with an undo just saved, until they're loaded again with it. The loaded
+  // deals take the undo too, but reach the board a moment later, after the card has to slide.
+  const [undone, setUndone] = useState<{ over: Deal[]; deals: Deal[] } | null>(null)
+  const saved = undone?.over === loaded ? undone.deals : loaded
+  // An undo runs when it's pressed, after the board has moved on, so it takes the latest.
+  const latest = useRef(saved)
+  useEffect(() => {
+    latest.current = saved
+  })
 
   const settled = useMemo(
     () => saving.reduce((deals, move) => applyMove(deals, move), saved),
@@ -64,18 +76,35 @@ function Board({ deals: saved }: { deals: Deal[] }) {
     slideFrom(id, from)
   }
 
+  const undo = async (id: number) => {
+    const deal = await saveUndo(id)
+    putBack(id, () => {
+      const over = latest.current
+      setUndone({ over, deals: applyUndo(over, deal) })
+      setToFocus({ id })
+    })
+  }
+
+  /** After a move to another column, the message offers to undo it. */
+  const offerUndo = (deal: Deal | undefined, move: Move) => {
+    if (deal && deal.stage !== move.stage) {
+      undoMessage.offer({ name: deal.name, stage: move.stage, undo: () => undo(move.id) })
+    }
+  }
+
   const save = async (move: Move) => {
+    const deal = dealWith(move.id)
     setSaving((moves) => [...moves, move])
     const finish = () => setSaving((moves) => moves.filter((each) => each !== move))
     try {
       await saveMove(move)
       finish()
+      offerUndo(deal, move)
     } catch (error) {
+      undoMessage.dismiss()
       putBack(move.id, () => {
         finish()
-        setProblem(
-          `Couldn't move ${dealWith(move.id)?.name}, so it went back. ${(error as Error).message}.`,
-        )
+        setProblem(`Couldn't move ${deal?.name}, so it went back. ${(error as Error).message}.`)
       })
     }
   }
@@ -154,7 +183,10 @@ function Board({ deals: saved }: { deals: Deal[] }) {
         <ReopenDialog
           deal={reopened}
           stage={reopening.stage}
-          onReopen={(close_date) => saveMove({ ...reopening, close_date })}
+          onReopen={async (close_date) => {
+            await saveMove({ ...reopening, close_date })
+            offerUndo(reopened, reopening)
+          }}
           onClose={() => {
             putBack(reopening.id, () => setReopening(null))
             setToFocus({ id: reopening.id })

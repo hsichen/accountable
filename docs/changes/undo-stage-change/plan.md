@@ -30,12 +30,14 @@ Grouped so that the backend and the frontend could each be built by a different 
 **Frontend**
 
 - `frontend/src/lib/types.ts`: `can_undo` on `StageChange`.
-- `frontend/src/records/undo-move.tsx` and `undo-move.test.tsx`: the provider, `useUndoMove`, and the message with its timer.
+- `frontend/src/records/undo-move.tsx`, `undo-move.module.css` and `undo-move.test.tsx`: the provider, `useUndoMove`, `useSendUndo`, and the message with its timer.
+- `frontend/src/components/toast.tsx` and `toast.module.css`: `ToastAction`, the Undo button, styled as the toast's link is.
 - `frontend/src/app.tsx`: mounts the provider.
-- `frontend/src/pages/pipeline/pipeline.tsx` and `save-move.ts`: the message after a move to another column, and the undo in the `board` scope with the slide back.
+- `frontend/src/pages/pipeline/pipeline.tsx`, `save-move.ts` and `move.ts`: the message after a move to another column, and the undo in the `board` scope with the slide back. `applyUndo` in `move.ts`, with tests in `move.test.ts`.
 - `frontend/src/pages/deal.tsx`: the message after a change on the stage path.
 - `frontend/src/records/deal-forms.tsx`: the message after a form save that changed the stage.
-- `frontend/src/components/timeline.tsx`: Undo on the entry that has `can_undo`, with a refusal shown in the timeline's existing problem slot.
+- `frontend/src/components/timeline.tsx` and `timeline.module.css`: Undo on the entry that has `can_undo`, with a refusal shown in the timeline's existing problem slot.
+- `frontend/src/pages/testing.ts`, `timeline.test.tsx` and `dashboard/recent-activity.test.ts`: their stage changes have `can_undo`.
 - Tests beside each: `pipeline.test.tsx`, `deal.test.tsx`, `deal-form.test.tsx`, `timeline.test.tsx`.
 
 **End to end**
@@ -60,10 +62,10 @@ Grouped so that the backend and the frontend could each be built by a different 
 
 ### Phase 2: the frontend
 
-- [ ] 2.1 `can_undo` in `types.ts`, and the provider with its message and timer, mounted in `app.tsx`.
-- [ ] 2.2 The board: the message after a move to another column, the undo in the `board` scope and the slide back.
-- [ ] 2.3 The deal page's stage path and the deal form.
-- [ ] 2.4 Undo in the timeline.
+- [x] 2.1 `can_undo` in `types.ts`, and the provider with its message and timer, mounted in `app.tsx`. Its two message areas are live regions with no role (`aria-live` polite for the message, assertive for a failed undo), because an empty `status` and `alert` on every screen broke the tests that look up a screen's own. After the pointer leaves or the focus goes, the message has its full 10 seconds again. A failed undo stays until it's dismissed, as the board's failed move does.
+- [x] 2.2 The board: the message after a move to another column, the undo in the `board` scope and the slide back. Also after a reopen through its dialog. React Query hands the refreshed deals to the board a moment after the undo is saved, which is too late for the slide, so the board keeps the deals with the undo applied (`applyUndo` in `move.ts`) until the loaded ones change. A move that fails takes the message away, so the two don't overlap.
+- [x] 2.3 The deal page's stage path and the deal form. `useSendUndo` in `undo-move.tsx` sends the undo and loads every screen again, done or refused. The deal page, the form and the timeline use it. After Undo the focus goes to the stage path's button for the stage the deal went back to, found by name. Anywhere else it goes back to where it was before it went into the message. The news of an added deal and the undo message take each other's place.
+- [x] 2.4 Undo in the timeline. Its name says which move it undoes, such as "Undo the move from New to Qualified". The button goes once the undo is done, so the deal page, through the timeline's `onUndone`, puts the focus on the stage path's button for the stage the deal went back to.
 
 ### Phase 3: end to end and checks
 

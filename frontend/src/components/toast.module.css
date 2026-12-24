@@ -16,7 +16,8 @@
   white-space: nowrap;
 }
 
-.toast a {
+.toast a,
+.toast .action {
   flex: none;
   font-weight: 600;
   text-decoration: underline;
@@ -31,4 +32,10 @@
 .toast button:hover {
   background: var(--inverse-wash);
   color: var(--inverse-ink);
+}
+
+.toast .action {
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border-radius: var(--round-pill);
 }

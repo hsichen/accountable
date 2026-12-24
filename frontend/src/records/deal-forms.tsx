@@ -4,6 +4,7 @@ import { Toast } from '../components/toast'
 import type { Deal } from '../lib/types'
 import { type DealDefaults, DealForm } from './deal-form'
 import styles from './deal-forms.module.css'
+import { useSendUndo, useUndoMove } from './undo-move'
 
 type DealForms = {
   addDeal: (defaults?: DealDefaults) => void
@@ -22,6 +23,8 @@ export function DealFormsProvider({ children }: { children: ReactNode }) {
   const [form, setForm] = useState<{ deal?: Deal; defaults?: DealDefaults } | null>(null)
   const [savedDeal, setSavedDeal] = useState<Deal | null>(null)
   const [added, setAdded] = useState<Deal | null>(null)
+  const undoMessage = useUndoMove()
+  const sendUndo = useSendUndo()
 
   // Leaving the screen closes the form, and what was saved there is no longer news.
   const [screen, setScreen] = useState(pathname)
@@ -52,7 +55,15 @@ export function DealFormsProvider({ children }: { children: ReactNode }) {
           {...form}
           onSaved={(deal) => {
             setSavedDeal(deal)
-            if (!form.deal) setAdded(deal)
+            // One message at a time, in the same place.
+            if (!form.deal) {
+              setAdded(deal)
+              undoMessage.dismiss()
+            } else if (deal.stage !== form.deal.stage) {
+              setAdded(null)
+              const undo = () => sendUndo(deal.id)
+              undoMessage.offer({ name: deal.name, stage: deal.stage, undo })
+            }
           }}
           onClose={() => setForm(null)}
         />

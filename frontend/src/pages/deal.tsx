@@ -12,6 +12,7 @@ import { STAGES, type Stage, isOpenStage, stageColors } from '../lib/stages'
 import type { OpenedDeal } from '../lib/types'
 import { useDealForms } from '../records/deal-forms'
 import { ReopenDialog } from '../records/reopen-dialog'
+import { useSendUndo, useUndoMove } from '../records/undo-move'
 import styles from './deal.module.css'
 import { linkStyles } from './links'
 import { Columns, Details, Panel, RecordHead, Side } from './record-page'
@@ -76,7 +77,12 @@ export function DealPage() {
                 />
               </Panel>
             </Side>
-            <Timeline key={deal.id} entries={deal.timeline} about={{ deal_id: deal.id }} />
+            <Timeline
+              key={deal.id}
+              entries={deal.timeline}
+              about={{ deal_id: deal.id }}
+              onUndone={(undone) => stageButton(undone.stage)?.focus()}
+            />
           </Columns>
         </>
       )}
@@ -84,15 +90,32 @@ export function DealPage() {
   )
 }
 
+/** A stage's button on the stage path, to take the focus after an undo. */
+const stageButton = (stage: Stage) =>
+  [...document.querySelectorAll<HTMLElement>('[aria-label="Stage"] button')].find(
+    (button) => button.textContent === stage,
+  )
+
 /** The six stages in a row. Pressing one moves the deal there. */
 function StagePath({ deal }: { deal: OpenedDeal }) {
   const refresh = useRefresh()
+  const undoMessage = useUndoMove()
+  const sendUndo = useSendUndo()
   const [reopening, setReopening] = useState<Stage | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
 
   async function save(changes: { stage: Stage; close_date?: string }) {
+    const from = deal.stage
     await api.patch(`deals/${deal.id}`, changes)
     await refresh()
+    undoMessage.offer({
+      name: deal.name,
+      stage: changes.stage,
+      undo: async () => {
+        await sendUndo(deal.id)
+        stageButton(from)?.focus()
+      },
+    })
   }
 
   async function choose(stage: Stage) {

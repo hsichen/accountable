@@ -84,6 +84,7 @@ export function makeStageChange(fields: Partial<StageChange> = {}): StageChange 
     from_stage: 'New',
     to_stage: 'Qualified',
     at: '2026-12-15T09:00',
+    can_undo: false,
     about: { kind: 'deal', id: 1, name: 'Lighting controls', organization_name: null },
     ...fields,
   }

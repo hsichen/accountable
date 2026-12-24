@@ -398,3 +398,55 @@ test('the news of an added deal goes away by itself', async () => {
   act(() => vi.advanceTimersByTime(1_000))
   expect(screen.queryByText('Added Lighting controls')).toBeNull()
 })
+
+test('a save that changed the stage offers to undo it', async () => {
+  const deal = makeDeal({ id: 6 })
+  const { requests } = await openDeals({
+    'GET deals': [deal],
+    'PATCH deals/6': { ...deal, stage: 'Proposal', timeline: [] },
+    'POST deals/6/undo-move': { ...deal, timeline: [] },
+  })
+  await press('Edit Lighting controls')
+  await chooseStage('Proposal')
+  await press('Save changes')
+  expect(await screen.findByText('Moved Lighting controls to Proposal')).toBeTruthy()
+  await press('Undo')
+  await waitFor(() =>
+    expect(requests.filter(({ method }) => method === 'POST').map(({ path }) => path)).toEqual([
+      'deals/6/undo-move',
+    ]),
+  )
+  expect(screen.queryByText('Moved Lighting controls to Proposal')).toBeNull()
+})
+
+test("a save that didn't change the stage offers no undo", async () => {
+  const deal = makeDeal({ id: 6, value: 1500 })
+  await openDeals({ 'GET deals': [deal], 'PATCH deals/6': { ...deal, value: 2000, timeline: [] } })
+  await press('Edit Lighting controls')
+  await userEvent.clear(box('Value'))
+  await userEvent.type(box('Value'), '2000')
+  await press('Save changes')
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+})
+
+test('the news of an added deal takes the place of a message about a stage change', async () => {
+  const deal = makeDeal({ id: 6 })
+  await openDeals({
+    'GET deals': [deal],
+    'PATCH deals/6': { ...deal, stage: 'Proposal', timeline: [] },
+    'POST deals': { ...makeDeal({ id: 9, name: 'Car park' }), timeline: [] },
+  })
+  await press('Edit Lighting controls')
+  await chooseStage('Proposal')
+  await press('Save changes')
+  await screen.findByText('Moved Lighting controls to Proposal')
+
+  await addFromHeader()
+  await userEvent.type(box('Name'), 'Car park')
+  await userEvent.type(box('Value'), '100')
+  await typeDate(/^Close date/, '01082027')
+  await press('Add deal')
+  await screen.findByText('Added Car park')
+  expect(screen.queryByText('Moved Lighting controls to Proposal')).toBeNull()
+})

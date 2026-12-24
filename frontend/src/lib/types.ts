@@ -81,6 +81,8 @@ export type StageChange = {
   from_stage: Stage
   to_stage: Stage
   at: string
+  /** Only ever true for the newest stage change on its deal's own page, while it can be. */
+  can_undo: boolean
   about: About
 }
 

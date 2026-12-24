@@ -6,9 +6,10 @@ import { fullMoment } from '../lib/dates'
 import { addedBy } from '../lib/people'
 import { useDelete, useRefresh } from '../lib/queries'
 import { stageColors } from '../lib/stages'
-import type { Activity, TimelineEntry } from '../lib/types'
+import type { Activity, OpenedDeal, TimelineEntry } from '../lib/types'
 import { ACTIVITY_ICONS, EditActivity, LogActivity } from '../records/activity-form'
-import { IconButton } from './button'
+import { useSendUndo } from '../records/undo-move'
+import { Button, IconButton } from './button'
 import { DeleteDialog, deleteWords } from './delete-dialog'
 import { DeleteIcon, EditIcon } from './icons'
 import { DueLabel } from './labels'
@@ -19,13 +20,16 @@ type TimelineProps = {
   entries: TimelineEntry[]
   /** The contact or deal whose page this is. */
   about: { contact_id: number } | { deal_id: number }
+  /** After an undo, whose Undo button has gone, so the page can put the focus somewhere. */
+  onUndone?: (deal: OpenedDeal) => void
 }
 
 type Tick = { id: number; done: boolean; saved?: boolean }
 
-export function Timeline({ entries, about }: TimelineProps) {
+export function Timeline({ entries, about, onUndone }: TimelineProps) {
   const refresh = useRefresh()
   const remove = useDelete()
+  const sendUndo = useSendUndo()
   const [editing, setEditing] = useState<Activity | null>(null)
   const [deleting, setDeleting] = useState<Activity | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
@@ -52,6 +56,17 @@ export function Timeline({ entries, about }: TimelineProps) {
     },
   })
 
+  async function undo(dealId: number) {
+    setProblem(null)
+    try {
+      // Sent first: `onUndone?.(await …)` wouldn't send it at all without an onUndone.
+      const undone = await sendUndo(dealId)
+      onUndone?.(undone)
+    } catch (error) {
+      setProblem((error as Error).message)
+    }
+  }
+
   function tick(id: number, done: boolean) {
     const added = { id, done }
     setProblem(null)
@@ -77,6 +92,17 @@ export function Timeline({ entries, about }: TimelineProps) {
                     </p>
                     <Meta entry={entry} about={about} />
                   </div>
+                  {entry.can_undo && (
+                    <div className={styles.actions}>
+                      <Button
+                        className={styles.undo}
+                        aria-label={`Undo the move from ${entry.from_stage} to ${entry.to_stage}`}
+                        onClick={() => undo(entry.about.id)}
+                      >
+                        Undo
+                      </Button>
+                    </div>
+                  )}
                 </>
               ) : (
                 <>

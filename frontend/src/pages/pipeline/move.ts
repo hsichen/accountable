@@ -57,3 +57,16 @@ export function applyMove(deals: Deal[], move: Move, today: CalendarDate = curre
   const placed = new Map(column.map((each, position) => [each.id, { ...each, position }]))
   return deals.map((each) => placed.get(each.id) ?? each)
 }
+
+/** The deals after an undo, with the deal as the server put it back. */
+export function applyUndo(deals: Deal[], undone: Deal): Deal[] {
+  // The server counts the place from the top of the whole column, as applyMove does.
+  const column = deals
+    .filter(({ id, stage }) => stage === undone.stage && id !== undone.id)
+    .sort((a, b) => a.position - b.position || a.id - b.id)
+  const before_id = column[undone.position]?.id ?? null
+  const placed = applyMove(deals, { id: undone.id, stage: undone.stage, before_id })
+  return placed.map((deal) =>
+    deal.id === undone.id ? { ...undone, position: deal.position } : deal,
+  )
+}

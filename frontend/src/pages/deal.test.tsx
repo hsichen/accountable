@@ -37,7 +37,7 @@ const detail = (label: string) => screen.getByText(label, { selector: 'dt' }).ne
 const stage = (name: string) =>
   within(screen.getByRole('group', { name: 'Stage' })).getByRole('button', { name })
 
-/** A deal whose stage changes as the app asks. */
+/** A deal whose stage changes as the app asks, and goes back when the change is undone. */
 function changing(deal: OpenedDeal) {
   let shown = deal
   return {
@@ -46,8 +46,14 @@ function changing(deal: OpenedDeal) {
       shown = { ...shown, ...(body as Partial<OpenedDeal>) }
       return shown
     },
+    'POST deals/1/undo-move': () => {
+      shown = deal
+      return shown
+    },
   }
 }
+
+const undoButton = () => screen.queryByRole('button', { name: 'Undo' })
 
 test("a deal's page shows who it's with, its value, chance and details", async () => {
   renderApp('/deals/1', { 'GET deals/1': lighting })
@@ -100,6 +106,7 @@ test('pressing the stage the deal is already at changes nothing', async () => {
   const { requests } = renderApp('/deals/1', { 'GET deals/1': lighting })
   await userEvent.click(await waitFor(() => stage('Proposal')))
   expect(requests.some(({ method }) => method === 'PATCH')).toBe(false)
+  expect(undoButton()).toBeNull()
 })
 
 test("a stage change that's refused says why, and the deal stays where it was", async () => {
@@ -136,6 +143,7 @@ test('moving a closed deal back to an open stage asks for a new close date first
     close_date: closeDate,
   })
   await waitFor(() => expect(stage('Negotiation').getAttribute('aria-pressed')).toBe('true'))
+  expect(screen.getByText('Moved Pool lights to Negotiation')).toBeTruthy()
 })
 
 test('closing the reopen dialog leaves the deal closed', async () => {
@@ -186,4 +194,18 @@ test("a deal that doesn't exist says so, with the way to the deals", async () =>
 test("when the deal can't be loaded, it says so", async () => {
   renderApp('/deals/1', { 'GET deals/1': new Reply(500) })
   expect((await screen.findByRole('alert')).textContent).toContain("Accountable isn't responding")
+})
+
+test('a stage change on the path can be undone, and the focus goes to the stage it went back to', async () => {
+  const { requests } = renderApp('/deals/1', changing(lighting))
+  await userEvent.click(await waitFor(() => stage('Negotiation')))
+  expect(await screen.findByText('Moved Lobby lighting to Negotiation')).toBeTruthy()
+
+  await userEvent.click(undoButton()!)
+  await waitFor(() => expect(stage('Proposal').getAttribute('aria-pressed')).toBe('true'))
+  expect(requests.filter(({ method }) => method === 'POST').map(({ path }) => path)).toEqual([
+    'deals/1/undo-move',
+  ])
+  expect(document.activeElement).toBe(stage('Proposal'))
+  expect(undoButton()).toBeNull()
 })

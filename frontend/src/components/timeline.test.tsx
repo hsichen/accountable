@@ -69,6 +69,7 @@ const moved: StageChange = {
   from_stage: 'New',
   to_stage: 'Qualified',
   at: '2026-12-10T09:00',
+  can_undo: false,
   about: aboutDeal,
 }
 
@@ -302,4 +303,46 @@ test('logging an activity saves it about this record, then empties the form', as
     done: false,
     deal_id: 3,
   })
+})
+
+test('only the stage change that can be undone has Undo, and pressing it undoes it', async () => {
+  const newest: StageChange = {
+    ...moved,
+    id: 8,
+    from_stage: 'Qualified',
+    to_stage: 'Proposal',
+    can_undo: true,
+  }
+  let undone = false
+  const { requests } = dealPage([], {
+    'GET deals/3': () => ({ ...makeDeal({ id: 3 }), timeline: undone ? [moved] : [newest, moved] }),
+    'POST deals/3/undo-move': () => {
+      undone = true
+      return { ...makeDeal({ id: 3 }), timeline: [moved] }
+    },
+  })
+  const undo = await screen.findByRole('button', {
+    name: 'Undo the move from Qualified to Proposal',
+  })
+  expect(screen.getAllByRole('button', { name: /^Undo/ })).toEqual([undo])
+
+  await userEvent.click(undo)
+  await waitFor(() => expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull())
+  expect(await entries()).toEqual(['Moved from New to QualifiedDec 10, 9:00 AM'])
+  expect(requests.filter(({ method }) => method === 'POST').map(({ path }) => path)).toEqual([
+    'deals/3/undo-move',
+  ])
+  // The button pressed has gone, so the focus goes to the stage the deal went back to.
+  const stages = screen.getByRole('group', { name: 'Stage' })
+  expect(document.activeElement).toBe(within(stages).getByRole('button', { name: 'New' }))
+})
+
+test('an undo that is refused says why in the timeline', async () => {
+  const refused = "This deal has changed since it was moved, so the move can't be undone"
+  dealPage([{ ...moved, can_undo: true }], {
+    'POST deals/3/undo-move': new Reply(422, { errors: { stage: refused } }),
+  })
+  await userEvent.click(await screen.findByRole('button', { name: /^Undo the move/ }))
+  const problem = await within(await timeline()).findByRole('alert')
+  expect(problem.textContent).toContain(refused)
 })
