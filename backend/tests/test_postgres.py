@@ -30,7 +30,11 @@ from sqlalchemy.engine import URL
 from sqlalchemy.exc import ProgrammingError
 
 from backend import migrate, settings
-from backend.db import deals, metadata, open_database, organizations
+from backend.auth import Person
+from backend.db import deals, metadata, open_database, organizations, users
+from backend.routes import deals as deal_routes
+from backend.rules import Refused
+from backend.schemas import DealChanges, Move
 
 ADDRESS = os.environ.get("ACCOUNTABLE_TEST_POSTGRES", "")
 # Skipped on this computer without one, but never in CI, where a skip would hide a lost check.
@@ -140,6 +144,33 @@ def test_the_data_api_adds_no_row(engine, role):
     row = {"name": "Not allowed", "created_at": settings.now()}
     with pytest.raises(ProgrammingError, match="row-level security"):
         _as(engine, role, insert(organizations).values(row))
+
+
+def test_a_move_can_be_undone_until_the_deal_is_saved_again(engine):
+    """The undo compares two stored times, which Postgres must keep to the microsecond. Each
+    call is its own transaction, as each request is."""
+    proposals = (
+        select(deals.c.id).where(deals.c.stage == "Proposal").order_by(deals.c.position, deals.c.id)
+    )
+    person = Person(id="postgres-test", email="postgres.test@example.com", name="Postgres test")
+    with engine.begin() as connection:
+        connection.execute(insert(users).values(id=person.id, email=person.email, name=person.name))
+        column = list(connection.scalars(proposals))
+        deal = connection.execute(select(deals).where(deals.c.id == column[1])).mappings().one()
+
+    def call(route, *more):
+        with engine.begin() as connection:
+            return route(connection, person, deal["id"], *more)
+
+    assert call(deal_routes.move, Move(stage="Negotiation"))["timeline"][0]["can_undo"] is True
+    undone = call(deal_routes.undo_move)
+    assert (undone["stage"], undone["probability"]) == ("Proposal", deal["probability"])
+    with engine.connect() as connection:
+        assert list(connection.scalars(proposals)) == column
+    call(deal_routes.move, Move(stage="Negotiation"))
+    call(deal_routes.change, DealChanges(name="Renamed"))
+    with pytest.raises(Refused, match="changed since it was moved"):
+        call(deal_routes.undo_move)
 
 
 def test_a_second_start_changes_nothing(engine):

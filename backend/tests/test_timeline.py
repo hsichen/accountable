@@ -73,6 +73,7 @@ def test_what_each_entry_returns(api):
         "from_stage": "New",
         "to_stage": "Qualified",
         "at": "2026-12-18T10:00",
+        "can_undo": True,
         "about": about,
     }
 
@@ -133,3 +134,31 @@ def test_a_next_step_or_done_mark_without_a_follow_up_date_is_dropped(api):
     deal = api.deal()["id"]
     activity = api.activity(deal_id=deal, next_step="Send the quote", done=True)
     assert (activity["next_step"], activity["done"]) == (None, False)
+
+
+def undoable(entries):
+    return [(entry["to_stage"], entry["can_undo"]) for entry in entries if entry["kind"] == "stage"]
+
+
+def test_only_the_newest_stage_change_of_a_deal_says_it_can_be_undone(api):
+    contact = api.contact()["id"]
+    deal = api.deal(contact_id=contact)["id"]
+    api.patch(f"deals/{deal}", {"stage": "Qualified"})
+    api.patch(f"deals/{deal}", {"stage": "Proposal"})
+    api.activity(deal_id=deal)
+    assert undoable(api.get(f"deals/{deal}")["timeline"]) == [
+        ("Proposal", True),
+        ("Qualified", False),
+    ]
+    # Shown only on the deal's own page.
+    assert undoable(api.get(f"contacts/{contact}")["timeline"]) == [
+        ("Proposal", False),
+        ("Qualified", False),
+    ]
+    assert undoable(api.get("dashboard")["recent"]) == [("Proposal", False), ("Qualified", False)]
+
+    api.patch(f"deals/{deal}", {"value": 2000})
+    assert undoable(api.get(f"deals/{deal}")["timeline"]) == [
+        ("Proposal", False),
+        ("Qualified", False),
+    ]

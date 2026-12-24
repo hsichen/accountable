@@ -129,8 +129,14 @@ stage_changes = _table(
     Column("from_stage", String, nullable=False),
     Column("to_stage", String, nullable=False),
     Column("changed_at", DateTime, nullable=False),
+    # What the change replaced, so it can be undone. Empty on changes made before undo was.
+    Column("from_probability", Integer),
+    Column("from_close_date", Date),
+    Column("from_furthest_stage", String),
+    Column("from_position", Integer),  # The place in the old column, counted from the top.
     _one_of("from_stage", rules.STAGES),
     _one_of("to_stage", rules.STAGES),
+    _one_of("from_furthest_stage", rules.OPEN_STAGES),
 )
 
 

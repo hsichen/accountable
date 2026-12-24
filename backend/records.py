@@ -1,5 +1,6 @@
 """The queries the routes share: the lists with their counts, and looking up links."""
 
+from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import HTTPException, Path
@@ -120,9 +121,9 @@ def add(connection: Connection, table: Table, fields: dict, *, by: Person) -> in
     return connection.execute(query).scalar_one()
 
 
-def changed(by: Person) -> dict:
-    """The fields that say a record was just changed, and by whom."""
-    return {"updated_at": settings.now(), "updated_by": by.id}
+def changed(by: Person, at: datetime | None = None) -> dict:
+    """The fields that say a record was just changed, and by whom. Now unless `at` is given."""
+    return {"updated_at": at or settings.now(), "updated_by": by.id}
 
 
 def check_link(connection: Connection, table: Table, field: str, record_id: int | None) -> None:

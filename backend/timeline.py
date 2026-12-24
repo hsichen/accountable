@@ -4,6 +4,7 @@ from sqlalchemy import Connection, select
 
 from backend.db import activities, contacts, deals, organizations, stage_changes, users
 from backend.records import to_minute
+from backend.rules import can_undo
 
 _contact_organization = organizations.alias("contact_organization")
 _deal_organization = organizations.alias("deal_organization")
@@ -36,7 +37,7 @@ def timeline(
         about_change = [stage_changes.c.deal_id == deal_id]
 
     changes = (
-        select(stage_changes, *_about_deal)
+        select(stage_changes, *_about_deal, deals.c.updated_at.label("deal_updated_at"))
         .select_from(
             stage_changes.join(deals, stage_changes.c.deal_id == deals.c.id).outerjoin(
                 _deal_organization, deals.c.organization_id == _deal_organization.c.id
@@ -46,9 +47,12 @@ def timeline(
         .order_by(stage_changes.c.changed_at.desc(), stage_changes.c.id.desc())
         .limit(limit)
     )
+    changes = list(connection.execute(changes).mappings())
+    # Only a deal's own timeline offers to undo its newest stage change.
+    newest = changes[0]["id"] if deal_id is not None and changes else None
     entries = [
-        (_when_added(row["changed_at"], row), _change(row))
-        for row in connection.execute(changes).mappings()
+        (_when_added(row["changed_at"], row), _change(row, newest=row["id"] == newest))
+        for row in changes
     ]
     entries += [
         (_when_added(row["created_at"], row, row["happened_at"]), _activity(row))
@@ -114,13 +118,14 @@ def _activity(row) -> dict:
     }
 
 
-def _change(row) -> dict:
+def _change(row, *, newest: bool) -> dict:
     return {
         "kind": "stage",
         "id": row["id"],
         "from_stage": row["from_stage"],
         "to_stage": row["to_stage"],
         "at": to_minute(row["changed_at"]),
+        "can_undo": newest and can_undo(row, {"updated_at": row["deal_updated_at"]}),
         "about": _about(row, "deal"),
     }
 

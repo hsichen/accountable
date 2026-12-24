@@ -14,7 +14,7 @@ from backend.records import (
     list_deals,
     only,
 )
-from backend.rules import Refused, change_deal, is_reopening, start_deal
+from backend.rules import Refused, can_undo, change_deal, is_reopening, start_deal
 from backend.schemas import DealChanges, Move, NewDeal
 from backend.timeline import timeline
 
@@ -71,6 +71,28 @@ def move(connection: Writing, by: Author, deal_id: RecordId, to: Move):
     return opened(connection, deal_id)
 
 
+@router.post("/{deal_id}/undo-move")
+def undo_move(connection: Writing, by: Author, deal_id: RecordId):
+    """Puts back what the deal's newest stage change replaced, and removes the change. It doesn't
+    go through change_deal: the rules already allowed these values."""
+    deal = find(connection, deals, deal_id)
+    change = _newest_change(connection, deal_id)
+    if change is None or not can_undo(change, deal):
+        raise Refused(stage="This deal has changed since it was moved, so the move can't be undone")
+    put_back = {
+        "stage": change["from_stage"],
+        "probability": change["from_probability"],
+        "close_date": change["from_close_date"],
+        "furthest_stage": change["from_furthest_stage"],
+    }
+    connection.execute(
+        update(deals).where(deals.c.id == deal_id).values({**put_back, **changed(by)})
+    )
+    connection.execute(delete(stage_changes).where(stage_changes.c.id == change["id"]))
+    _place(connection, deal_id, change["from_stage"], at=change["from_position"])
+    return opened(connection, deal_id)
+
+
 @router.delete("/{deal_id}", status_code=204)
 def remove(connection: Writing, deal_id: RecordId) -> None:
     find(connection, deals, deal_id)
@@ -94,19 +116,54 @@ def _link(connection: Connection, fields: dict, organization_id: int | None, *, 
     check_link(connection, contacts, "contact_id", fields.get("contact_id"))
 
 
+def _newest_change(connection: Connection, deal_id: int) -> dict | None:
+    query = (
+        select(stage_changes)
+        .where(stage_changes.c.deal_id == deal_id)
+        .order_by(stage_changes.c.changed_at.desc(), stage_changes.c.id.desc())
+    )
+    row = connection.execute(query).mappings().first()
+    return None if row is None else dict(row)
+
+
 def _save(connection: Connection, deal: dict, fields: dict, *, by: Person) -> None:
-    """Saves the deal itself, marked as changed. The deals around it in its column aren't."""
-    marked = {**fields, **changed(by)}
-    connection.execute(update(deals).where(deals.c.id == deal["id"]).values(marked))
+    """Saves the deal itself, marked as changed. The deals around it in its column aren't.
+
+    A stage change keeps what it replaced, so it can be undone. It gets the same time as the deal,
+    so an undo can tell whether the deal has been saved since.
+    """
+    now = settings.now()
     if fields["stage"] != deal["stage"]:
         connection.execute(
             insert(stage_changes).values(
                 deal_id=deal["id"],
                 from_stage=deal["stage"],
                 to_stage=fields["stage"],
-                changed_at=settings.now(),
+                changed_at=now,
+                from_probability=deal["probability"],
+                from_close_date=deal["close_date"],
+                from_furthest_stage=deal["furthest_stage"],
+                from_position=_counted_from_top(connection, deal),
             )
         )
+    marked = {**fields, **changed(by, now)}
+    connection.execute(update(deals).where(deals.c.id == deal["id"]).values(marked))
+
+
+def _column(connection: Connection, stage: str, *, leaving_out: int | None = None) -> list[int]:
+    """The ids of the deals in a column, top to bottom."""
+    return list(
+        connection.scalars(
+            select(deals.c.id)
+            .where(deals.c.stage == stage, deals.c.id != leaving_out)
+            .order_by(deals.c.position, deals.c.id)
+        )
+    )
+
+
+def _counted_from_top(connection: Connection, deal: dict) -> int:
+    # Not the deal's position: a column isn't renumbered when a deal leaves it, so it has gaps.
+    return _column(connection, deal["stage"]).index(deal["id"])
 
 
 def _place(
@@ -116,17 +173,14 @@ def _place(
     *,
     before_id: int | None = None,
     at_top: bool = False,
+    at: int | None = None,
 ) -> None:
-    """Puts a deal in its column and numbers the column from 0."""
-    column = list(
-        connection.scalars(
-            select(deals.c.id)
-            .where(deals.c.stage == stage, deals.c.id != deal_id)
-            .order_by(deals.c.position, deals.c.id)
-        )
-    )
+    """Puts a deal in its column and numbers the column from 0. `at` counts from the top."""
+    column = _column(connection, stage, leaving_out=deal_id)
     if at_top:
         place = 0
+    elif at is not None:
+        place = min(at, len(column))
     elif before_id is None:
         place = len(column)
     elif before_id in column:

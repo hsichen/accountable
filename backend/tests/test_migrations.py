@@ -8,7 +8,7 @@ from alembic.runtime.migration import MigrationContext
 from sqlalchemy import select, text
 
 from backend import migrate, settings
-from backend.db import activities, metadata, open_database, organizations
+from backend.db import activities, metadata, open_database, organizations, stage_changes
 
 
 @pytest.fixture
@@ -74,3 +74,17 @@ def test_the_sample_data_is_added_by_nobody_and_kept_in_utc(engine, clock):
     assert {row["created_by"] for row in rows} == {None}
     # Written for the team's working day in Los Angeles, so nothing is after 10:00 there.
     assert max(row["happened_at"] for row in rows) <= datetime(2026, 12, 18, 18, 0)
+
+
+def test_stage_changes_from_before_0005_keep_no_values_to_undo_with(engine):
+    with engine.begin() as connection:
+        command.upgrade(migrate._config(connection), "0004")
+        migrate.fill(connection)
+        before = connection.execute(select(*stage_changes.c["id", "from_stage", "to_stage"])).all()
+    with engine.begin() as connection:
+        assert migrate.bring_up_to_date(connection) is False
+        rows = connection.execute(select(stage_changes)).mappings().all()
+    assert before
+    assert [(row["id"], row["from_stage"], row["to_stage"]) for row in rows] == before
+    kept = ("from_probability", "from_close_date", "from_furthest_stage", "from_position")
+    assert {row[name] for row in rows for name in kept} == {None}

@@ -3,6 +3,7 @@
 Dragging a card, editing a form and the deal page all go through change_deal.
 """
 
+from collections.abc import Mapping
 from datetime import date
 
 OPEN_STAGES = ("New", "Qualified", "Proposal", "Negotiation")
@@ -39,6 +40,12 @@ def is_reopening(from_stage: str, to_stage: str) -> bool:
 
 def is_late(deal: dict, today: date) -> bool:
     return is_open(deal["stage"]) and deal["close_date"] < today
+
+
+def can_undo(change: Mapping, deal: Mapping) -> bool:
+    """Whether a deal's newest stage change can be undone: it kept what it replaced, and the
+    deal hasn't been saved since. The save that made the change gave both the same time."""
+    return change["from_probability"] is not None and change["changed_at"] == deal["updated_at"]
 
 
 def start_deal(stage: str, probability: int | None, close_date: date | None, today: date) -> dict:

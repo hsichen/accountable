@@ -23,8 +23,8 @@ Grouped so that the backend and the frontend could each be built by a different 
 - `backend/migrations/versions/0005_undo_stage_change.py`: adds those columns with `batch_alter_table`, as 0002 does. The changes already there keep empty values, so they can't be undone. `stage_changes` already has row-level security.
 - `backend/records.py`: `changed` takes the time, so `_save` can give it the one it uses for `changed_at`.
 - `backend/rules.py`: `can_undo(change, deal)`.
-- `backend/routes/deals.py`: `_save` writes the `from_` values, `_place` can put a deal at a given place counted from the top, and the new `undo-move` route.
-- `backend/timeline.py`: `can_undo` on the newest stage change of a deal's timeline.
+- `backend/routes/deals.py`: `_save` writes the `from_` values, `_place` can put a deal at a given place counted from the top, and the new `undo-move` route. `_column`, the ids in a column top to bottom, is shared by `_place` and the count from the top, and `_newest_change` finds the change to undo, newest by `changed_at` then id, as the timeline orders them.
+- `backend/timeline.py`: `can_undo` on every stage change, true only on the newest in a deal's own timeline while it can be undone. The query also takes the deal's `updated_at` for the comparison.
 - `backend/tests/test_moves.py`, `test_timeline.py`, `test_migrations.py`, `test_postgres.py`: see Proof.
 
 **Frontend**
@@ -52,11 +52,11 @@ Grouped so that the backend and the frontend could each be built by a different 
 
 ### Phase 1: the backend
 
-- [ ] 1.1 Columns in `db.py` and migration 0005. `test_migrations.py` passes.
-- [ ] 1.2 `_save` writes the `from_` values with one time for `updated_at` and `changed_at`. Tests for what's kept, including the place counted from the top in a column with gaps.
-- [ ] 1.3 `can_undo` and the `undo-move` route, with `_place` at a given place. Tests for each criterion in Proof.
-- [ ] 1.4 `can_undo` in the timeline.
-- [ ] 1.5 `test_postgres.py` on a local Postgres: an undo works there, with its time comparison, and the migration leaves row-level security on.
+- [x] 1.1 Columns in `db.py` and migration 0005. `test_migrations.py` passes.
+- [x] 1.2 `_save` writes the `from_` values with one time for `updated_at` and `changed_at`. Tests for what's kept, including the place counted from the top in a column with gaps. The `from_` values aren't shown anywhere, so these tests go through the undo, and were written with 1.3's.
+- [x] 1.3 `can_undo` and the `undo-move` route, with `_place` at a given place. Tests for each criterion in Proof.
+- [x] 1.4 `can_undo` in the timeline.
+- [x] 1.5 `test_postgres.py` on a local Postgres: an undo works there, with its time comparison, and the migration leaves row-level security on. The app won't start with `DATABASE_URL` alone, so the test calls the route functions directly, each in its own transaction, as a request would be. Its person is added to `users` first, since Postgres enforces that link.
 
 ### Phase 2: the frontend
 
@@ -92,7 +92,7 @@ Grouped so that the backend and the frontend could each be built by a different 
 - A move, then an undo, puts back the stage, probability, close date, furthest stage and place in the column, and removes the change. For each kind of change in `deals.md`'s table: between open stages, to Won or Lost, and from Won or Lost back to an open stage.
 - A probability the user set before the move comes back.
 - A form save that changed the stage and the value keeps the new value after undo.
-- Undo is refused, and changes nothing, after any later save: an edit, another stage change, a move within its column. The refusal names the reason.
+- Undo is refused, and changes nothing, after any later save: an edit or a move within its column. After another stage change, an undo undoes that newer one, and the earlier one stays. The refusal names the reason.
 - Undo still works after another card shifted near it, and after an activity was logged on the deal.
 - After an undo, the change before it can't be undone.
 - A stage change without `from_` values, as from the sample data, can't be undone.
