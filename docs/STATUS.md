@@ -281,13 +281,22 @@ Added on December 23, 2026:
 - **The background job above, on GitHub Actions,** if Render's free plan has no scheduled jobs. A scheduled workflow is free and teaches the same thing: a second process sharing the one Supabase database.
 - **The two small things left from the MVP's review:** half an emoji gives a 500, and search matches text that isn't on screen.
 
+Added on December 24, 2026:
+
+- **A public demo, for showing Accountable to people outside the team,** such as a salesperson showing it to other salespeople. The sign-in screen offers it plainly, perhaps as a **Try the demo** button under the form. It opens the app as Demo user, on sample data, with every page there to look at and nothing to change, and a banner saying it's a read-only demo. Adding a demo person in Supabase and printing their password on the sign-in screen would be simpler, but falls short in three ways, and these shape the work:
+  - **It would show the team's own records.** There's one set of data, and everyone signed in sees all of it. A demo needs data of its own: a second deployment with its own Supabase project and the sample data, or a demo mode on this one that reads from somewhere else.
+  - **Read-only has to be the server's rule,** like every other rule, not only hidden buttons. Every change the API takes (adding, editing, moving a deal on the board, ticking a follow-up, undo) would refuse the demo sign-in, and the pages would hide or disable those controls, so the refusal is never what a visitor meets.
+  - **A published password can be changed.** Anyone signed in as a Supabase user can change that user's password with the publishable key, and lock out the next visitor. A demo sign-in issued by the server, as Local user's is today, publishes no password at all. Like `/api/local-sign-in`, it would be a deliberate exception in `test_auth.py`.
+
+  Whether it's read-only is the first thing to decide. Dragging a deal across the board is the best thing to show, and a read-only demo can't show it. The other way is a demo that can be changed and goes back to the sample data every night or on every start, which is close to the sample mode above.
+
 ### Ranking
 
 Ranked on December 23, 2026, by what each is worth to the team against its size and how much needs deciding first. Two ideas aren't ranked, because the course builds something close to them: the AI chat is Week 2 Day 5's capstone, and Week 2 Day 2 adds settings for the company, so a settings page for each person waits to follow that pattern.
 
 1. **First:** undo a stage change, with who moved the deal and from what, since undo needs those old values. Beside it, the health check and the security headers, each small enough for a spare hour.
 2. **Next:** a reason when a deal is lost, stale deals, the menu's top right, a smaller first download (though the minute Render takes to wake outweighs the download), and a deal's owner.
-3. **Later:** an organization's timeline, the duplicate warning, CSV export, the end-to-end tests on Linux, the two small bugs, error reporting, the phone layout, the background job and the sample mode.
+3. **Later:** an organization's timeline, the duplicate warning, CSV export, the end-to-end tests on Linux, the two small bugs, error reporting, the phone layout, the background job, and the sample mode with the public demo, best decided together since a demo that can be changed would build on the sample mode. The demo was ranked on December 24, 2026: it's for people outside the team, it needs data of its own and a read-only rule on the server, and whether it's read-only has to be settled first.
 4. **Not now:** the guided tour, other languages, a dashboard each person arranges, and whether a main contact must belong to the deal's organization.
 
 Before any of them, five minutes settles the first item in "Not checked".
