@@ -265,6 +265,33 @@ These are small, and still there:
 
 - **A background job, to learn how Render runs more than one service.** Today Accountable is one web service. A second piece, such as a nightly job that emails each person their overdue follow-ups, would show how separate services share one Supabase database and their settings, how Render runs a scheduled job next to a web service, and how both are described in the same `render.yaml`. Render's free plan may not include scheduled jobs or background workers, so check its pricing before choosing the job.
 
+Added on December 23, 2026:
+
+- **Who moved a deal, and from what.** A stage change records neither who made it nor what the deal was like before. Each stage-change entry could keep the person, and the probability, close date, furthest stage and place in the column that it replaced. That's also what undo needs.
+- **A reason when a deal is lost.** Moving a deal to Lost asks why (price, timing, a competitor, no decision, or other), with an optional note, and the dashboard shows the commonest reasons.
+- **Stale deals.** An open deal with no activity and no stage change for a set number of days, such as 21, is marked on its card and in the Deals table. It's worked out from what's already stored.
+- **A deal's owner, and "Mine".** Each deal and follow-up belongs to someone, at first whoever added it, and the dashboard's follow-ups can show only yours. It's the biggest gap for a team, but it touches most screens and the figures, and needs deciding how a deal changes hands.
+- **A timeline for an organization,** gathering the activities of its contacts and deals. Today its page has none.
+- **A warning about a likely duplicate,** when adding an organization or contact whose name, or a contact whose email, is already there. A warning, not a refusal, since two records can share a name.
+- **Export each table as CSV.** The spec has no import, export or backups, and export is the cheap first step.
+- **A health check that reaches the database.** Render checks `/api/config`, which never touches Postgres, so the app looks healthy with a broken connection. And a free Supabase project pauses after a week with no use. A `/api/health` that runs one small query, checked by Render and by a free uptime monitor, would catch both. Like `/api/config` it would answer without a sign-in, so it would be a deliberate exception in `test_auth.py`, and it would give away no data.
+- **Security headers.** No response sets a Content-Security-Policy, `X-Frame-Options` or HSTS, and the app is now on the open internet.
+- **Error reporting** from the browser and the server, such as Sentry's free plan, so that a 500 on Render shows somewhere other than its logs. It's a new dependency.
+- **The end-to-end tests on Linux,** nightly or in a CI job that doesn't block a push. Nothing runs them on Linux today, and Linux has caught a real bug before (see "Good to know when changing the code").
+- **The background job above, on GitHub Actions,** if Render's free plan has no scheduled jobs. A scheduled workflow is free and teaches the same thing: a second process sharing the one Supabase database.
+- **The two small things left from the MVP's review:** half an emoji gives a 500, and search matches text that isn't on screen.
+
+### Ranking
+
+Ranked on December 23, 2026, by what each is worth to the team against its size and how much needs deciding first. Two ideas aren't ranked, because the course builds something close to them: the AI chat is Week 2 Day 5's capstone, and Week 2 Day 2 adds settings for the company, so a settings page for each person waits to follow that pattern.
+
+1. **First:** undo a stage change, with who moved the deal and from what, since undo needs those old values. Beside it, the health check and the security headers, each small enough for a spare hour.
+2. **Next:** a reason when a deal is lost, stale deals, the menu's top right, a smaller first download (though the minute Render takes to wake outweighs the download), and a deal's owner.
+3. **Later:** an organization's timeline, the duplicate warning, CSV export, the end-to-end tests on Linux, the two small bugs, error reporting, the phone layout, the background job and the sample mode.
+4. **Not now:** the guided tour, other languages, a dashboard each person arranges, and whether a main contact must belong to the deal's organization.
+
+Before any of them, five minutes settles the first item in "Not checked".
+
 ## Not checked
 
 - Whether a person's display name in Supabase shows. So far the name shown has matched the start of the person's email, which is what shows without one. Giving someone a display name unlike their email in Supabase, then checking it after their next request, would settle it.
