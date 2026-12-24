@@ -1,0 +1,124 @@
+# Plan: undo a stage change
+
+From `intent.md` in this folder, and "Undoing a stage change" in `docs/specs/deals.md`.
+
+**While this branch isn't merged, run the app only with `npm run dev:local`.** `npm run dev` and `npm start` read the Supabase settings and run migrations at start, so they would put migration 0005 on the team's database, and Render, still on `main`, would then fail with "Can't locate revision" the next time it wakes.
+
+## How it works
+
+- **Each stage change keeps what it replaced.** `_save` in `backend/routes/deals.py` already writes the `stage_changes` row. It now also writes the deal's probability, close date and furthest stage from before the save, and its place in its old column. The place is counted from the top among the deals in that column, not taken from `position`, because a column isn't renumbered when a deal leaves it, so its `position` values can have gaps.
+- **"Saved since" is one comparison.** `_save` takes the time once and uses it for both the deal's `updated_at` and the change's `changed_at`. The newest change can be undone when it has its `from_` values and the deal's `updated_at` still equals its `changed_at`. Any later save, through `_save` or an undo, moves `updated_at` on. Another card shifting near it goes through `_place`, which doesn't touch `updated_at`, so it doesn't stop an undo. Neither does a contact's delete clearing the deal's link, which doesn't mark the deal changed either. The rule lives in one function, `can_undo`, in `backend/rules.py`, used by both the route and the timeline.
+- **Undo** is `POST /api/deals/{id}/undo-move`. It finds the deal (404 if it's gone), takes its newest stage change and refuses with `Refused`, a 422, if `can_undo` says no, with "This deal has changed since it was moved, so the move can't be undone". Otherwise it writes back the stage, probability, close date and furthest stage, marks the deal changed by the person undoing, deletes the change's row and puts the deal back at its old place in its old column. It doesn't go through `change_deal`, since it's putting back values the rules already allowed, not making a new change.
+- **The timeline** marks the newest stage change of a deal with `can_undo`. The deal page shows Undo on it. Contact timelines and the dashboard don't show it.
+- **The message** is one provider for every screen, `frontend/src/records/undo-move.tsx`, mounted in `app.tsx` around `DealFormsProvider`, so the deal form can use it too. It holds one message at a time: "Moved Lighting controls to Negotiation" with Undo and Dismiss, in the `Toast` that already exists, in the same place at the bottom of the screen. It goes after 10 seconds, and the time stops while the pointer is over it or the focus is in it. The caller gives it the undo to run, so the board can slide the card back. If the undo fails, the same place shows why, with no Undo.
+- **Three places show it:** the board after a card lands in another column, the deal page's stage path, and the deal form when a save changed the stage. On the board, the undo runs in the same mutation scope as moves, `board`, so it can't cross a drag that follows it. The card slides back with the existing `putBack`, and then takes the focus, as after a drop.
+
+## Files that change
+
+Grouped so that the backend and the frontend could each be built by a different agent, the frontend against the API as `system.md` describes it.
+
+**Backend**
+
+- `backend/db.py`: `from_probability`, `from_close_date`, `from_furthest_stage` and `from_position` on `stage_changes`, all nullable, with the same check on `from_furthest_stage` as on `furthest_stage`.
+- `backend/migrations/versions/0005_undo_stage_change.py`: adds those columns with `batch_alter_table`, as 0002 does. The changes already there keep empty values, so they can't be undone. `stage_changes` already has row-level security.
+- `backend/records.py`: `changed` takes the time, so `_save` can give it the one it uses for `changed_at`.
+- `backend/rules.py`: `can_undo(change, deal)`.
+- `backend/routes/deals.py`: `_save` writes the `from_` values, `_place` can put a deal at a given place counted from the top, and the new `undo-move` route.
+- `backend/timeline.py`: `can_undo` on the newest stage change of a deal's timeline.
+- `backend/tests/test_moves.py`, `test_timeline.py`, `test_migrations.py`, `test_postgres.py`: see Proof.
+
+**Frontend**
+
+- `frontend/src/lib/types.ts`: `can_undo` on `StageChange`.
+- `frontend/src/records/undo-move.tsx` and `undo-move.test.tsx`: the provider, `useUndoMove`, and the message with its timer.
+- `frontend/src/app.tsx`: mounts the provider.
+- `frontend/src/pages/pipeline/pipeline.tsx` and `save-move.ts`: the message after a move to another column, and the undo in the `board` scope with the slide back.
+- `frontend/src/pages/deal.tsx`: the message after a change on the stage path.
+- `frontend/src/records/deal-forms.tsx`: the message after a form save that changed the stage.
+- `frontend/src/components/timeline.tsx`: Undo on the entry that has `can_undo`, with a refusal shown in the timeline's existing problem slot.
+- Tests beside each: `pipeline.test.tsx`, `deal.test.tsx`, `deal-form.test.tsx`, `timeline.test.tsx`.
+
+**End to end**
+
+- `e2e/pipeline.spec.ts`: undo after a drag.
+- `e2e/timeline.spec.ts`: undo from the deal page and its timeline, and a refused undo.
+
+**Docs**
+
+- `docs/STATUS.md`: what's built, at the end.
+- This plan, kept true to what's built.
+
+## Order of work
+
+### Phase 1: the backend
+
+- [ ] 1.1 Columns in `db.py` and migration 0005. `test_migrations.py` passes.
+- [ ] 1.2 `_save` writes the `from_` values with one time for `updated_at` and `changed_at`. Tests for what's kept, including the place counted from the top in a column with gaps.
+- [ ] 1.3 `can_undo` and the `undo-move` route, with `_place` at a given place. Tests for each criterion in Proof.
+- [ ] 1.4 `can_undo` in the timeline.
+- [ ] 1.5 `test_postgres.py` on a local Postgres: an undo works there, with its time comparison, and the migration leaves row-level security on.
+
+### Phase 2: the frontend
+
+- [ ] 2.1 `can_undo` in `types.ts`, and the provider with its message and timer, mounted in `app.tsx`.
+- [ ] 2.2 The board: the message after a move to another column, the undo in the `board` scope and the slide back.
+- [ ] 2.3 The deal page's stage path and the deal form.
+- [ ] 2.4 Undo in the timeline.
+
+### Phase 3: end to end and checks
+
+- [ ] 3.1 End-to-end tests for the board, the deal page and a refused undo.
+- [ ] 3.2 `npm run check` passes.
+- [ ] 3.3 ui-check on the board, the deal page and the Deals table, in light and dark mode, with the message showing.
+- [ ] 3.4 `docs/STATUS.md` updated, and this plan ticked and true to what was built.
+
+## Risks
+
+- **The team's database.** The new migration must not reach Supabase before the merge, as the note at the top says. `test_postgres.py` runs on a local Postgres instead, named `accountable_test` as it requires.
+- **The time comparison.** It relies on `_save` using one time for both columns, and on SQLite and Postgres keeping the time to the microsecond. A test on each checks an undo works straight after a move and is refused after a later save. The test clock ticks on, so two saves in one test get different times.
+- **Old values in a form save.** A save that changes the stage and the value at once keeps the new value after undo, and puts back the probability from before the save, as `deals.md` says. A test pins this, so a later change can't quietly undo the whole save.
+- **The place in the column.** Counted from the top at the time of the move. If the column has changed since, the deal goes back to the same count, which may not be between the same two cards. The test for a column with gaps covers the counting.
+- **The board's pending moves.** The message shows only after a move is saved, and the undo waits behind any move still saving, in the `board` scope. A test drags twice quickly, then undoes the second.
+- **dnd-kit stops the next click for 50ms after a pointer drag** ("Good to know" in `STATUS.md`). A test that clicks Undo straight after a drop needs the same wait as the board's other tests.
+- **The fake clock in the end-to-end tests** also runs the message's timer. A test moves the clock on to check the message goes after 10 seconds, and stays while the pointer is over it.
+- **Focus after Undo.** The message goes when Undo is pressed, so the focus would drop to the page. On the board it goes to the card. On the deal page, to the stage path's current stage.
+- **The pixel-for-pixel screenshots in `e2e/screens/`.** The sample data's stage changes have no `from_` values, so no Undo shows on a fresh deal page and the screenshots don't change. If one does, find out why before taking a new one.
+- **Complexity of at most 15 a function.** The undo route stays small by keeping the rule in `can_undo` and the placing in `_place`.
+
+## Proof
+
+**Backend unit tests** (`test_moves.py`, `test_timeline.py`)
+
+- A move, then an undo, puts back the stage, probability, close date, furthest stage and place in the column, and removes the change. For each kind of change in `deals.md`'s table: between open stages, to Won or Lost, and from Won or Lost back to an open stage.
+- A probability the user set before the move comes back.
+- A form save that changed the stage and the value keeps the new value after undo.
+- Undo is refused, and changes nothing, after any later save: an edit, another stage change, a move within its column. The refusal names the reason.
+- Undo still works after another card shifted near it, and after an activity was logged on the deal.
+- After an undo, the change before it can't be undone.
+- A stage change without `from_` values, as from the sample data, can't be undone.
+- An undo on a deleted deal answers 404.
+- The undo marks the deal changed by the person undoing, and adds nothing to the timeline.
+- The undone change leaves the dashboard's recent activity, and the funnel is as before.
+- The timeline marks only the newest stage change with `can_undo`, and only while it can be undone.
+- `test_auth.py` already refuses the new route without a sign-in, since it walks every route.
+
+**Migration and Postgres** (`test_migrations.py`, `test_postgres.py`)
+
+- The migrations end at the tables in `db.py`.
+- A database at 0004 with stage changes is brought up to date, and its changes can't be undone.
+- On Postgres: a move then an undo works, an undo after a later save is refused, and every table still has row-level security.
+
+**Frontend unit tests**
+
+- The message: its text, Undo, Dismiss, gone after 10 seconds, kept while hovered or focused, and one at a time.
+- The board: the message after a move to another column, none after a move within one. Undo puts the card back and focuses it. A refused undo shows why.
+- The deal page and the deal form: the message after a stage change, and none after a save that didn't change the stage.
+- The timeline: Undo only on the entry with `can_undo`. A refusal shows in the timeline.
+
+**End to end**
+
+- Drag a deal to another column, press Undo: the card, the column figures and the deal's timeline are as before.
+- Change a deal's stage on its page, leave the message to go, then undo from the timeline.
+- Move a deal, edit it, then press the timeline's Undo after a reload: there's none to press. Then move, and in a second tab edit it, and press Undo in the first: it's refused with the message.
+
+Each new test is seen failing for the reason it names with its fix switched off, as `AGENTS.md` says.

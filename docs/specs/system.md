@@ -62,7 +62,7 @@ On this computer without the Supabase settings, FastAPI uses the SQLite file `da
 | `GET`, `PATCH`, `DELETE /api/organizations/{id}` | One, with its contacts and deals. Changes it. Deletes it |
 | The same for `/api/contacts` and `/api/deals` | One contact or deal comes with its links and its timeline |
 | `POST /api/deals/{id}/move` | Moves a deal to a stage, before a given deal or at the end. Takes the new close date when reopening |
-| `POST /api/deals/{id}/undo-move` | Undoes the deal's newest stage change. Refuses, changing nothing, if the deal has been saved since, as `deals.md` says. A deal comes with whether its newest stage change can be undone |
+| `POST /api/deals/{id}/undo-move` | Undoes the deal's newest stage change. Refuses, changing nothing, if the deal has been saved since, as `deals.md` says. The newest stage change in a deal's timeline says whether it can be undone |
 | `POST /api/activities`, `PATCH`, `DELETE /api/activities/{id}` | Logs, changes or deletes an activity, including marking it done |
 | `GET /api/config` | How to sign in: with Supabase, giving its address and publishable key, or as the stand-in Local user. Needs no sign-in |
 | `POST /api/local-sign-in` | Signs in the stand-in Local user, only on this computer without the Supabase settings. Needs no sign-in |
